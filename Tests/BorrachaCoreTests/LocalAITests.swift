@@ -526,3 +526,24 @@ struct RealOllama {
         #expect(!ids.isEmpty && ids.allSatisfy { $0 == "wt:/a" }, "o plano final só pode ter ids reais e seguros: \(ids)")
     }
 }
+
+/// swift build && BORRACHA_REAL_APPLE=1 swift test --filter RealApple
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_APPLE"] != nil), .serialized)
+struct RealApple {
+    @Test func answersFromTheTools() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let state = sb.home.appending(path: "state.json")
+        try MCPServerTests.sample.write(to: state)
+        let session = try #require(AppleIntelligence.makeSession(snapshotURL: state), "Apple Intelligence indisponível")
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        try session.send("Quais itens do modo dev são seguros para limpar? Responda em português.")
+        var answer = "", tools: [String] = []
+        while let event = await iterator.next() {
+            if case .toolUse(let name, _) = event { tools.append(name) }
+            if case .finished(_, let isError, let text) = event { answer = text ?? ""; if isError { print("  ERRO:", answer) }; break }
+        }
+        print("FERRAMENTAS:", tools, "\nRESPOSTA:", answer)
+        #expect(!answer.isEmpty)
+    }
+}
