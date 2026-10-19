@@ -60,12 +60,16 @@ Regra de ouro: **nunca** tocar em histórico ou sessões do Claude Code e do Cod
 
 ## 4. "Usar a minha assinatura": como fazer de verdade
 
-Uma assinatura de consumidor (Claude Pro/Max, ChatGPT Plus, SuperGrok) **não vem com uma API key** que um app de terceiro possa usar. Os caminhos viáveis, do mais recomendado ao menos:
+Atualizado com a pesquisa de 19/10/2026 ([docs/research/ia-assinaturas.md](research/ia-assinaturas.md)). Nenhum provedor oferece um "login de assinatura" aberto para apps de terceiros. O caminho permitido é o Borracha **conversar na própria interface** chamando o CLI oficial que você instalou e no qual você fez login. As ferramentas do Borracha entram nesse CLI por MCP.
 
-1. **Borracha como servidor MCP** (recomendado). O app expõe ferramentas como `scan_old_files`, `describe_screenshots`, `propose_cleanup` e `apply_plan`. Você conversa no Claude Desktop, no ChatGPT ou no Grok Bot, que chamam o Borracha. O consumo sai **da sua assinatura**, e o app não guarda token nenhum.
-2. **Ponte com os CLIs instalados**: o Borracha chama `claude -p` (Claude Code com login Pro/Max), `codex exec` (login ChatGPT) ou o Gemini CLI em modo headless, com o JSON de prompt e o schema de resposta. Isso permite rotinas automáticas sem você abrir o chat. *Validar os termos de uso de cada um.*
-3. **Sua API key** (BYOK) como opção avançada, guardada no Keychain.
-4. **Modelo local** (Ollama/MLX) como fallback offline e para o trabalho pesado e privado: OCR, embeddings, pré-classificação.
+1. **Claude**: pelo `claude` instalado (Claude Code), em modo headless com JSON em streaming. Usa os limites da sua assinatura Pro/Max.
+2. **ChatGPT**: pelo `codex app-server`. O login com a conta ChatGPT é feito pela tela da OpenAI.
+3. **Apple Intelligence** (Foundation Models): grátis, offline e privado, para pedidos simples.
+4. **Ollama**: modelos locais.
+5. **Chave de API** (Anthropic, OpenAI, Gemini, xAI, OpenRouter), guardada no Keychain.
+6. **Grok e Gemini por assinatura**: sem caminho permitido hoje; usar chave de API.
+
+**Nunca** fazer o login OAuth dentro do Borracha, nem ler tokens de `~/.claude`, `~/.codex` ou do Keychain. Como extra, o mesmo servidor MCP também deixa você chamar o Borracha de dentro do Claude Desktop ou do ChatGPT.
 
 **Privacidade por padrão**: o conteúdo bruto não sai do Mac. A IA na nuvem recebe resumos e metadados (nome, tipo, datas, trecho de OCR curto), e você decide por pasta o que pode ser enviado.
 
