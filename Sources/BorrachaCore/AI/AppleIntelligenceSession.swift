@@ -143,8 +143,7 @@ enum AppleTools {
 
     struct DevList: Tool {
         @Generable struct Arguments {
-            @Guide(description: "Nível de risco", .anyOf(["seguro", "revisar", "cuidado"])) var risco: String?
-            @Guide(description: "Parte do nome da categoria, ex.: worktrees, Xcode, Docker") var categoria: String?
+            @Guide(description: "Nível de risco a listar; use todos se a pessoa não pediu um nível", .anyOf(["todos", "seguro", "revisar", "cuidado"])) var risco: String
             @Guide(description: "Máximo de itens (padrão 15)") var limite: Int?
         }
         let server: MCPServer
@@ -153,8 +152,7 @@ enum AppleTools {
         let description = "Itens do modo dev (worktrees, Xcode, Docker, caches, processos), do maior para o menor."
         func call(arguments: Arguments) async throws -> String {
             var args: [String: Any] = ["limite": arguments.limite ?? 15]
-            if let r = arguments.risco { args["risco"] = r }
-            if let c = arguments.categoria { args["categoria"] = c }
+            if arguments.risco != "todos" { args["risco"] = arguments.risco }
             return AppleTools.run(name, args, server: server, report: report)
         }
     }

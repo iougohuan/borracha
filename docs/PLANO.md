@@ -84,7 +84,7 @@ Estado: **fases 0 a 3 e a 4a feitas** (base, prints, modo dev, Assistente com a 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
 | **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim · **feita** |
-| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita**. Testada ao vivo com o Ollama (`qwen2.5:3b`): 5 de 5. Apple Intelligence só compilada: falta ligar o recurso para testar |
+| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita**. Testada ao vivo com o Ollama (`qwen2.5:3b`): 5 de 5. Apple Intelligence testada ao vivo (20/10/2026): 5 de 5 depois de tornar o nível de risco obrigatório em `listar_dev`; antes errava o filtro e listava itens "cuidado" como seguros |
 | **4c · Conteúdo** | Leitura de PDFs e imagens (OCR), duplicatas e instaladores já instalados, classificação (heurística, IA local ou nuvem) e organização por tempo | sim |
 | **4d · Proatividade** | Regras derivadas da memória, sugestões no popover e regras automáticas ("sempre fazer isso?") | sim |
 | **5 · Localizador** | Busca em linguagem natural com FTS5 e embeddings locais, atalho global e integração com o Finder | sim |

@@ -540,7 +540,7 @@ struct RealApple {
         try session.send("Quais itens do modo dev são seguros para limpar? Responda em português.")
         var answer = "", tools: [String] = []
         while let event = await iterator.next() {
-            if case .toolUse(let name, _) = event { tools.append(name) }
+            if case .toolUse(let name, let input) = event { tools.append(name + " " + input) }
             if case .finished(_, let isError, let text) = event { answer = text ?? ""; if isError { print("  ERRO:", answer) }; break }
         }
         print("FERRAMENTAS:", tools, "\nRESPOSTA:", answer)
