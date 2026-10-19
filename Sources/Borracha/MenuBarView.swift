@@ -7,10 +7,28 @@ struct MenuBarView: View {
     @Environment(AppModel.self) private var model
     @State private var question = ""
     @FocusState private var questionFocused: Bool
+    /// A conversa acontece no próprio popover; a seta volta para o resumo.
+    @State private var chatting = false
+    @State private var confirmPlan: UUID?
 
     var body: some View {
+        Group {
+            if chatting {
+                chat
+            } else {
+                summary
+            }
+        }
+        .tint(Theme.accent)
+        .onAppear {
+            model.refreshFullDiskAccess()
+            model.assistant.prewarm()
+        }
+    }
+
+    private var summary: some View {
         let dev = model.dev.report
-        VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "eraser.fill").foregroundStyle(Theme.accent)
                 Text("Borracha").font(.headline)
@@ -88,10 +106,123 @@ struct MenuBarView: View {
         }
         .padding(14)
         .frame(width: 340)
-        .tint(Theme.accent)
-        .onAppear {
-            model.refreshFullDiskAccess()
-            model.assistant.prewarm()
+    }
+
+    // MARK: Conversa no popover
+
+    private var chat: some View {
+        let assistant = model.assistant
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button {
+                    chatting = false
+                } label: {
+                    Label("Resumo", systemImage: "chevron.left")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                Spacer()
+                Text("Assistente").font(.headline)
+                Spacer()
+                Button {
+                    assistant.newConversation()
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+                .buttonStyle(.plain)
+                .help("Nova conversa")
+                .disabled(assistant.messages.isEmpty)
+                Button {
+                    WindowCoordinator.shared.showMain(section: .assistant)
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                }
+                .buttonStyle(.plain)
+                .help("Abrir na janela")
+            }
+            .padding(12)
+
+            Divider()
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if case .needsLogin = assistant.status {
+                            Label("Entre no Claude Code: no Terminal, rode claude e faça /login.",
+                                  systemImage: "person.badge.key")
+                                .font(.callout)
+                                .foregroundStyle(Theme.review)
+                        }
+                        ForEach(assistant.messages) { message in
+                            ChatBubble(message: message, compact: true) { confirmPlan = message.id }
+                                .id(message.id)
+                        }
+                        if assistant.isRunning && assistant.messages.last?.role == .user {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Pensando…").foregroundStyle(.secondary)
+                            }
+                            .id("running")
+                        }
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .onChange(of: assistant.messages.last?.text) { scrollToEnd(proxy) }
+                .onChange(of: assistant.messages.last?.steps.count) { scrollToEnd(proxy) }
+                .onChange(of: assistant.messages.count) { scrollToEnd(proxy) }
+                .onAppear { scrollToEnd(proxy) }
+            }
+            .frame(height: 380)
+
+            Divider()
+
+            HStack(spacing: 10) {
+                TextField("Responder…", text: $question)
+                    .textFieldStyle(.plain)
+                    .focused($questionFocused)
+                    .onSubmit { ask(question) }
+                if assistant.isRunning {
+                    Button(action: assistant.cancel) {
+                        Image(systemName: "stop.circle.fill").font(.title2)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Parar")
+                } else {
+                    Button {
+                        ask(question)
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill").font(.title2)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.accent)
+                    .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityLabel("Enviar")
+                }
+            }
+            .padding(12)
+        }
+        .frame(width: 420)
+        .onAppear { questionFocused = true }
+        .confirmationDialog("Aplicar o plano?", isPresented: .init(
+            get: { confirmPlan != nil }, set: { if !$0 { confirmPlan = nil } }
+        )) {
+            Button("Aplicar") {
+                if let id = confirmPlan { Task { await model.assistant.apply(id) } }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Os itens marcados vão para o Lixo, são arquivados ou removidos (worktrees mantêm o branch). O que for reversível aparece no Histórico com desfazer.")
+        }
+    }
+
+    private func scrollToEnd(_ proxy: ScrollViewProxy) {
+        withAnimation {
+            if model.assistant.isRunning && model.assistant.messages.last?.role == .user {
+                proxy.scrollTo("running", anchor: .bottom)
+            } else if let id = model.assistant.messages.last?.id {
+                proxy.scrollTo(id, anchor: .bottom)
+            }
         }
     }
 
@@ -122,9 +253,24 @@ struct MenuBarView: View {
             .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent.opacity(0.45)))
 
-            HStack(spacing: 6) {
-                suggestion("O que apagar com segurança?")
-                suggestion("O que está usando memória?")
+            if model.assistant.messages.isEmpty {
+                HStack(spacing: 6) {
+                    suggestion("O que apagar com segurança?")
+                    suggestion("O que está usando memória?")
+                }
+            } else {
+                Button {
+                    chatting = true
+                } label: {
+                    HStack(spacing: 6) {
+                        if model.assistant.isRunning { ProgressView().controlSize(.mini) }
+                        Text("Continuar conversa")
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(Theme.accent)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -148,7 +294,7 @@ struct MenuBarView: View {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         question = ""
-        WindowCoordinator.shared.showMain(section: .assistant)
+        chatting = true
         model.assistant.send(text)
     }
 

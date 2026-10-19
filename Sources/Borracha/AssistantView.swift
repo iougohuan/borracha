@@ -96,7 +96,7 @@ struct AssistantView: View {
                         emptyState
                     }
                     ForEach(model.assistant.messages) { message in
-                        bubble(message).id(message.id)
+                        ChatBubble(message: message) { confirmPlan = message.id }.id(message.id)
                     }
                     if model.assistant.isRunning && model.assistant.messages.last?.role == .user {
                         HStack(spacing: 8) {
@@ -141,53 +141,6 @@ struct AssistantView: View {
             }
         }
         .padding(.vertical, 20)
-    }
-
-    @ViewBuilder
-    private func bubble(_ message: ChatMessage) -> some View {
-        switch message.role {
-        case .user:
-            HStack {
-                Spacer(minLength: 80)
-                Text(message.text)
-                    .textSelection(.enabled)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Theme.selectedRow, in: .rect(cornerRadius: 14))
-            }
-        case .assistant:
-            VStack(alignment: .leading, spacing: 10) {
-                if !message.text.isEmpty {
-                    Text(LocalizedStringKey(message.text))
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let title = message.planTitle {
-                    PlanCard(message: message, title: title) { confirmPlan = message.id }
-                }
-            }
-        case .steps:
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(message.steps) { step in
-                    HStack(spacing: 8) {
-                        if step.done {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.safe)
-                        } else {
-                            ProgressView().controlSize(.mini)
-                        }
-                        Text(step.done ? step.label : step.label + "…")
-                            .foregroundStyle(step.done ? .secondary : .primary)
-                    }
-                    .font(.callout)
-                }
-            }
-            .padding(.vertical, 2)
-        case .error:
-            Label(message.text, systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundStyle(Theme.care)
-                .textSelection(.enabled)
-        }
     }
 
     // MARK: Entrada
@@ -248,11 +201,65 @@ struct AssistantView: View {
     }
 }
 
+/// Uma mensagem da conversa (usada na janela e no popover).
+struct ChatBubble: View {
+    let message: ChatMessage
+    var compact = false
+    let onApply: () -> Void
+
+    var body: some View {
+        switch message.role {
+        case .user:
+            HStack {
+                Spacer(minLength: compact ? 30 : 80)
+                Text(message.text)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Theme.selectedRow, in: .rect(cornerRadius: 14))
+            }
+        case .assistant:
+            VStack(alignment: .leading, spacing: 10) {
+                if !message.text.isEmpty {
+                    Text(LocalizedStringKey(message.text))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let title = message.planTitle {
+                    PlanCard(message: message, title: title, compact: compact, onApply: onApply)
+                }
+            }
+        case .steps:
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(message.steps) { step in
+                    HStack(spacing: 8) {
+                        if step.done {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.safe)
+                        } else {
+                            ProgressView().controlSize(.mini)
+                        }
+                        Text(step.done ? step.label : step.label + "…")
+                            .foregroundStyle(step.done ? .secondary : .primary)
+                    }
+                    .font(.callout)
+                }
+            }
+            .padding(.vertical, 2)
+        case .error:
+            Label(message.text, systemImage: "exclamationmark.triangle")
+                .font(.callout)
+                .foregroundStyle(Theme.care)
+                .textSelection(.enabled)
+        }
+    }
+}
+
 /// O plano que a IA propôs: a pessoa desmarca o que não quer e aplica.
 struct PlanCard: View {
     @Environment(AppModel.self) private var model
     let message: ChatMessage
     let title: String
+    var compact = false
     let onApply: () -> Void
 
     var body: some View {
@@ -295,21 +302,26 @@ struct PlanCard: View {
                     .font(.caption).foregroundStyle(.secondary).padding(12)
             }
             Divider()
-            HStack {
+            // No popover não cabe tudo numa linha: o aviso vai para cima dos botões.
+            let layout = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+            layout {
                 Text(message.planApplied ? "Aplicado. Veja o Histórico para desfazer." : "Nada acontece até você aplicar.")
                     .font(.caption).foregroundStyle(.secondary)
-                Spacer()
+                if !compact { Spacer() }
                 if !message.planApplied {
-                    Button("Ver no Dev") {
-                        model.dev.reviewSelection(message.plan.compactMap {
-                            if case .dev(let item) = $0.target, $0.checked { return item }
-                            return nil
-                        })
-                        model.section = .dev
+                    HStack {
+                        Button("Ver no Dev") {
+                            model.dev.reviewSelection(message.plan.compactMap {
+                                if case .dev(let item) = $0.target, $0.checked { return item }
+                                return nil
+                            })
+                            WindowCoordinator.shared.showMain(section: .dev)
+                        }
+                        if compact { Spacer() }
+                        Button("Aplicar · \(bytes.formattedBytes)", action: onApply)
+                            .buttonStyle(.accent)
+                            .disabled(checked.isEmpty)
                     }
-                    Button("Aplicar plano · \(bytes.formattedBytes)", action: onApply)
-                        .buttonStyle(.accent)
-                        .disabled(checked.isEmpty)
                 }
             }
             .padding(12)
