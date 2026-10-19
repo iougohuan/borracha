@@ -5,6 +5,8 @@ import SwiftUI
 /// o atalho da command bar e os botões de varrer e abrir.
 struct MenuBarView: View {
     @Environment(AppModel.self) private var model
+    @State private var question = ""
+    @FocusState private var questionFocused: Bool
 
     var body: some View {
         let dev = model.dev.report
@@ -25,6 +27,8 @@ struct MenuBarView: View {
                 FullDiskAccessBanner(compact: true)
             }
 
+            askField
+
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
                     tile(.dev, "Dev", dev?.safeBytes.formattedBytes ?? "—",
@@ -42,22 +46,6 @@ struct MenuBarView: View {
                 }
             }
 
-            Button {
-                WindowCoordinator.shared.toggleCommandBar()
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "command").foregroundStyle(Theme.accent)
-                    Text("Comandos…").foregroundStyle(.secondary)
-                    Spacer()
-                    KeyCap(model.hotKeyLabel)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(Theme.card, in: .rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.cardStroke))
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
 
             HStack(spacing: 8) {
                 Button {
@@ -74,15 +62,23 @@ struct MenuBarView: View {
                 } label: {
                     Text("Abrir janela").frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.bordered)
                 .controlSize(.large)
             }
 
             Divider()
             HStack {
-                Button("Perguntar ao Assistente") { WindowCoordinator.shared.showMain(section: .assistant) }
-                    .buttonStyle(.plain)
-                    .font(.caption)
-                    .foregroundStyle(Theme.accent)
+                Button {
+                    WindowCoordinator.shared.toggleCommandBar()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("Comandos")
+                        KeyCap(model.hotKeyLabel)
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 Spacer()
                 Button("Sair") { NSApp.terminate(nil) }
                     .buttonStyle(.plain)
@@ -93,7 +89,67 @@ struct MenuBarView: View {
         .padding(14)
         .frame(width: 340)
         .tint(Theme.accent)
-        .onAppear(perform: model.refreshFullDiskAccess)
+        .onAppear {
+            model.refreshFullDiskAccess()
+            model.assistant.prewarm()
+        }
+    }
+
+    // MARK: Chat
+
+    /// O destaque do popover: perguntar direto ao Assistente.
+    private var askField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                    .foregroundStyle(Theme.accent)
+                TextField("Pergunte ao Borracha…", text: $question)
+                    .textFieldStyle(.plain)
+                    .focused($questionFocused)
+                    .onSubmit { ask(question) }
+                Button {
+                    ask(question)
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill").font(.title2)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.accent)
+                .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityLabel("Enviar pergunta")
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent.opacity(0.45)))
+
+            HStack(spacing: 6) {
+                suggestion("O que apagar com segurança?")
+                suggestion("O que está usando memória?")
+            }
+        }
+    }
+
+    private func suggestion(_ text: String) -> some View {
+        Button {
+            ask(text)
+        } label: {
+            Text(text)
+                .font(.caption)
+                .lineLimit(1)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Theme.card, in: .capsule)
+                .overlay(Capsule().strokeBorder(Theme.cardStroke))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func ask(_ text: String) {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        question = ""
+        WindowCoordinator.shared.showMain(section: .assistant)
+        model.assistant.send(text)
     }
 
     private func tile(_ section: SidebarItem, _ label: String, _ value: String, _ caption: String,

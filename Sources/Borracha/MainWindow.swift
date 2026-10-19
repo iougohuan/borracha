@@ -73,25 +73,33 @@ struct MainWindow: View {
     private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: 6) {
             Button {
-                WindowCoordinator.shared.toggleCommandBar()
+                model.section = .assistant
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "command").foregroundStyle(Theme.accent)
-                    Text("Comandos").lineLimit(1).fixedSize()
-                    Spacer(minLength: 6)
-                    KeyCap(model.hotKeyLabel)
+                    Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                    Text("Perguntar ao Borracha").lineLimit(1)
+                    Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(Theme.card, in: .rect(cornerRadius: 9))
-                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Theme.cardStroke))
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(Theme.onAccent)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(Theme.accent, in: .rect(cornerRadius: 10))
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            Text("Tab na command bar pergunta ao Assistente")
-                .font(.caption2)
+            Button {
+                WindowCoordinator.shared.toggleCommandBar()
+            } label: {
+                HStack(spacing: 4) {
+                    Text("Comandos")
+                    KeyCap(model.hotKeyLabel)
+                }
+                .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
+            }
+            .buttonStyle(.plain)
         }
         .padding(10)
     }
