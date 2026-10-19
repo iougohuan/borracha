@@ -12,9 +12,10 @@ O ícone de borracha aparece na barra de menu. Para ver todos os arquivos, ative
 
 ```bash
 swift test
+BORRACHA_REAL_SCAN=1 swift test --filter RealScan   # modo dev nos seus dados reais, só leitura
 ```
 
-## Estrutura (fase 0)
+## Estrutura
 
 | Caminho | O que faz |
 |---|---|
@@ -24,7 +25,8 @@ swift test
 | `Sources/BorrachaCore/ActionJournal.swift` | Diário persistente em `~/Library/Application Support/Borracha/journal.json` |
 | `Sources/BorrachaCore/ActionExecutor.swift` | Único ponto que altera o disco (mover, mandar para o Lixo, desfazer) |
 | `Sources/BorrachaCore/TimeArchive.swift` | Pasta de tempo `~/Arquivo/AAAA/MM Mês/` |
-| `Sources/Borracha/` | App SwiftUI: menu bar, janela (Visão geral, Arquivos parados, Diário) |
+| `Sources/BorrachaCore/Dev/` | Modo dev: worktrees, node_modules/builds, Xcode, simuladores, Docker, caches e processos |
+| `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Prints, Arquivos parados, Dev, Diário) |
 
 ## Docs
 

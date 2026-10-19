@@ -9,6 +9,10 @@ public actor ActionExecutor {
         case alreadyUndone
         case originalOccupied(String)
         case invalidName(String)
+        case notUndoable
+        case toolNotAllowed(String)
+        case commandFailed(String)
+        case protectedProcess(Int32)
 
         public var errorDescription: String? {
             switch self {
@@ -16,9 +20,17 @@ public actor ActionExecutor {
             case .alreadyUndone: "Esta ação já foi desfeita."
             case .originalOccupied(let p): "Já existe outro item no local original: \(p)"
             case .invalidName(let n): "Nome inválido: \(n)"
+            case .notUndoable: "Esta ação não pode ser desfeita."
+            case .toolNotAllowed(let t): "O Borracha não executa \(t)."
+            case .commandFailed(let msg): "O comando falhou: \(msg)"
+            case .protectedProcess(let pid): "O processo \(pid) não pode ser encerrado pelo Borracha."
             }
         }
     }
+
+    /// As únicas ferramentas que o executor roda. Os argumentos vêm dos probes,
+    /// nunca de texto livre (nem da IA, quando ela entrar).
+    public static let allowedTools: Set<String> = ["git", "xcrun", "docker"]
 
     public let pathGuard: PathGuard
     public let journal: ActionJournal
@@ -89,9 +101,79 @@ public actor ActionExecutor {
         return entry
     }
 
-    /// Devolve o item ao lugar original.
+    /// `git worktree remove` sem `--force`: o git recusa se houver alterações.
+    /// O branch não é apagado, então dá para recriar o worktree depois.
+    @discardableResult
+    public func removeWorktree(repo: URL, path: URL, ref: String, isBranch: Bool) async throws -> JournalEntry {
+        try pathGuard.check(path)
+        let bytes = Self.size(of: path)
+        let git = try Shell.require("git")
+        let r = try await Shell.run(git, ["-C", repo.path, "worktree", "remove", path.path])
+        guard r.ok else { throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines)) }
+
+        let entry = JournalEntry(id: UUID(), date: .now, kind: .worktreeRemove, source: path,
+                                 destination: repo, bytes: bytes, gitRef: ref, gitRefIsBranch: isBranch,
+                                 detail: "git worktree remove · \(isBranch ? ref : String(ref.prefix(8)))")
+        try await journal.append(entry)
+        return entry
+    }
+
+    /// Roda um comando de uma ferramenta permitida (simctl, docker prune, git prune).
+    @discardableResult
+    public func runCommand(tool: String, arguments: [String], bytes: Int64 = 0) async throws -> JournalEntry {
+        guard Self.allowedTools.contains(tool) else { throw ExecutorError.toolNotAllowed(tool) }
+        let executable = try Shell.require(tool)
+        let r = try await Shell.run(executable, arguments, timeout: 600)
+        guard r.ok else { throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines)) }
+
+        let entry = JournalEntry(id: UUID(), date: .now, kind: .command, source: executable,
+                                 destination: executable, bytes: bytes,
+                                 detail: ([tool] + arguments).joined(separator: " "))
+        try await journal.append(entry)
+        return entry
+    }
+
+    /// Pede (SIGTERM) para um processo do usuário encerrar.
+    @discardableResult
+    public func terminate(pid: Int32, name: String, memoryBytes: Int64 = 0) async throws -> JournalEntry {
+        guard pid > 1, pid != getpid() else { throw ExecutorError.protectedProcess(pid) }
+        guard kill(pid, SIGTERM) == 0 else {
+            throw ExecutorError.commandFailed(String(cString: strerror(errno)))
+        }
+        let url = URL(filePath: "/dev/null")
+        let entry = JournalEntry(id: UUID(), date: .now, kind: .terminate, source: url,
+                                 destination: url, bytes: memoryBytes, detail: "\(name) (pid \(pid))")
+        try await journal.append(entry)
+        return entry
+    }
+
+    /// Desfaz uma ação, se ela for reversível.
     public func undo(_ entry: JournalEntry) async throws {
         guard !entry.isUndone else { throw ExecutorError.alreadyUndone }
+        switch entry.kind {
+        case .move, .trash, .rename: try await undoFileMove(entry)
+        case .worktreeRemove: try await undoWorktreeRemove(entry)
+        case .command, .terminate: throw ExecutorError.notUndoable
+        }
+    }
+
+    private func undoWorktreeRemove(_ entry: JournalEntry) async throws {
+        guard let ref = entry.gitRef else { throw ExecutorError.notUndoable }
+        guard !FileManager.default.fileExists(atPath: entry.source.path) else {
+            throw ExecutorError.originalOccupied(entry.source.path)
+        }
+        try pathGuard.check(entry.source)
+        let git = try Shell.require("git")
+        var args = ["-C", entry.destination.path, "worktree", "add"]
+        if entry.gitRefIsBranch != true { args.append("--detach") }
+        args += [entry.source.path, ref]
+        let r = try await Shell.run(git, args)
+        guard r.ok else { throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        try await journal.markUndone(entry.id)
+    }
+
+    /// Devolve o item ao lugar original.
+    private func undoFileMove(_ entry: JournalEntry) async throws {
         let fm = FileManager.default
         guard fm.fileExists(atPath: entry.destination.path) else {
             throw ExecutorError.missing(entry.destination.path)

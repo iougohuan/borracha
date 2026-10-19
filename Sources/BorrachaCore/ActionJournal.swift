@@ -8,6 +8,13 @@ public struct JournalEntry: Codable, Sendable, Identifiable, Equatable {
         case trash
         /// Trocou o nome (e talvez a pasta, ex.: organizar prints). Desfazer = voltar nome e lugar.
         case rename
+        /// `git worktree remove`. source = pasta do worktree, destination = repo.
+        /// Desfazer = `git worktree add` no mesmo lugar, com o mesmo branch.
+        case worktreeRemove
+        /// Comando de ferramenta (simctl, docker prune…). Não dá para desfazer.
+        case command
+        /// SIGTERM em um processo. Não dá para desfazer.
+        case terminate
     }
 
     public let id: UUID
@@ -17,8 +24,21 @@ public struct JournalEntry: Codable, Sendable, Identifiable, Equatable {
     public let destination: URL
     public let bytes: Int64
     public var undoneAt: Date?
+    /// Branch ou commit de um worktree removido.
+    public var gitRef: String? = nil
+    /// `gitRef` é um branch (e não um commit solto).
+    public var gitRefIsBranch: Bool? = nil
+    /// Texto para o diário: o comando executado ou o processo encerrado.
+    public var detail: String? = nil
 
     public var isUndone: Bool { undoneAt != nil }
+
+    public var isUndoable: Bool {
+        switch kind {
+        case .move, .trash, .rename, .worktreeRemove: true
+        case .command, .terminate: false
+        }
+    }
 }
 
 /// Registro persistente de tudo que o Borracha fez no disco.

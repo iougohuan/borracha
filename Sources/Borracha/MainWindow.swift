@@ -2,7 +2,7 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, screenshots, files, journal
+    case overview, screenshots, files, dev, journal
     var id: Self { self }
 
     var title: String {
@@ -10,6 +10,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .overview: "Visão geral"
         case .screenshots: "Prints"
         case .files: "Arquivos parados"
+        case .dev: "Dev"
         case .journal: "Diário"
         }
     }
@@ -19,6 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .overview: "chart.pie"
         case .screenshots: "camera.viewfinder"
         case .files: "clock.arrow.circlepath"
+        case .dev: "hammer"
         case .journal: "book.closed"
         }
     }
@@ -43,13 +45,16 @@ struct MainWindow: View {
                 case .overview: OverviewView()
                 case .screenshots: ScreenshotsView()
                 case .files: StaleFilesView()
+                case .dev: DevView()
                 case .journal: JournalView()
                 }
             }
             .navigationTitle(section.title)
             .toolbar {
                 ToolbarItem {
-                    if model.isScanning {
+                    if section == .dev {
+                        EmptyView()
+                    } else if model.isScanning {
                         Button("Cancelar", systemImage: "stop.circle", action: model.cancelScan)
                     } else {
                         Button("Escanear", systemImage: "arrow.clockwise", action: model.startScan)
@@ -202,7 +207,7 @@ struct JournalView: View {
                 Image(systemName: icon(for: entry.kind))
                     .foregroundStyle(entry.kind == .trash ? .red : .blue)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.source.lastPathComponent).fontWeight(.medium)
+                    Text(title(for: entry)).fontWeight(.medium)
                     Text(detail(for: entry))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -215,6 +220,9 @@ struct JournalView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 if entry.isUndone {
                     Text("Desfeito").font(.caption).foregroundStyle(.secondary)
+                } else if !entry.isUndoable {
+                    Text("Sem desfazer").font(.caption).foregroundStyle(.secondary)
+                        .help("Comandos de ferramentas e processos encerrados não podem ser desfeitos.")
                 } else {
                     Button("Desfazer") { Task { await model.undo(entry) } }
                         .controlSize(.small)
@@ -235,6 +243,16 @@ struct JournalView: View {
         case .trash: "trash"
         case .move: "arrow.right.doc.on.clipboard"
         case .rename: "pencil"
+        case .worktreeRemove: "arrow.triangle.branch"
+        case .command: "terminal"
+        case .terminate: "xmark.octagon"
+        }
+    }
+
+    private func title(for entry: JournalEntry) -> String {
+        switch entry.kind {
+        case .move, .trash, .rename, .worktreeRemove: entry.source.lastPathComponent
+        case .command, .terminate: entry.detail ?? entry.kind.rawValue
         }
     }
 
@@ -247,6 +265,10 @@ struct JournalView: View {
         case .rename:
             let name = "Renomeado para \(entry.destination.lastPathComponent)"
             return from == to ? name : "\(name) · em \(to.path)"
+        case .worktreeRemove:
+            return "Worktree removido · \(entry.gitRef ?? "") continua em \(entry.destination.lastPathComponent)"
+        case .command: return "Comando de ferramenta"
+        case .terminate: return "Processo encerrado"
         }
     }
 }

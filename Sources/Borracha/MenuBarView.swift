@@ -54,6 +54,9 @@ struct MenuBarView: View {
                 LabeledContent("Desktop, Downloads e Documentos", value: report.totalBytes.formattedBytes)
                 LabeledContent("Parados há \(model.staleDays)+ dias",
                                value: model.staleRecords.reduce(0) { $0 + $1.bytes }.formattedBytes)
+                if let dev = model.dev.report {
+                    LabeledContent("Modo dev: dá para liberar", value: dev.reclaimableBytes.formattedBytes)
+                }
                 if let prints = report.byKind[.screenshot] {
                     LabeledContent("Prints", value: "\(prints.count) · \(prints.bytes.formattedBytes)")
                 }

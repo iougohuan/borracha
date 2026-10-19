@@ -43,11 +43,27 @@ public struct PathGuard: Sendable {
     public let home: URL
 
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
-        self.home = home.resolvingSymlinksInPath().standardizedFileURL
+        self.home = Self.canonical(home)
+    }
+
+    /// Caminho real (via `realpath`) da parte que existe, mais o resto do caminho.
+    /// Evita divergências como `/var` × `/private/var` e resolve `..` antes de comparar.
+    static func canonical(_ url: URL) -> URL {
+        var existing = url.standardizedFileURL
+        var rest: [String] = []
+        while !FileManager.default.fileExists(atPath: existing.path), existing.path != "/" {
+            rest.insert(existing.lastPathComponent, at: 0)
+            existing = existing.deletingLastPathComponent()
+        }
+        var buffer = [CChar](repeating: 0, count: Int(PATH_MAX))
+        let base = realpath(existing.path, &buffer) != nil
+            ? URL(filePath: String(cString: buffer))
+            : existing
+        return rest.reduce(base) { $0.appending(path: $1) }
     }
 
     public func check(_ url: URL) throws {
-        let target = url.resolvingSymlinksInPath().standardizedFileURL
+        let target = Self.canonical(url)
         let homeComponents = home.pathComponents
         let components = target.pathComponents
 
