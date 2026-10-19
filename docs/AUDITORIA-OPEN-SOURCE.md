@@ -4,7 +4,7 @@ Feita em 19/10/2026, só leitura, sobre o `main` (26 commits, 84 arquivos). O re
 
 ## Resultado em uma frase
 
-O código está limpo. Para abrir, falta decidir duas coisas (identificador do app e e-mail nos commits) e criar os arquivos de comunidade.
+O código está limpo. Para abrir, não falta nenhuma decisão (identificador trocado, e-mail mantido) e criar os arquivos de comunidade.
 
 ## O que foi verificado
 
@@ -12,7 +12,7 @@ O código está limpo. Para abrir, falta decidir duas coisas (identificador do a
 |---|---|
 | Segredos (chaves de API, tokens, chaves privadas) no código e no histórico | **nenhum** |
 | Nomes dos seus projetos (Escala Church, Bibly, Collective…) no código atual e no histórico | **nenhum** |
-| Caminhos e e-mail pessoais no código atual | só o identificador `com.iougo.borracha` em `scripts/bundle.sh` |
+| Caminhos e e-mail pessoais no código atual | nenhum (o identificador agora é o neutro `app.borracha`) |
 | Dependências | uma, o **BorderBeamKit** (MIT, dentro do repositório, listado em `docs/THIRD-PARTY.md`); o resto é framework do macOS |
 | Rede | **o app não faz nenhuma chamada para a internet** (sem telemetria, sem análise de uso, sem atualização automática). O único tráfego do próprio app é para o **seu Mac** (`127.0.0.1`: Ollama na porta 11434 e LM Studio na 1234, só para a IA local). A internet só aparece nos CLIs que a pessoa instalou (`claude`, `codex`) |
 | Processos externos | só `git`, `xcrun`, `docker` (lista fixa no executor), `mdfind`, `ps`, `lsof` e os CLIs de IA |
@@ -21,8 +21,8 @@ O código está limpo. Para abrir, falta decidir duas coisas (identificador do a
 
 ## O que precisa de decisão antes de abrir
 
-1. **Identificador do app (`com.iougo.borracha`).** É um nome pessoal. Para um projeto aberto, o usual é um neutro (por exemplo `app.borracha`). Trocar faz o macOS tratar o app como outro: **o Acesso Total ao Disco precisa ser concedido de novo** e as preferências guardadas (itens ignorados, modelo do Assistente) são zeradas. Melhor fazer uma vez, agora, com a memória ainda quase vazia.
-2. **E-mail nos commits.** Os commits têm `iougohuan@gmail.com` como autor. Para esconder, é preciso reescrever o histórico com um e-mail `noreply`.
+1. ~~Identificador do app~~ **Resolvido:** agora é `app.borracha`.
+2. **E-mail nos commits.** Decisão: manter o e-mail atual. Os commits têm `iougohuan@gmail.com` como autor. Para esconder, é preciso reescrever o histórico com um e-mail `noreply`.
 
 A decisão 2 fica resolvida se o projeto público começar de um **histórico novo** (um commit inicial limpo), em vez de abrir o histórico atual.
 

@@ -28,7 +28,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>com.iougo.borracha</string>
+  <key>CFBundleIdentifier</key><string>app.borracha</string>
   <key>CFBundleName</key><string>Borracha</string>
   <key>CFBundleDisplayName</key><string>Borracha</string>
   <key>CFBundleExecutable</key><string>Borracha</string>
