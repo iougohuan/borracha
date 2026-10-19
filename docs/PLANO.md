@@ -70,11 +70,11 @@ O Borracha vai ser um app **open source de produtividade**. Isso muda o que "pro
 
 ## 5. Roadmap atualizado
 
-Estado: **fases 0 a 3 feitas** (base, prints, modo dev, Assistente com a assinatura) mais a seção Mac.
+Estado: **fases 0 a 3 e a 4a feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
-| **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim |
+| **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim · **feita** |
 | **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim |
 | **4c · Conteúdo** | Leitura de PDFs e imagens (OCR), duplicatas e instaladores já instalados, classificação (heurística, IA local ou nuvem) e organização por tempo | sim |
 | **4d · Proatividade** | Regras derivadas da memória, sugestões no popover e regras automáticas ("sempre fazer isso?") | sim |

@@ -78,6 +78,11 @@ public struct MCPServer {
             return json(Array(snapshot.arquivosParados.prefix(limit)))
         case "listar_prints":
             return json(Array(snapshot.prints.prefix(limit)))
+        case "memoria":
+            guard !snapshot.memoria.isEmpty else {
+                return text("O Borracha ainda não aprendeu nenhum hábito da pessoa (ou o aprendizado está pausado). Não invente hábitos.")
+            }
+            return json(snapshot.memoria)
         case "estado_do_mac":
             guard let mac = snapshot.mac else { return text("Sem leitura do Mac ainda.", isError: true) }
             return macResponse(mac)
@@ -239,6 +244,11 @@ public struct MCPServer {
         [
             "name": "estado_do_mac",
             "description": "Estado do Mac agora: disco (usado, livre, purgável), memória (apps, fixa, comprimida, cache, swap e pressão), CPU, bateria, iCloud Drive e os apps que mais usam memória. Use para perguntas como \"por que o Mac está lento?\" ou \"quanto espaço tenho?\".",
+            "inputSchema": ["type": "object", "properties": [String: Any]()],
+        ],
+        [
+            "name": "memoria",
+            "description": "O que o Borracha aprendeu sobre os hábitos da pessoa: onde ela costuma salvar cada tipo de arquivo, o que costuma mandar para o Lixo, que sugestões costuma ignorar e quando costuma limpar. Cada regra traz quantas vezes foi vista e a confiança. Use para sugerir de acordo com o jeito dela.",
             "inputSchema": ["type": "object", "properties": [String: Any]()],
         ],
         [

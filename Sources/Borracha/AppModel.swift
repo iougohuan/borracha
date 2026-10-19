@@ -28,22 +28,28 @@ final class AppModel {
     private var ignoredScreenshots: Set<String> =
         Set(UserDefaults.standard.stringArray(forKey: "ignoredScreenshots") ?? [])
 
-    let executor = ActionExecutor()
+    let memoryStore: MemoryStore?
+    let executor: ActionExecutor
     let archive = TimeArchive()
     let screenshotReader = ScreenshotReader()
     let dev: DevModel
+    let memory: MemoryModel
     let assistant = AssistantModel()
     let monitor = MacMonitor()
     private var scanTask: Task<Void, Never>?
     private var ocrTask: Task<Void, Never>?
 
     init() {
-        dev = DevModel(executor: executor)
+        memoryStore = try? MemoryStore()
+        executor = ActionExecutor(memory: memoryStore)
+        dev = DevModel(executor: executor, memory: memoryStore)
+        memory = MemoryModel(store: memoryStore)
         assistant.attach(self)
         dev.onFinish = { [weak self] in await self?.reloadJournal() }
         dev.onError = { [weak self] in self?.lastError = $0 }
         refreshFullDiskAccess()
         Task { await reloadJournal() }
+        memory.start()
     }
 
     // MARK: Permissões
@@ -141,6 +147,7 @@ final class AppModel {
         ignoredScreenshots.formUnion(ids)
         UserDefaults.standard.set(Array(ignoredScreenshots), forKey: "ignoredScreenshots")
         screenshots.removeAll { ids.contains($0.id) }
+        memory.record(NewMemoryEvent(source: .borracha, kind: "ignored", detail: "Prints"))
     }
 
     // MARK: Ações

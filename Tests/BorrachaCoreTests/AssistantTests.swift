@@ -44,7 +44,7 @@ private func toolText(_ response: [String: Any]) -> String {
         let list = object(server.handle(line: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
         let names = ((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
         #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "detalhes_item",
-                        "estado_do_mac", "listar_historico", "propor_plano"])
+                        "estado_do_mac", "memoria", "listar_historico", "propor_plano"])
 
         let unknown = object(server.handle(line: #"{"jsonrpc":"2.0","id":3,"method":"resources/list"}"#))
         #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)
@@ -94,7 +94,7 @@ private func toolText(_ response: [String: Any]) -> String {
     @Test func systemPromptTeachesTheApp() {
         let prompt = ClaudeCLI.systemPrompt
         for needle in ["Lixo", "Histórico", "git worktree remove", ".env", "NÃO têm Desfazer", "detalhes_item", "listar_historico",
-                       "fuso do Mac", "nunca em UTC"] {
+                       "fuso do Mac", "nunca em UTC", "chame memoria"] {
             #expect(prompt.contains(needle), "o prompt deveria mencionar \(needle)")
         }
     }
@@ -160,6 +160,24 @@ private func toolText(_ response: [String: Any]) -> String {
         let missing = object(empty.handle(line:
             #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"estado_do_mac","arguments":{}}}"#))
         #expect((missing["result"] as? [String: Any])?["isError"] as? Bool == true)
+    }
+
+    @Test func memoryToolSharesOnlyEnabledRules() throws {
+        func rule(_ id: Int64, _ text: String, enabled: Bool) -> MemoryRule {
+            MemoryRule(id: id, key: "k\(id)", kind: "salva", text: text, evidence: 5, confidence: 0.5, enabled: enabled, updated: .now)
+        }
+        var snapshot = Self.sample
+        snapshot.memoria = [rule(1, "Arquivos .pdf costumam ir para ~/Documents/Financeiro", enabled: true),
+                            rule(2, "Você costuma mandar arquivos .dmg para o Lixo", enabled: false)].filter(\.enabled).map(AssistantSnapshot.MemoryEntry.init(rule:))
+        let (learned, sb) = try server(with: snapshot); defer { sb.cleanUp() }
+        let text = toolText(object(learned.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"memoria","arguments":{}}}"#)))
+        #expect(text.contains("Financeiro") && text.contains("\"confianca\":\"média\"") && !text.contains("dmg"))
+
+        let (empty, sb2) = try server(with: Self.sample); defer { sb2.cleanUp() }
+        let none = toolText(object(empty.handle(line:
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"memoria","arguments":{}}}"#)))
+        #expect(none.contains("Não invente hábitos"))
     }
 
     @Test func withoutScanItAsksForOne() throws {
@@ -454,5 +472,47 @@ struct RealClaudeMac {
         #expect(lower.contains("swap"))
         #expect(lower.contains("arc"))
         #expect(!lower.contains("0,3 mb")) // o erro de conversão do teste anterior
+    }
+}
+
+
+/// A IA precisa usar a memória (e dizer que é hábito, não certeza) e não inventar hábitos que não existem.
+/// swift build && BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaudeMemory
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_CLAUDE"] != nil))
+struct RealClaudeMemory {
+    func ask(_ question: String, snapshot: AssistantSnapshot) async throws -> (answer: String, tools: [String]) {
+        let claude = try #require(ClaudeCLI.locate())
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let state = sb.home.appending(path: "state.json")
+        try snapshot.write(to: state)
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let config = sb.home.appending(path: "mcp.json")
+        try ClaudeCLI.mcpConfig(helper: root.appending(path: ".build/debug/borracha-mcp"), snapshot: state).write(to: config)
+        let session = ClaudeSession(options: .init(executable: claude, mcpConfig: config, workingDirectory: sb.home, model: "sonnet"))
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        try session.send(question)
+        var answer = "", tools: [String] = []
+        while let event = await iterator.next() {
+            if case .toolUse(let name, _) = event { tools.append(name) }
+            if case .finished(_, _, let text) = event { answer = text ?? ""; break }
+        }
+        print("FERRAMENTAS:", tools, "\nRESPOSTA:", answer)
+        return (answer, tools)
+    }
+
+    @Test func usesLearnedHabitsAndAdmitsWhenThereAreNone() async throws {
+        func rule(_ text: String, times: Int) -> MemoryRule {
+            MemoryRule(id: 1, key: "k", kind: "salva", text: text, evidence: times, confidence: 0.6, enabled: true, updated: .now)
+        }
+        var learned = MCPServerTests.sample
+        learned.memoria = [AssistantSnapshot.MemoryEntry(rule: rule("Arquivos .pdf costumam ir para ~/Documents/Financeiro", times: 6))]
+        let withMemory = try await ask("Baixei um PDF do banco. Onde costumo guardar esse tipo de arquivo? Responda em uma frase.", snapshot: learned)
+        #expect(withMemory.tools.contains("mcp__borracha__memoria"))
+        #expect(withMemory.answer.contains("Financeiro"))
+
+        let empty = try await ask("Onde costumo guardar meus PDFs? Responda em uma frase.", snapshot: MCPServerTests.sample)
+        #expect(empty.tools.contains("mcp__borracha__memoria"))
+        #expect(!empty.answer.contains("Financeiro"), "não pode inventar um hábito que não existe")
     }
 }

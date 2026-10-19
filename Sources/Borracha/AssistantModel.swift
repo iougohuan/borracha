@@ -239,7 +239,8 @@ final class AssistantModel {
             battery: MacStats.battery(), icloud: monitor.icloud, topApps: topApps ?? monitor.topApps)
         try AssistantSnapshot(
             devReport: app.dev.report, staleRecords: app.staleRecords, screenshots: app.screenshots,
-            scan: app.report, journal: app.journal, mac: mac, fullDiskAccess: app.fullDiskAccess == .granted,
+            scan: app.report, journal: app.journal, mac: mac, memory: app.memory.rules,
+            fullDiskAccess: app.fullDiskAccess == .granted,
             staleDays: app.staleDays
         ).write(to: AssistantSnapshot.defaultURL)
     }
@@ -354,6 +355,7 @@ final class AssistantModel {
         case "detalhes_item": "Conferindo os detalhes do item"
         case "listar_historico": "Olhando o histórico de ações"
         case "estado_do_mac": "Lendo disco, memória e iCloud do Mac"
+        case "memoria": "Consultando o que aprendi sobre os seus hábitos"
         case MCPServer.proposePlanTool: "Montando o plano"
         default: "Consultando \(tool)"
         }

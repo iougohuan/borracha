@@ -77,6 +77,19 @@ public struct AssistantSnapshot: Codable, Sendable {
         }
     }
 
+    /// Algo que o Borracha aprendeu sobre os hábitos da pessoa (só a frase, nunca os eventos brutos).
+    public struct MemoryEntry: Codable, Sendable, Equatable {
+        public let regra: String
+        public let vezesVisto: Int
+        public let confianca: String
+
+        public init(rule: MemoryRule) {
+            regra = rule.text
+            vezesVisto = rule.evidence
+            confianca = rule.confidence >= 0.7 ? "alta" : rule.confidence >= 0.4 ? "média" : "baixa"
+        }
+    }
+
     /// Uma ação já feita pelo Borracha (o Histórico do app).
     public struct HistoryEntry: Codable, Sendable, Equatable {
         public let quando: Date
@@ -119,13 +132,15 @@ public struct AssistantSnapshot: Codable, Sendable {
     public var espacoPorTipo: [KindEntry]
     public var historico: [HistoryEntry]
     public var mac: MacEntry?
+    public var memoria: [MemoryEntry]
 
     public init(geradoEm: Date = .now, acessoTotalAoDisco: Bool, diasParaParado: Int,
                 dev: [DevEntry] = [], arquivosParados: [FileEntry] = [],
                 prints: [PrintEntry] = [], espacoPorTipo: [KindEntry] = [],
-                historico: [HistoryEntry] = [], mac: MacEntry? = nil) {
+                historico: [HistoryEntry] = [], mac: MacEntry? = nil, memoria: [MemoryEntry] = []) {
         self.historico = historico
         self.mac = mac
+        self.memoria = memoria
         self.geradoEm = geradoEm
         self.acessoTotalAoDisco = acessoTotalAoDisco
         self.diasParaParado = diasParaParado
@@ -162,7 +177,7 @@ public struct AssistantSnapshot: Codable, Sendable {
     public static let fileLimit = 300
 
     public init(devReport: DevReport?, staleRecords: [FileRecord], screenshots: [ScreenshotSuggestion],
-                scan: ScanReport?, journal: [JournalEntry] = [], mac: MacEntry? = nil,
+                scan: ScanReport?, journal: [JournalEntry] = [], mac: MacEntry? = nil, memory: [MemoryRule] = [],
                 fullDiskAccess: Bool, staleDays: Int) {
         let home = FileManager.default.homeDirectoryForCurrentUser
         self.init(
@@ -193,7 +208,8 @@ public struct AssistantSnapshot: Codable, Sendable {
                                     podeDesfazer: e.isUndoable && !e.isUndone, desfeito: e.isUndone,
                                     observacao: d.observacao)
             },
-            mac: mac
+            mac: mac,
+            memoria: memory.filter(\.enabled).prefix(30).map(MemoryEntry.init(rule:))
         )
     }
 

@@ -2,7 +2,7 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, mac, assistant, files, screenshots, dev, space, journal
+    case overview, mac, assistant, files, screenshots, dev, space, memory, journal
     var id: Self { self }
 
     var title: String {
@@ -14,6 +14,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .screenshots: "Prints"
         case .dev: "Dev"
         case .space: "Espaço"
+        case .memory: "Memória"
         case .journal: "Histórico"
         }
     }
@@ -27,6 +28,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .screenshots: "camera.viewfinder"
         case .dev: "chevron.left.forwardslash.chevron.right"
         case .space: "chart.pie"
+        case .memory: "brain"
         case .journal: "clock.arrow.circlepath"
         }
     }
@@ -56,6 +58,7 @@ struct MainWindow: View {
                 case .screenshots: ScreenshotsView()
                 case .dev: DevView()
                 case .space: SpaceView()
+                case .memory: MemoryView()
                 case .journal: JournalView()
                 }
             }
@@ -152,6 +155,8 @@ struct OverviewView: View {
                         .font(.callout)
                     }
                 }
+
+                if model.memory.isAvailable && !model.memory.noticeAcknowledged { MemoryNotice() }
 
                 macCard
 

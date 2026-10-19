@@ -133,7 +133,7 @@ O roadmap vigente está em [PLANO.md](PLANO.md#5-roadmap-atualizado). Resumo:
 |---|---|---|
 | **0 a 3** | Base segura, prints, modo dev e Assistente com a assinatura | feitas |
 | **Mac** | Disco, memória, CPU, bateria e iCloud em valores absolutos | feita |
-| **4a** | Memória local (`memory.sqlite`) e tela Memória | próxima |
+| **4a** | Memória local (`memory.sqlite`) e tela Memória | feita |
 | **4b** | IA local: Apple Intelligence, Ollama, LM Studio | planejada |
 | **4c** | Conteúdo dos arquivos, duplicatas e classificação | planejada |
 | **4d** | Proatividade: regras derivadas e sugestões | planejada |

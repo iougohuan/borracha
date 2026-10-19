@@ -16,6 +16,7 @@ O ícone de borracha aparece na barra de menu, e **⌥⌘B** abre a command bar 
 swift test
 BORRACHA_REAL_SCAN=1 swift test --filter RealScan     # modo dev nos seus dados reais, só leitura
 BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaude # conversa real com o Claude Code (usa a assinatura)
+BORRACHA_MEMORY_DB=/tmp/teste.sqlite scripts/install.sh # usa um banco de memória à parte (testes e capturas)
 ```
 
 Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pasta>` varre, salva um PNG de cada seção e da command bar e sai.
@@ -32,6 +33,7 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 | `Sources/BorrachaCore/TimeArchive.swift` | Pasta de tempo `~/Arquivo/AAAA/MM Mês/` |
 | `Sources/BorrachaCore/Dev/` | Modo dev: worktrees, node_modules/builds, Xcode, simuladores, Docker, caches e processos |
 | `Sources/BorrachaCore/System/` | Dados do Mac: disco (com purgável), memória (swap e pressão), CPU, bateria, iCloud Drive e apps mais pesados |
+| `Sources/BorrachaCore/Memory/` | Memória local: banco SQLite, observador de pastas e do Lixo (FSEvents), regras aprendidas |
 | `Sources/BorrachaCore/Assistant/` | Assistente: snapshot que a IA lê, servidor MCP e o provedor Claude Code |
 | `Sources/borracha-mcp/` | Executável do servidor MCP (só leitura), iniciado pelo Claude Code |
 | `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Mac, Assistente, Arquivos, Prints, Dev, Espaço, Histórico) |

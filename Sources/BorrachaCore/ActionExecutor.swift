@@ -38,16 +38,39 @@ public actor ActionExecutor {
     public let journal: ActionJournal
     /// Onde ficam as cópias dos arquivos fora do git de worktrees removidos.
     public let backupRoot: URL
+    /// Memória local: guarda o que a pessoa aceita e desfaz, e avisa o observador do que é obra do próprio Borracha.
+    public let memory: MemoryStore?
 
     public static var defaultBackupRoot: URL {
         URL.applicationSupportDirectory.appending(path: "Borracha/backups", directoryHint: .isDirectory)
     }
 
     public init(pathGuard: PathGuard = PathGuard(), journal: ActionJournal = ActionJournal(),
-                backupRoot: URL = ActionExecutor.defaultBackupRoot) {
+                backupRoot: URL = ActionExecutor.defaultBackupRoot, memory: MemoryStore? = nil) {
         self.pathGuard = pathGuard
         self.journal = journal
         self.backupRoot = backupRoot
+        self.memory = memory
+    }
+
+    /// Registra na memória uma ação aceita (ou desfeita). Só tipo de arquivo e pasta, nunca o nome.
+    private func remember(_ kind: String, _ entry: JournalEntry) async {
+        guard let memory else { return }
+        let fileAction: Bool
+        let label: String
+        switch entry.kind {
+        case .move: (fileAction, label) = (true, "arquivar")
+        case .trash: (fileAction, label) = (true, "lixo")
+        case .rename: (fileAction, label) = (true, "renomear")
+        case .worktreeRemove: (fileAction, label) = (false, "worktree")
+        case .command: (fileAction, label) = (false, "comando")
+        case .terminate: (fileAction, label) = (false, "processo")
+        }
+        await memory.record(NewMemoryEvent(
+            source: .borracha, kind: kind,
+            ext: fileAction ? entry.source.pathExtension.lowercased() : "",
+            folder: fileAction ? DevFormat.tilde(PathGuard.canonical(entry.source.deletingLastPathComponent()), home: pathGuard.home) : "",
+            sizeBand: MemoryObserver.sizeBand(entry.bytes), detail: label))
     }
 
     /// Move `source` para dentro da pasta `directory`, criando-a se preciso.
@@ -59,12 +82,14 @@ public actor ActionExecutor {
         try pathGuard.check(target)
         let bytes = Self.size(of: source)
 
+        await memory?.markSelfInflicted([source, target])
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try FileManager.default.moveItem(at: source, to: target)
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .move, source: source,
                                  destination: target, bytes: bytes)
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
@@ -88,12 +113,14 @@ public actor ActionExecutor {
         try pathGuard.check(target)
         let bytes = Self.size(of: source)
 
+        await memory?.markSelfInflicted([source, target])
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try FileManager.default.moveItem(at: source, to: target)
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .rename, source: source,
                                  destination: target, bytes: bytes)
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
@@ -102,12 +129,15 @@ public actor ActionExecutor {
         try pathGuard.check(source)
         let bytes = Self.size(of: source)
 
+        await memory?.markSelfInflicted([source])
         var resulting: NSURL?
         try FileManager.default.trashItem(at: source, resultingItemURL: &resulting)
+        if let trashed = resulting as URL? { await memory?.markSelfInflicted([trashed]) }
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .trash, source: source,
                                  destination: (resulting as URL?) ?? source, bytes: bytes)
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
@@ -148,6 +178,7 @@ public actor ActionExecutor {
                                  destination: repo, bytes: bytes, gitRef: ref, gitRefIsBranch: isBranch,
                                  detail: detail, backupPath: backup)
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
@@ -163,6 +194,7 @@ public actor ActionExecutor {
                                  destination: executable, bytes: bytes,
                                  detail: ([tool] + arguments).joined(separator: " "))
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
@@ -177,17 +209,21 @@ public actor ActionExecutor {
         let entry = JournalEntry(id: UUID(), date: .now, kind: .terminate, source: url,
                                  destination: url, bytes: memoryBytes, detail: "\(name) (pid \(pid))")
         try await journal.append(entry)
+        await remember("accepted", entry)
         return entry
     }
 
     /// Desfaz uma ação, se ela for reversível.
     public func undo(_ entry: JournalEntry) async throws {
         guard !entry.isUndone else { throw ExecutorError.alreadyUndone }
+        await memory?.markSelfInflicted([entry.source, entry.destination])
         switch entry.kind {
         case .move, .trash, .rename: try await undoFileMove(entry)
         case .worktreeRemove: try await undoWorktreeRemove(entry)
         case .command, .terminate: throw ExecutorError.notUndoable
         }
+        // Desfazer é o sinal mais forte de que a sugestão não servia.
+        await remember("undone", entry)
     }
 
     private func undoWorktreeRemove(_ entry: JournalEntry) async throws {

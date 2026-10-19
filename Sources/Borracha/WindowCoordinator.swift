@@ -54,24 +54,27 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         guard let model else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         showMain(section: .overview)
+        if CommandLine.arguments.contains("--seed-memory") { await model.memory.seedForSnapshot() }
         model.scanAll()
         while model.isBusy { try? await Task.sleep(for: .seconds(1)) }
         try? await Task.sleep(for: .seconds(2))
         for section in SidebarItem.allCases {
             showMain(section: section)
             // A tela Mac precisa de duas leituras de CPU e da lista de apps antes de ficar completa.
-            try? await Task.sleep(for: .seconds(section == .mac || section == .overview ? 5 : 1.5))
+            try? await Task.sleep(for: .seconds(section == .mac || section == .overview ? 5 : section == .memory ? 4 : 1.5))
             if let view = mainWindow?.contentView { Self.write(view, to: folder.appending(path: "\(section.rawValue).png")) }
         }
         // A tela Mac é mais alta que a janela: fotografa inteira numa janela alta fora da tela.
-        let tall = NSWindow(contentRect: NSRect(x: 6000, y: 0, width: 1180, height: 1700),
-                            styleMask: [.borderless], backing: .buffered, defer: false)
-        tall.contentView = NSHostingView(rootView: ZStack { AmbientBackground(); MacView() }
-            .environment(model).preferredColorScheme(.dark))
-        tall.orderFrontRegardless()
-        try? await Task.sleep(for: .seconds(7))
-        if let view = tall.contentView { Self.write(view, to: folder.appending(path: "mac-tall.png")) }
-        tall.orderOut(nil)
+        for (name, content) in [("mac-tall", AnyView(MacView())), ("memory-tall", AnyView(MemoryView()))] {
+            let tall = NSWindow(contentRect: NSRect(x: 6000, y: 0, width: 1180, height: 1700),
+                                styleMask: [.borderless], backing: .buffered, defer: false)
+            tall.contentView = NSHostingView(rootView: ZStack { AmbientBackground(); content }
+                .environment(model).preferredColorScheme(.dark))
+            tall.orderFrontRegardless()
+            try? await Task.sleep(for: .seconds(name == "mac-tall" ? 7 : 5))
+            if let view = tall.contentView { Self.write(view, to: folder.appending(path: "\(name).png")) }
+            tall.orderOut(nil)
+        }
 
         // O popover da barra de menu: o mesmo conteúdo numa janela fora da tela.
         for (name, inChat) in [("popover", false), ("popover-chat", true)] {

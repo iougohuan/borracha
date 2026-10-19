@@ -22,12 +22,14 @@ final class DevModel {
         Set(UserDefaults.standard.stringArray(forKey: "devIgnored") ?? [])
 
     @ObservationIgnored private let executor: ActionExecutor
+    @ObservationIgnored private let memory: MemoryStore?
     /// Chamado depois de aplicar ações (para recarregar o diário).
     @ObservationIgnored var onFinish: () async -> Void = {}
     @ObservationIgnored var onError: (String) -> Void = { _ in }
 
-    init(executor: ActionExecutor) {
+    init(executor: ActionExecutor, memory: MemoryStore? = nil) {
         self.executor = executor
+        self.memory = memory
     }
 
     /// Itens do relatório, sem os ignorados.
@@ -92,6 +94,10 @@ final class DevModel {
     func ignore(_ item: DevItem) {
         ignored.insert(item.id)
         UserDefaults.standard.set(Array(ignored), forKey: "devIgnored")
+        if let memory {
+            let category = item.category.label
+            Task { await memory.record(NewMemoryEvent(source: .borracha, kind: "ignored", detail: category)) }
+        }
         selection.remove(item.id)
         if focusedID == item.id { focusedID = visibleItems.first?.id }
     }
