@@ -44,11 +44,18 @@ struct PlanLine: Identifiable {
 }
 
 struct ChatMessage: Identifiable {
-    enum Role { case user, assistant, tools, error }
+    enum Role { case user, assistant, steps, error }
+
+    struct Step: Identifiable {
+        let id = UUID()
+        let label: String
+        var done = false
+    }
 
     let id = UUID()
     let role: Role
     var text: String
+    var steps: [Step] = []
     var planTitle: String?
     var plan: [PlanLine] = []
     var planApplied = false
@@ -65,15 +72,39 @@ final class AssistantModel {
         case needsLogin(String)
     }
 
+    enum Model: String, CaseIterable, Identifiable {
+        case fast = "sonnet"
+        case strong = "opus"
+        var id: Self { self }
+        var label: String {
+            switch self {
+            case .fast: "Rápido · Sonnet"
+            case .strong: "Forte · Opus"
+            }
+        }
+    }
+
     private(set) var messages: [ChatMessage] = []
     private(set) var isRunning = false
     private(set) var status: Status
     var draft = ""
+    var model: Model = Model(rawValue: UserDefaults.standard.string(forKey: "assistantModel") ?? "") ?? .fast {
+        didSet {
+            UserDefaults.standard.set(model.rawValue, forKey: "assistantModel")
+            restartSession()
+        }
+    }
+
+    /// Varreduras com mais que isso são refeitas antes de responder.
+    static let maxScanAge: TimeInterval = 3600
 
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var sessionID: String?
-    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var session: ClaudeSession?
+    @ObservationIgnored private var listener: Task<Void, Never>?
     @ObservationIgnored private var streamingID: UUID?
+    /// Ferramentas anunciadas por `toolStarted` que ainda não chegaram completas.
+    @ObservationIgnored private var pendingToolStarts = 0
 
     init() {
         status = ClaudeCLI.locate() == nil ? .notInstalled : .ready
@@ -90,63 +121,108 @@ final class AssistantModel {
         "Quais arquivos parados são maiores?",
     ]
 
+    // MARK: Sessão
+
+    /// Abre o Claude Code antes de a pessoa digitar, para a primeira resposta vir mais rápido.
+    func prewarm() {
+        guard status != .notInstalled, session?.isAlive != true else { return }
+        try? openSession()
+    }
+
+    private func openSession() throws {
+        guard let claude = ClaudeCLI.locate(), let app else {
+            status = .notInstalled
+            return
+        }
+        try writeSnapshot(app)
+        let new = ClaudeSession(options: try options(claude: claude))
+        try new.start()
+        session = new
+        listener?.cancel()
+        listener = Task { [weak self] in
+            for await event in new.events {
+                self?.handle(event)
+            }
+            // O processo acabou: a próxima mensagem abre outro, retomando a conversa.
+            if self?.session === new { self?.session = nil }
+        }
+    }
+
+    private func restartSession() {
+        session?.stop()
+        session = nil
+        if !isRunning { prewarm() }
+    }
+
     func newConversation() {
         cancel()
         messages = []
         sessionID = nil
+        restartSession()
     }
 
     func cancel() {
-        task?.cancel()
-        task = nil
+        session?.stop()
+        session = nil
         isRunning = false
+        streamingID = nil
+        pendingToolStarts = 0
+        finishSteps()
     }
+
+    // MARK: Mensagens
 
     func send(_ text: String? = nil) {
         let message = (text ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !isRunning, let app else { return }
         draft = ""
-        guard let claude = ClaudeCLI.locate() else {
+        guard ClaudeCLI.locate() != nil else {
             status = .notInstalled
             return
         }
         messages.append(ChatMessage(role: .user, text: message))
-
-        let options: ClaudeCLI.Options
-        do {
-            options = try prepare(claude: claude, app: app)
-        } catch {
-            messages.append(ChatMessage(role: .error, text: error.localizedDescription))
-            return
-        }
-
         isRunning = true
         streamingID = nil
-        task = Task {
+        pendingToolStarts = 0
+
+        Task {
+            await ensureFreshScan(app)
+            guard isRunning else { return } // cancelado durante a varredura
             do {
-                for try await event in ClaudeCLI.send(message, options: options) {
-                    handle(event)
-                }
-            } catch is CancellationError {
+                try writeSnapshot(app)
+                if session?.isAlive != true { try openSession() }
+                try session?.send(message)
             } catch {
                 messages.append(ChatMessage(role: .error, text: error.localizedDescription))
+                isRunning = false
+                finishSteps()
             }
-            isRunning = false
-            streamingID = nil
         }
     }
 
-    /// Grava o que a IA pode ver e o `--mcp-config` antes de cada mensagem.
-    private func prepare(claude: URL, app: AppModel) throws -> ClaudeCLI.Options {
-        let support = URL.applicationSupportDirectory.appending(path: "Borracha", directoryHint: .isDirectory)
-        let workspace = support.appending(path: "assistente", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+    /// Sem varredura, ou com uma de mais de 1 h: varre antes de responder.
+    private func ensureFreshScan(_ app: AppModel) async {
+        let newest = [app.report?.finishedAt, app.dev.scannedAt].compactMap { $0 }.max()
+        let stale = newest.map { Date.now.timeIntervalSince($0) > Self.maxScanAge } ?? true
+        guard stale || app.isBusy else { return }
+        addStep(app.isBusy ? "Esperando a varredura terminar" : "Varrendo o Mac (arquivos e projetos)")
+        if !app.isBusy { app.scanAll() }
+        while app.isBusy { try? await Task.sleep(for: .milliseconds(400)) }
+        finishSteps()
+    }
 
-        let snapshot = AssistantSnapshot.defaultURL
+    /// Grava o que a IA pode ver (o servidor MCP lê esse arquivo a cada consulta).
+    private func writeSnapshot(_ app: AppModel) throws {
         try AssistantSnapshot(
             devReport: app.dev.report, staleRecords: app.staleRecords, screenshots: app.screenshots,
             scan: app.report, fullDiskAccess: app.fullDiskAccess == .granted, staleDays: app.staleDays
-        ).write(to: snapshot)
+        ).write(to: AssistantSnapshot.defaultURL)
+    }
+
+    private func options(claude: URL) throws -> ClaudeCLI.Options {
+        let support = URL.applicationSupportDirectory.appending(path: "Borracha", directoryHint: .isDirectory)
+        let workspace = support.appending(path: "assistente", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
 
         let helper = Bundle.main.executableURL!.deletingLastPathComponent().appending(path: "borracha-mcp")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else {
@@ -154,23 +230,26 @@ final class AssistantModel {
                 "O servidor de ferramentas do Borracha (borracha-mcp) não está junto do app. Gere o app de novo com scripts/bundle.sh."])
         }
         let config = support.appending(path: "mcp.json")
-        try ClaudeCLI.mcpConfig(helper: helper, snapshot: snapshot).write(to: config, options: .atomic)
+        try ClaudeCLI.mcpConfig(helper: helper, snapshot: AssistantSnapshot.defaultURL).write(to: config, options: .atomic)
 
-        return ClaudeCLI.Options(executable: claude, mcpConfig: config,
-                                 workingDirectory: workspace, resumeSessionID: sessionID)
+        return ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: workspace,
+                                 resumeSessionID: sessionID, model: model.rawValue)
     }
+
+    // MARK: Eventos
 
     private func handle(_ event: ChatEvent) {
         switch event {
         case .started(let id, let toolsReady):
             sessionID = id
-            if !toolsReady {
+            if !toolsReady && isRunning {
                 // Sem as ferramentas a IA só poderia inventar: interrompe a resposta.
                 messages.append(ChatMessage(role: .error,
                     text: "As ferramentas do Borracha não conectaram, então a resposta foi interrompida para a IA não inventar dados. Tente de novo; se continuar, reabra o Borracha."))
-                task?.cancel()
+                cancel()
             }
         case .textDelta(let text):
+            finishSteps()
             if let id = streamingID, let i = messages.firstIndex(where: { $0.id == id }) {
                 messages[i].text += text
             } else {
@@ -179,28 +258,41 @@ final class AssistantModel {
                 messages.append(message)
             }
         case .text(let full):
+            finishSteps()
             if let id = streamingID, let i = messages.firstIndex(where: { $0.id == id }) {
                 messages[i].text = full
             } else {
                 messages.append(ChatMessage(role: .assistant, text: full))
             }
             streamingID = nil
+        case .toolStarted(let name):
+            streamingID = nil
+            pendingToolStarts += 1
+            addStep(Self.stepLabel(ClaudeCLI.shortToolName(name)))
         case .toolUse(let name, let input):
             streamingID = nil
             let tool = ClaudeCLI.shortToolName(name)
-            if tool == MCPServer.proposePlanTool {
-                appendPlan(input)
-            } else if let last = messages.last, last.role == .tools {
-                messages[messages.count - 1].text += ", " + Self.toolLabel(tool)
+            if pendingToolStarts > 0 {
+                pendingToolStarts -= 1
             } else {
-                messages.append(ChatMessage(role: .tools, text: "Consultou " + Self.toolLabel(tool)))
+                addStep(Self.stepLabel(tool))
+            }
+            if tool == MCPServer.proposePlanTool {
+                finishSteps()
+                appendPlan(input)
             }
         case .finished(let id, let isError, let text):
             if let id { sessionID = id }
+            isRunning = false
+            streamingID = nil
+            pendingToolStarts = 0
+            finishSteps()
             if isError {
                 let detail = text ?? "Erro desconhecido"
                 if Self.looksLikeLoginProblem(detail) {
                     status = .needsLogin(detail)
+                    session?.stop()
+                    session = nil
                 }
                 // O Claude Code repete o erro como texto; mostra só uma vez, como erro.
                 if let last = messages.last, last.role == .assistant, last.text == detail {
@@ -210,6 +302,32 @@ final class AssistantModel {
             } else if status != .ready {
                 status = .ready
             }
+        }
+    }
+
+    /// Acrescenta um passo ao bloco de passos atual (e conclui o anterior).
+    private func addStep(_ label: String) {
+        if let last = messages.indices.last, messages[last].role == .steps {
+            for i in messages[last].steps.indices { messages[last].steps[i].done = true }
+            messages[last].steps.append(.init(label: label))
+        } else {
+            messages.append(ChatMessage(role: .steps, text: "", steps: [.init(label: label)]))
+        }
+    }
+
+    private func finishSteps() {
+        guard let last = messages.indices.last, messages[last].role == .steps else { return }
+        for i in messages[last].steps.indices { messages[last].steps[i].done = true }
+    }
+
+    static func stepLabel(_ tool: String) -> String {
+        switch tool {
+        case "resumo": "Lendo o resumo da varredura"
+        case "listar_dev": "Olhando os itens do Dev"
+        case "listar_arquivos_parados": "Olhando os arquivos parados"
+        case "listar_prints": "Olhando os prints"
+        case MCPServer.proposePlanTool: "Montando o plano"
+        default: "Consultando \(tool)"
         }
     }
 
@@ -257,16 +375,6 @@ final class AssistantModel {
         if !trash.isEmpty { await app.trash(trash) }
         if !archive.isEmpty { await app.archiveByDate(archive) }
         messages[m].planApplied = true
-    }
-
-    static func toolLabel(_ tool: String) -> String {
-        switch tool {
-        case "resumo": "o resumo"
-        case "listar_dev": "os itens do Dev"
-        case "listar_arquivos_parados": "os arquivos parados"
-        case "listar_prints": "os prints"
-        default: tool
-        }
     }
 
     static func looksLikeLoginProblem(_ text: String) -> Bool {

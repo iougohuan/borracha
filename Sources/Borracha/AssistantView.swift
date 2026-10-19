@@ -33,29 +33,39 @@ struct AssistantView: View {
         } message: {
             Text("Os itens marcados vão para o Lixo, são arquivados ou removidos (worktrees mantêm o branch). O que for reversível aparece no Histórico com desfazer.")
         }
-        .onAppear { inputFocused = true }
+        .onAppear {
+            inputFocused = true
+            model.assistant.prewarm()
+        }
     }
 
     // MARK: Cabeçalho
 
     private var header: some View {
-        HStack(spacing: 10) {
+        @Bindable var assistant = model.assistant
+        return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Assistente").font(.title2.weight(.bold))
                 Text("A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            HStack(spacing: 6) {
-                Circle().fill(statusColor).frame(width: 8, height: 8)
-                Text("Claude · sua assinatura")
+            Menu {
+                Picker("Modelo", selection: $assistant.model) {
+                    ForEach(AssistantModel.Model.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                HStack(spacing: 6) {
+                    Circle().fill(statusColor).frame(width: 8, height: 8)
+                    Text("Claude · \(model.assistant.model.label)")
+                }
+                .font(.caption)
             }
-            .font(.caption)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Theme.card, in: .capsule)
-            .overlay(Capsule().strokeBorder(Theme.cardStroke))
-            .help("Usa o Claude Code instalado neste Mac, com o login da sua conta.")
+            .menuStyle(.button)
+            .buttonStyle(.bordered)
+            .fixedSize()
+            .help("Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.")
             Button("Nova conversa", systemImage: "square.and.pencil", action: model.assistant.newConversation)
                 .disabled(model.assistant.messages.isEmpty)
         }
@@ -88,7 +98,7 @@ struct AssistantView: View {
                     ForEach(model.assistant.messages) { message in
                         bubble(message).id(message.id)
                     }
-                    if model.assistant.isRunning {
+                    if model.assistant.isRunning && model.assistant.messages.last?.role == .user {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small)
                             Text("Pensando…").foregroundStyle(.secondary)
@@ -156,10 +166,22 @@ struct AssistantView: View {
                     PlanCard(message: message, title: title) { confirmPlan = message.id }
                 }
             }
-        case .tools:
-            Label(message.text, systemImage: "checkmark.circle")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        case .steps:
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(message.steps) { step in
+                    HStack(spacing: 8) {
+                        if step.done {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.safe)
+                        } else {
+                            ProgressView().controlSize(.mini)
+                        }
+                        Text(step.done ? step.label : step.label + "…")
+                            .foregroundStyle(step.done ? .secondary : .primary)
+                    }
+                    .font(.callout)
+                }
+            }
+            .padding(.vertical, 2)
         case .error:
             Label(message.text, systemImage: "exclamationmark.triangle")
                 .font(.callout)

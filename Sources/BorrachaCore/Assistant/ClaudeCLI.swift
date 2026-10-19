@@ -8,6 +8,8 @@ public enum ChatEvent: Sendable, Equatable {
     case textDelta(String)
     /// Bloco de texto completo (substitui os pedaços que vieram antes).
     case text(String)
+    /// A IA começou a chamar uma ferramenta (chega antes dos argumentos, para mostrar o passo na hora).
+    case toolStarted(name: String)
     /// A IA chamou uma ferramenta. `input` é o JSON dos argumentos.
     case toolUse(name: String, input: String)
     case finished(sessionID: String?, isError: Bool, message: String?)
@@ -22,12 +24,16 @@ public enum ClaudeCLI {
         public var mcpConfig: URL
         public var workingDirectory: URL
         public var resumeSessionID: String?
+        /// Apelido do modelo ("sonnet", "opus"…); nil = o padrão do Claude Code.
+        public var model: String?
 
-        public init(executable: URL, mcpConfig: URL, workingDirectory: URL, resumeSessionID: String? = nil) {
+        public init(executable: URL, mcpConfig: URL, workingDirectory: URL,
+                    resumeSessionID: String? = nil, model: String? = nil) {
             self.executable = executable
             self.mcpConfig = mcpConfig
             self.workingDirectory = workingDirectory
             self.resumeSessionID = resumeSessionID
+            self.model = model
         }
     }
 
@@ -54,9 +60,11 @@ public enum ClaudeCLI {
         return candidates.first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
 
-    public static func arguments(message: String, options: Options) -> [String] {
-        var args = [
-            "-p", message,
+    /// `message` nil = sessão viva: as mensagens chegam pelo stdin (`--input-format stream-json`).
+    public static func arguments(message: String?, options: Options) -> [String] {
+        var args = ["-p"]
+        if let message { args.append(message) } else { args += ["--input-format", "stream-json"] }
+        args += [
             "--output-format", "stream-json",
             "--verbose",
             "--include-partial-messages",
@@ -71,6 +79,7 @@ public enum ClaudeCLI {
             "--append-system-prompt", systemPrompt,
         ]
         if let id = options.resumeSessionID { args += ["--resume", id] }
+        if let model = options.model { args += ["--model", model] }
         return args
     }
 
@@ -103,6 +112,13 @@ public enum ClaudeCLI {
             return [.started(sessionID: obj["session_id"] as? String ?? "", toolsReady: ready)]
 
         case "stream_event":
+            if let event = obj["event"] as? [String: Any],
+               event["type"] as? String == "content_block_start",
+               let block = event["content_block"] as? [String: Any],
+               block["type"] as? String == "tool_use",
+               let name = block["name"] as? String {
+                return [.toolStarted(name: name)]
+            }
             guard let event = obj["event"] as? [String: Any],
                   event["type"] as? String == "content_block_delta",
                   let delta = event["delta"] as? [String: Any],

@@ -88,6 +88,13 @@ private func toolText(_ response: [String: Any]) -> String {
         #expect(value(after: "--permission-mode") == "dontAsk")
         #expect(value(after: "--resume") == "abc")
         #expect(!args.contains("--bare")) // --bare não usa a assinatura
+
+        // Sessão viva: sem mensagem na linha de comando, as mensagens vêm pelo stdin.
+        var live = options
+        live.model = "sonnet"
+        let liveArgs = ClaudeCLI.arguments(message: nil, options: live)
+        #expect(liveArgs.first == "-p" && liveArgs[1] == "--input-format" && liveArgs[2] == "stream-json")
+        #expect(liveArgs.contains("--model") && liveArgs.contains("sonnet"))
     }
 
     @Test func parsesStreamEvents() {
@@ -99,6 +106,8 @@ private func toolText(_ response: [String: Any]) -> String {
         #expect(assistant == [.text("Olá"), .toolUse(name: "mcp__borracha__resumo", input: "{}")])
         #expect(ClaudeCLI.parse(line: #"{"type":"result","subtype":"success","is_error":false,"result":"ok","session_id":"s1"}"#)
                 == [.finished(sessionID: "s1", isError: false, message: "ok")])
+        #expect(ClaudeCLI.parse(line: #"{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use","name":"mcp__borracha__listar_dev","input":{}}}}"#)
+                == [.toolStarted(name: "mcp__borracha__listar_dev")])
         #expect(ClaudeCLI.parse(line: "lixo").isEmpty)
         #expect(ClaudeCLI.shortToolName("mcp__borracha__listar_dev") == "listar_dev")
     }
@@ -130,16 +139,29 @@ struct RealClaude {
         #expect(FileManager.default.isExecutableFile(atPath: helper.path), "rode swift build antes")
         let config = sb.home.appending(path: "mcp.json")
         try ClaudeCLI.mcpConfig(helper: helper, snapshot: snapshot).write(to: config)
-        let options = ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: sb.home)
+        let options = ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: sb.home, model: "sonnet")
 
-        var events: [ChatEvent] = []
-        for try await event in ClaudeCLI.send(
-            "Use o resumo e o listar_dev, depois proponha um plano só com o que for seguro. Responda em uma frase.",
-            options: options
-        ) {
-            print("evento:", event)
-            events.append(event)
+        // Sessão viva: duas mensagens no mesmo processo.
+        let session = ClaudeSession(options: options)
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        func turn(_ text: String) async throws -> [ChatEvent] {
+            let start = Date()
+            try session.send(text)
+            var collected: [ChatEvent] = []
+            while let event = await iterator.next() {
+                print("evento:", event)
+                collected.append(event)
+                if case .finished = event { break }
+            }
+            print(String(format: "turno em %.1f s", Date().timeIntervalSince(start)))
+            return collected
         }
+        let events = try await turn(
+            "Use o resumo e o listar_dev, depois proponha um plano só com o que for seguro. Responda em uma frase.")
+        let second = try await turn("Quantos itens o plano tinha? Responda só o número.")
+        #expect(second.contains { if case .finished(_, false, let text) = $0 { text?.contains("1") == true } else { false } })
+        #expect(events.contains { if case .toolStarted = $0 { true } else { false } })
         #expect(events.contains { if case .started(_, true) = $0 { true } else { false } })
         let tools = events.compactMap { if case .toolUse(let name, let input) = $0 { (name, input) } else { nil } }
         #expect(tools.contains { $0.0 == "mcp__borracha__resumo" || $0.0 == "mcp__borracha__listar_dev" })

@@ -51,6 +51,10 @@ final class CommandBarModel {
         }
     }
 
+    func prewarm() {
+        app.assistant.prewarm()
+    }
+
     func move(_ delta: Int) {
         let count = results.count
         guard count > 0 else { return }
@@ -191,6 +195,8 @@ final class CommandPanel: NSPanel {
         }
         makeKeyAndOrderFront(nil)
         installMonitor()
+        // Quem abre a command bar costuma perguntar algo: já deixa o Claude Code aquecido.
+        state.prewarm()
     }
 
     override func resignKey() {
