@@ -1,4 +1,5 @@
 import AppKit
+import BorrachaCore
 import Carbon.HIToolbox
 import SwiftUI
 
@@ -36,6 +37,10 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             let section = args.indices.contains(i + 1) ? SidebarItem(rawValue: args[i + 1]) : nil
             DispatchQueue.main.async { self.showMain(section: section) }
             if args.contains("--scan") { DispatchQueue.main.async { model.scanAll() } }
+        }
+        // `--fda-status <arquivo>`: grava "granted", "denied" ou "unknown" (diagnóstico de permissão).
+        if let i = args.firstIndex(of: "--fda-status"), args.indices.contains(i + 1) {
+            try? "\(FullDiskAccess.status())".write(toFile: args[i + 1], atomically: true, encoding: .utf8)
         }
         if let i = args.firstIndex(of: "--snapshots"), args.indices.contains(i + 1) {
             let folder = URL(filePath: args[i + 1])
