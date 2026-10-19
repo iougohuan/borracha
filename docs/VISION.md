@@ -58,7 +58,24 @@ Espaço e memória consumidos por quem trabalha com Claude Code, Cursor, Codex, 
 
 Regra de ouro: **nunca** tocar em histórico ou sessões do Claude Code e do Codex sem confirmação explícita. O MacPrune trata esses dados como "lixo", e isso é um risco.
 
-## 4. "Usar a minha assinatura": como fazer de verdade
+### 3.5 O que o Borracha aprenderia (memória local)
+
+O Borracha aprende com o que você faz, **só no seu Mac, só com metadados** (nunca o conteúdo dos arquivos), para ficar mais proativo. Detalhes e armazenamento em [PLANO.md](PLANO.md#3-memória-offline).
+
+| Sinal | Como é observado | O que se aprende |
+|---|---|---|
+| **Onde você salva** | Mudanças em Downloads, Desktop e Documentos (FSEvents) e a origem do download (`kMDItemWhereFroms`) | "PDFs do banco X vão para `Documentos/Financeiro`" |
+| **O que você apaga** | O que entra no Lixo, mais o que você aceita, desmarca, desfaz ou marca como "nunca sugerir" | "Instaladores .dmg você apaga em poucos dias" |
+| **O que você usa** | Último uso e contagem de uso do Spotlight, apps em primeiro plano, projetos abertos | "Downloads de mais de 30 dias você ignora" |
+| **Seus hábitos** | Quando você limpa e quando os prints se acumulam | "Você costuma limpar na sexta" |
+
+As regras aprendidas são frases legíveis, que você vê, edita, exporta e apaga na tela **Memória**. O aprendizado é opt-in por fonte e pode ser pausado.
+
+## 4. IA: a sua, em três níveis
+
+> **Atualizado em 19/10/2026.** O Borracha funciona **sem IA** e usa a IA que a própria pessoa tem: modelo local no Mac (Apple Intelligence, Ollama, LM Studio) ou assinatura na nuvem. Os níveis, o que cada um enxerga e as regras de privacidade estão em [PLANO.md](PLANO.md#2-camada-de-ia-em-três-níveis). O resto desta seção cobre o nível da nuvem.
+
+## 4.1 "Usar a minha assinatura": como fazer de verdade
 
 Atualizado com a pesquisa de 19/10/2026 ([docs/research/ia-assinaturas.md](research/ia-assinaturas.md)). Nenhum provedor oferece um "login de assinatura" aberto para apps de terceiros. O caminho permitido é o Borracha **conversar na própria interface** chamando o CLI oficial que você instalou e no qual você fez login. As ferramentas do Borracha entram nesse CLI por MCP.
 
@@ -98,27 +115,34 @@ O que fazer melhor:
 │   • Planner: gera planos de ação → revisão → executor com undo     │
 │   • Dev probes: git, docker, xcrun simctl, ps/lsof                 │
 ├────────────────────────────────────────────────────────────────────┤
-│  Provedores de IA: MCP server (stdio/HTTP) · CLI bridge · BYOK · local │
+│  Memória local: SQLite (events, rules, feedback, index FTS5)       │
+├────────────────────────────────────────────────────────────────────┤
+│  IA (opcional): nível 0 sem IA · 1 local (Apple, Ollama, LM Studio)│
+│                 · 2 nuvem (CLI da assinatura, chave própria)       │
 └────────────────────────────────────────────────────────────────────┘
 ```
 
 **Por que Swift nativo e não Tauri como o MacPrune?** Os diferenciais estão em APIs da Apple: Vision (OCR), Spotlight, Quick Look, tags do Finder, App Intents e o menu bar nativo. Em Swift tudo isso é direto. O Tauri exigiria ponte via `objc2` para cada uma.
 Distribuição: Developer ID + notarização, fora da App Store (é preciso Full Disk Access e acesso a outras pastas).
 
-## 7. MVP em fases
+## 7. Fases
 
-| Fase | Entrega | Valor |
+O roadmap vigente está em [PLANO.md](PLANO.md#5-roadmap-atualizado). Resumo:
+
+| Fase | Entrega | Estado |
 |---|---|---|
-| **0. Fundação** | app de menu bar, Full Disk Access, scanner + índice SQLite, diário de ações com undo | base segura |
-| **1. Prints + Downloads** | OCR local, renomear, agrupar, pasta de tempo automática | resultado visível no 1º dia |
-| **2. Modo dev** | worktrees, node_modules, Docker, Xcode, simuladores, processos | maior ganho de GB para o público-alvo |
-| **3. IA via MCP** | servidor MCP + plano revisável, conectado ao Claude, ChatGPT e Grok | "usa a sua assinatura" |
-| **4. Arquivos antigos por conteúdo** | relevância por conteúdo + sugestões de arquivar ou apagar | o diferencial principal |
-| **5. Localizador** | busca em linguagem natural + atalho global | uso diário e retenção |
+| **0 a 3** | Base segura, prints, modo dev e Assistente com a assinatura | feitas |
+| **Mac** | Disco, memória, CPU, bateria e iCloud em valores absolutos | feita |
+| **4a** | Memória local (`memory.sqlite`) e tela Memória | próxima |
+| **4b** | IA local: Apple Intelligence, Ollama, LM Studio | planejada |
+| **4c** | Conteúdo dos arquivos, duplicatas e classificação | planejada |
+| **4d** | Proatividade: regras derivadas e sugestões | planejada |
+| **5** | Localizador em linguagem natural, offline | planejada |
+| **6** | Abertura do código: licença, higiene, i18n, release | planejada |
 
 ## 8. Perguntas em aberto
 
 - Público: dev/designer que usa IA (nicho claro) ou usuário geral de Mac?
-- Modelo de negócio: compra única como o MacPrune (Polar) ou assinatura? Se a IA é do usuário, o custo marginal é baixo, o que favorece compra única.
+- Modelo: o app será **open source** (ver [PLANO.md](PLANO.md#6-decisões-que-são-da-pessoa)): licença, quando abrir e idiomas ainda são decisões em aberto. Como a IA é de quem usa, o custo do projeto é baixo.
 - Ponte com CLIs: confirmar se os termos de Claude Code, Codex e Grok permitem uso headless por outro app.
 - Nome: "Borracha" funciona em PT; para o mercado global, avaliar alternativas.
