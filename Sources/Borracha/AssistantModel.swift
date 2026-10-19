@@ -154,6 +154,23 @@ final class AssistantModel {
         if !isRunning { prewarm() }
     }
 
+    /// Só para `--snapshots`: uma conversa de exemplo, para fotografar a tela do chat.
+    func seedForSnapshot() {
+        let sample = DevItem(id: "snap", category: .xcode, title: "Cache de módulos (DerivedData)", path: nil,
+                             bytes: 5_340_000_000, safety: .safe, reason: "Recriado no próximo build.",
+                             action: .trash(URL(filePath: "/tmp/x")))
+        var steps = ChatMessage(role: .steps, text: "", steps: [.init(label: "Lendo o resumo da varredura", done: true),
+                                                                .init(label: "Olhando os itens do Dev", done: true)])
+        steps.steps[1].done = true
+        messages = [
+            ChatMessage(role: .user, text: "O que apagar com segurança?"),
+            steps,
+            ChatMessage(role: .assistant, text: "Achei **5,3 GB** que dá para liberar sem perder nada: o cache de módulos do Xcode, que o próprio Xcode recria no próximo build."),
+            ChatMessage(role: .assistant, text: "", planTitle: "Limpar o cache do Xcode",
+                        plan: [PlanLine(id: "snap", target: .dev(sample), reason: "Recriado no próximo build.")]),
+        ]
+    }
+
     func newConversation() {
         cancel()
         messages = []

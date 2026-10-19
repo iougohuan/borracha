@@ -8,17 +8,31 @@ struct MenuBarView: View {
     @State private var question = ""
     @FocusState private var questionFocused: Bool
     /// A conversa acontece no próprio popover; a seta volta para o resumo.
-    @State private var chatting = false
+    @State private var chatting: Bool
     @State private var confirmPlan: UUID?
 
+    init(startInChat: Bool = false) {
+        _chatting = State(initialValue: startInChat)
+    }
+
+    /// Tamanho único para o resumo e para o chat. A janela do popover não acompanha bem
+    /// um conteúdo que muda de tamanho (aparecia uma borda branca e o conteúdo deslocava).
+    static let size = CGSize(width: 400, height: 600)
+
+    private func setChatting(_ value: Bool) {
+        withAnimation(.snappy(duration: 0.3)) { chatting = value }
+    }
+
     var body: some View {
-        Group {
+        ZStack {
             if chatting {
-                chat
+                chat.transition(.move(edge: .trailing).combined(with: .opacity))
             } else {
-                summary
+                summary.transition(.move(edge: .leading).combined(with: .opacity))
             }
         }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipped()
         // Fundo próprio e opaco: sem ele o popover herda o vidro claro do sistema
         // e fica cinza sobre fundos claros.
         .background(AmbientBackground())
@@ -33,6 +47,16 @@ struct MenuBarView: View {
     }
 
     private var summary: some View {
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                summaryContent.padding(14)
+            }
+            Divider()
+            summaryFooter
+        }
+    }
+
+    private var summaryContent: some View {
         let dev = model.dev.report
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
@@ -91,29 +115,31 @@ struct MenuBarView: View {
                 .buttonStyle(.pill)
                 .controlSize(.large)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            Divider()
-            HStack {
-                Button {
-                    WindowCoordinator.shared.toggleCommandBar()
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("Comandos")
-                        KeyCap(model.hotKeyLabel)
-                    }
+    private var summaryFooter: some View {
+        HStack {
+            Button {
+                WindowCoordinator.shared.toggleCommandBar()
+            } label: {
+                HStack(spacing: 4) {
+                    Text("Comandos")
+                    KeyCap(model.hotKeyLabel)
                 }
+            }
+            .buttonStyle(.plain)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Spacer()
+            Button("Sair") { NSApp.terminate(nil) }
                 .buttonStyle(.plain)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                Spacer()
-                Button("Sair") { NSApp.terminate(nil) }
-                    .buttonStyle(.plain)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
-        .padding(14)
-        .frame(width: 340)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
     }
 
     // MARK: Conversa no popover
@@ -123,7 +149,7 @@ struct MenuBarView: View {
         return VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button {
-                    chatting = false
+                    setChatting(false)
                 } label: {
                     Label("Resumo", systemImage: "chevron.left")
                 }
@@ -181,7 +207,7 @@ struct MenuBarView: View {
                 .onChange(of: assistant.messages.count) { scrollToEnd(proxy) }
                 .onAppear { scrollToEnd(proxy) }
             }
-            .frame(height: 380)
+            .frame(maxHeight: .infinity)
 
             Divider()
 
@@ -210,7 +236,7 @@ struct MenuBarView: View {
             }
             .padding(12)
         }
-        .frame(width: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { questionFocused = true }
         .confirmationDialog("Aplicar o plano?", isPresented: .init(
             get: { confirmPlan != nil }, set: { if !$0 { confirmPlan = nil } }
@@ -282,7 +308,7 @@ struct MenuBarView: View {
                 }
             } else {
                 Button {
-                    chatting = true
+                    setChatting(true)
                 } label: {
                     HStack(spacing: 6) {
                         if model.assistant.isRunning { ProgressView().controlSize(.mini) }
@@ -315,7 +341,7 @@ struct MenuBarView: View {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         question = ""
-        chatting = true
+        setChatting(true)
         model.assistant.send(text)
     }
 
