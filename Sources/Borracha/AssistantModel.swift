@@ -335,8 +335,8 @@ final class AssistantModel {
         guard let app,
               let obj = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any],
               let plan = AssistantPlan(toolInput: obj) else { return }
-        let devItems = Dictionary(uniqueKeysWithValues: app.dev.allItems.map { ($0.id, $0) })
-        let files = Dictionary(uniqueKeysWithValues: app.staleRecords.map { ($0.url.path, $0) })
+        let devItems = Dictionary(app.dev.allItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let files = Dictionary(app.staleRecords.map { ($0.url.path, $0) }, uniquingKeysWith: { first, _ in first })
         var lines: [PlanLine] = []
         var skipped = 0
         for step in plan.passos {

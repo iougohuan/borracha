@@ -17,7 +17,9 @@ public enum DevScanner {
         let worktrees = await WorktreeProbe.scan(repos: found.repos, home: home)
         let results = await [worktrees, xcode, simulators, docker, caches, processes]
 
-        let items = found.items + results.flatMap(\.items)
+        // Ids repetidos quebram listas e dicionários da interface: fica o primeiro.
+        var seen = Set<String>()
+        let items = (found.items + results.flatMap(\.items)).filter { seen.insert($0.id).inserted }
         return DevReport(
             items: items.sorted { $0.bytes > $1.bytes },
             notes: results.flatMap(\.notes),

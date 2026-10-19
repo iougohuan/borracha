@@ -54,7 +54,18 @@ enum WorktreeProbe {
             guard let main = entries.first else { continue }
             let mainName = main.branch ?? "HEAD"
 
-            for wt in entries.dropFirst() {
+            // Um único `git worktree prune` limpa todos os órfãos do repositório: um item só.
+            let orphans = entries.dropFirst().filter(\.isPrunable).count
+            if orphans > 0 {
+                result.items.append(DevItem(
+                    id: "wt-prune:\(repo.path)", category: .worktrees,
+                    title: "\(repo.lastPathComponent) · \(orphans == 1 ? "1 registro órfão" : "\(orphans) registros órfãos")",
+                    detail: "A pasta do worktree sumiu, mas o git ainda lembra dele.",
+                    safety: .safe, reason: "Só limpa a referência; nenhum arquivo é apagado.",
+                    action: .command(tool: "git", arguments: ["-C", repo.path, "worktree", "prune"])
+                ))
+            }
+            for wt in entries.dropFirst() where !wt.isPrunable {
                 if let item = await item(for: wt, repo: repo, main: main, mainName: mainName,
                                          git: git, home: home, now: now) {
                     result.items.append(item)
@@ -69,16 +80,6 @@ enum WorktreeProbe {
         let repoName = repo.lastPathComponent
         let label = wt.branch ?? String(wt.head.prefix(8))
         let toolSuffix = tool(for: wt.path).map { " · \($0)" } ?? ""
-
-        if wt.isPrunable {
-            return DevItem(
-                id: "wt-prune:\(repo.path)", category: .worktrees,
-                title: "\(repoName) · registros órfãos",
-                detail: "A pasta de um worktree sumiu, mas o git ainda lembra dele.",
-                safety: .safe, reason: "Só limpa a referência; nenhum arquivo é apagado.",
-                action: .command(tool: "git", arguments: ["-C", repo.path, "worktree", "prune"])
-            )
-        }
 
         let status = try? await Shell.run(git, ["-C", wt.path.path, "status", "--porcelain"])
         let changes = status?.stdout.split(separator: "\n").count ?? 0

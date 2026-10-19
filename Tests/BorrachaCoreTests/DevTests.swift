@@ -92,6 +92,18 @@ private func git(_ args: [String], in dir: URL) async throws {
         let feat = try #require(result.items.first { $0.title == "app · feat" })
         let wip = try #require(result.items.first { $0.title == "app · wip" })
         #expect(feat.safety == .safe)
+
+        // Dois worktrees cujas pastas sumiram viram um único item de prune (antes eram dois, com o mesmo id).
+        for name in ["orfao1", "orfao2"] {
+            let path = sb.home.appending(path: "code/\(name)")
+            try await git(["worktree", "add", "-q", "-b", name, path.path], in: repo)
+            try FileManager.default.removeItem(at: path)
+        }
+        let again = await WorktreeProbe.scan(repos: found.repos, home: sb.home)
+        let prune = again.items.filter { $0.id.hasPrefix("wt-prune:") }
+        #expect(prune.count == 1)
+        #expect(prune.first?.title == "app · 2 registros órfãos")
+        #expect(Set(again.items.map(\.id)).count == again.items.count)
         #expect(wip.action == .none)
         #expect(wip.safety == .care)
         #expect(wip.reason.contains("1 alteração não commitada"))
