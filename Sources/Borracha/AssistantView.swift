@@ -170,7 +170,7 @@ struct AssistantView: View {
         .buttonStyle(.plain)
         .padding(12)
         .glass(cornerRadius: 14)
-        .aiBeam(cornerRadius: 14)
+        .aiBeam(cornerRadius: 14, active: inputFocused)
         .padding(16)
     }
 

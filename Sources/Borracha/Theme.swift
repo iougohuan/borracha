@@ -27,7 +27,7 @@ enum Theme {
     static let care = dynamic(light: 0xB8400F, dark: 0xFF8A6B)
 
     // MARK: Superfícies
-    static let canvas = dynamic(light: 0xF4F4F6, dark: 0x121212)
+    static let canvas = dynamic(light: 0xF4F4F6, dark: 0x0E0E0F)
     static let raised = dynamic(light: 0xFFFFFF, dark: 0x1C1C1D)
     static let card = Color.primary.opacity(0.04)
     static let cardStroke = Color.primary.opacity(0.08)
@@ -104,6 +104,7 @@ extension View {
 
     /// Borda animada (border-beam) com a paleta da borracha. Só para superfícies de IA.
     /// `.md` faz a luz correr pela borda; `.pulseInner` respira dentro de um botão.
+    /// Nos campos, `active` vem do foco: a borda acende quando você clica para digitar.
     /// Com "Reduzir movimento" ligado, vira a borda bicolor parada.
     func aiBeam(_ size: BeamSize = .md, cornerRadius: CGFloat, active: Bool = true) -> some View {
         modifier(AIBeam(size: size, cornerRadius: cornerRadius, active: active))
@@ -118,7 +119,11 @@ private struct AIBeam: ViewModifier {
 
     func body(content: Content) -> some View {
         if reduceMotion {
-            content.bicolorBorder(cornerRadius: cornerRadius, lineWidth: 1.2)
+            content.overlay {
+                if active {
+                    RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Theme.bicolor, lineWidth: 1.2)
+                }
+            }
         } else {
             // Cores fixas (sem o giro de matiz do pacote) para ficar sempre no vermelho e no azul da marca.
             // Uma volta a cada 6 s (o padrão do pacote é ~2 s, rápido demais para ficar parado na tela).

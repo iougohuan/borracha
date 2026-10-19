@@ -19,6 +19,9 @@ struct MenuBarView: View {
                 summary
             }
         }
+        // Fundo próprio e opaco: sem ele o popover herda o vidro claro do sistema
+        // e fica cinza sobre fundos claros.
+        .background(AmbientBackground())
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
         .onAppear {
@@ -282,7 +285,7 @@ struct MenuBarView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 11)
             .glass(cornerRadius: 12)
-            .aiBeam(cornerRadius: 12)
+            .aiBeam(cornerRadius: 12, active: questionFocused)
 
             if model.assistant.messages.isEmpty {
                 HStack(spacing: 6) {
