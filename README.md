@@ -34,6 +34,7 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 | `Sources/BorrachaCore/Dev/` | Modo dev: worktrees, node_modules/builds, Xcode, simuladores, Docker, caches e processos |
 | `Sources/BorrachaCore/System/` | Dados do Mac: disco (com purgável), memória (swap e pressão), CPU, bateria, iCloud Drive e apps mais pesados |
 | `Sources/BorrachaCore/Memory/` | Memória local: banco SQLite, observador de pastas e do Lixo (FSEvents), regras aprendidas |
+| `Sources/BorrachaCore/AI/` | IA local: detecção (Ollama, LM Studio, Apple Intelligence), sessão com ferramentas dentro do app, escolha do provedor e nível de privacidade |
 | `Sources/BorrachaCore/Assistant/` | Assistente: snapshot que a IA lê, servidor MCP e o provedor Claude Code |
 | `Sources/borracha-mcp/` | Executável do servidor MCP (só leitura), iniciado pelo Claude Code |
 | `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Mac, Assistente, Arquivos, Prints, Dev, Espaço, Histórico) |

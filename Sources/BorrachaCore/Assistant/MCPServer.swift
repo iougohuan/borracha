@@ -3,7 +3,7 @@ import Foundation
 /// Servidor MCP mínimo (JSON-RPC 2.0, uma mensagem por linha no stdio).
 /// Só leitura: lista o que o app encontrou. A única "ação" é `propor_plano`,
 /// que não executa nada; o app lê o plano da conversa e mostra para o usuário aplicar.
-public struct MCPServer {
+public struct MCPServer: Sendable {
     public static let serverName = "borracha"
     public static let proposePlanTool = "propor_plano"
 
@@ -53,6 +53,26 @@ public struct MCPServer {
                            "error": ["code": -32601, "message": "Método não suportado: \(method)"]])
         }
         return encode(["jsonrpc": "2.0", "id": id, "result": result])
+    }
+
+    /// Executa uma ferramenta direto, sem passar pelo protocolo MCP (usado pelas IAs que rodam dentro do app).
+    public func callTool(_ name: String, _ arguments: [String: Any]) -> (text: String, isError: Bool) {
+        let result = call(name, arguments)
+        let content = result["content"] as? [[String: Any]]
+        return (content?.first?["text"] as? String ?? "", result["isError"] as? Bool ?? false)
+    }
+
+    /// As ferramentas no formato de função da API da OpenAI (Ollama e LM Studio). Com `compact`, a descrição
+    /// fica na primeira frase: modelos locais têm contexto curto.
+    public static func openAITools(compact: Bool = true) -> [[String: Any]] {
+        tools.compactMap { tool in
+            guard let name = tool["name"] as? String, let description = tool["description"] as? String else { return nil }
+            var text = description
+            if compact, let end = description.range(of: ". ") { text = String(description[..<end.lowerBound]) + "." }
+            return ["type": "function",
+                    "function": ["name": name, "description": text,
+                                 "parameters": tool["inputSchema"] ?? ["type": "object", "properties": [String: Any]()]] as [String: Any]]
+        }
     }
 
     func call(_ name: String, _ args: [String: Any]) -> [String: Any] {

@@ -14,7 +14,7 @@ O código está limpo. Para abrir, falta decidir três coisas (identificador do 
 | Nomes dos seus projetos (Escala Church, Bibly, Collective…) no código atual e no histórico | **nenhum** |
 | Caminhos e e-mail pessoais no código atual | só o identificador `com.iougo.borracha` em `scripts/bundle.sh` |
 | Dependências | uma, o **BorderBeamKit** (MIT, dentro do repositório, listado em `docs/THIRD-PARTY.md`); o resto é framework do macOS |
-| Rede | **o app não faz nenhuma chamada de rede** (sem telemetria, sem análise de uso, sem atualização automática). A rede só aparece nos CLIs que a pessoa instalou (`claude`, `codex`) |
+| Rede | **o app não faz nenhuma chamada para a internet** (sem telemetria, sem análise de uso, sem atualização automática). O único tráfego do próprio app é para o **seu Mac** (`127.0.0.1`: Ollama na porta 11434 e LM Studio na 1234, só para a IA local). A internet só aparece nos CLIs que a pessoa instalou (`claude`, `codex`) |
 | Processos externos | só `git`, `xcrun`, `docker` (lista fixa no executor), `mdfind`, `ps`, `lsof` e os CLIs de IA |
 | Arquivos grandes ou binários | só o ícone do app (`Resources/AppIcon`, até 600 KB); nada de dados |
 | Licença | `LICENSE` Apache-2.0 e `NOTICE` presentes |

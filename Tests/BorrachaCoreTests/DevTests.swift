@@ -367,3 +367,13 @@ struct RealMacStats {
         for app in await MacStats.topMemoryApps(limit: 5) { print("  app:", app.name, gb(app.bytes), "\(app.processes) proc") }
     }
 }
+
+/// IA local de verdade neste Mac: BORRACHA_REAL_SCAN=1 swift test --filter RealLocalAI
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_SCAN"] != nil))
+struct RealLocalAI {
+    @Test func printDetection() async {
+        for status in await LocalAIDetector.detect() {
+            print("IA local:", status.label, "→", status.state, "· modelos:", status.models.map(\.name))
+        }
+    }
+}

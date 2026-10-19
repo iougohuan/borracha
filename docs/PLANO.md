@@ -75,7 +75,7 @@ Estado: **fases 0 a 3 e a 4a feitas** (base, prints, modo dev, Assistente com a 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
 | **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim · **feita** |
-| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim |
+| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita no código** (falta o teste ao vivo com um modelo real) |
 | **4c · Conteúdo** | Leitura de PDFs e imagens (OCR), duplicatas e instaladores já instalados, classificação (heurística, IA local ou nuvem) e organização por tempo | sim |
 | **4d · Proatividade** | Regras derivadas da memória, sugestões no popover e regras automáticas ("sempre fazer isso?") | sim |
 | **5 · Localizador** | Busca em linguagem natural com FTS5 e embeddings locais, atalho global e integração com o Finder | sim |

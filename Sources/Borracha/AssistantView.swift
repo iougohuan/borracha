@@ -1,7 +1,7 @@
 import BorrachaCore
 import SwiftUI
 
-/// Chat com a IA da própria pessoa (Claude Code), com cartão de plano revisável.
+/// Chat com a IA da própria pessoa (modelo local no Mac ou Claude Code), com cartão de plano revisável.
 struct AssistantView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var inputFocused: Bool
@@ -15,8 +15,12 @@ struct AssistantView: View {
             switch assistant.status {
             case .notInstalled:
                 setup(title: "Instale o Claude Code para conversar",
-                      text: "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha.",
+                      text: "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha. Se preferir, escolha uma IA que roda no seu Mac pelo menu no alto.",
                       command: "curl -fsSL https://claude.ai/install.sh | bash")
+            case .localUnavailable(let hint):
+                setup(title: "Esta IA local ainda não está pronta",
+                      text: hint + " Dá para escolher outra pelo menu no alto, ou usar o Claude.",
+                      command: AssistantModel.command(in: hint))
             default:
                 conversation
             }
@@ -46,26 +50,16 @@ struct AssistantView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Assistente").font(.title2.weight(.bold))
-                Text("A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.")
+                Text(assistant.provider.tier == .local
+                     ? "A IA roda no seu Mac: nada do que ela vê sai dele."
+                     : "A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Menu {
-                Picker("Modelo", selection: $assistant.model) {
-                    ForEach(AssistantModel.Model.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.inline)
-            } label: {
-                HStack(spacing: 6) {
-                    Circle().fill(statusColor).frame(width: 8, height: 8)
-                    Text("Claude · \(model.assistant.model.label)")
-                }
-                .font(.caption)
-            }
-            .menuStyle(.button)
-            .buttonStyle(.pill)
-            .fixedSize()
-            .help("Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.")
+            providerMenu
+            .help(assistant.provider.tier == .local
+                  ? "Modelo rodando neste Mac, sem internet."
+                  : "Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.")
             Button("Nova conversa", systemImage: "square.and.pencil", action: model.assistant.newConversation)
                 .disabled(model.assistant.messages.isEmpty)
         }
@@ -76,8 +70,60 @@ struct AssistantView: View {
     private var statusColor: Color {
         switch model.assistant.status {
         case .ready: Theme.safe
-        case .needsLogin: Theme.review
+        case .needsLogin, .localUnavailable: Theme.review
         case .notInstalled: .secondary
+        }
+    }
+
+    /// Escolha da IA: as que rodam no Mac (offline) e as da nuvem (assinatura).
+    private var providerMenu: some View {
+        let assistant = model.assistant
+        return Menu {
+            Section("No seu Mac · offline") {
+                if assistant.localStatuses.isEmpty {
+                    Text("Procurando…")
+                }
+                ForEach(assistant.localStatuses, id: \.runtime) { status in
+                    if status.isReady {
+                        ForEach(status.providers, id: \.self) { providerButton($0) }
+                    } else {
+                        Button("\(status.label) · indisponível") {}
+                            .disabled(true)
+                            .help(status.hint ?? "")
+                    }
+                }
+            }
+            Section("Na nuvem · sua assinatura") {
+                providerButton(.claude(model: "sonnet"))
+                providerButton(.claude(model: "opus"))
+            }
+            Divider()
+            Button("Procurar IAs locais de novo", systemImage: "arrow.clockwise") {
+                Task { await model.assistant.refreshLocal() }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Circle().fill(statusColor).frame(width: 8, height: 8)
+                Image(systemName: assistant.provider.tier.icon).font(.caption)
+                Text(assistant.provider.displayName)
+            }
+            .font(.caption)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.pill)
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private func providerButton(_ provider: AIProvider) -> some View {
+        Button {
+            model.assistant.choose(provider)
+        } label: {
+            if provider == model.assistant.provider {
+                Label(provider.displayName, systemImage: "checkmark")
+            } else {
+                Text(provider.displayName)
+            }
         }
     }
 
@@ -154,7 +200,7 @@ struct AssistantView: View {
                 .lineLimit(1...5)
                 .focused($inputFocused)
                 .onSubmit { model.assistant.send() }
-                .disabled(model.assistant.status == .notInstalled)
+                .disabled(model.assistant.status != .ready && !model.assistant.isNeedsLogin)
             if model.assistant.isRunning {
                 Button("Parar", systemImage: "stop.circle.fill", action: model.assistant.cancel)
                     .labelStyle(.iconOnly)
@@ -176,27 +222,29 @@ struct AssistantView: View {
 
     // MARK: Configuração
 
-    private func setup(title: String, text: String, command: String) -> some View {
+    private func setup(title: String, text: String, command: String?) -> some View {
         ScrollView {
             setupCard(title: title, text: text, command: command).padding(24).frame(maxWidth: 640)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func setupCard(title: String, text: String, command: String) -> some View {
+    private func setupCard(title: String, text: String, command: String?) -> some View {
         Card(padding: 20) {
             Text(title).font(.headline)
             Text(text).foregroundStyle(.secondary)
-            HStack {
-                Text(command).font(.callout.monospaced()).textSelection(.enabled)
-                Spacer()
-                Button("Copiar") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
+            if let command {
+                HStack {
+                    Text(command).font(.callout.monospaced()).textSelection(.enabled)
+                    Spacer()
+                    Button("Copiar") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(command, forType: .string)
+                    }
                 }
+                .padding(10)
+                .background(Theme.card, in: .rect(cornerRadius: 8))
             }
-            .padding(10)
-            .background(Theme.card, in: .rect(cornerRadius: 8))
         }
     }
 }

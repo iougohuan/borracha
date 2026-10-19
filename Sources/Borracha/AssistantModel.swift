@@ -70,29 +70,76 @@ final class AssistantModel {
         case ready
         case notInstalled
         case needsLogin(String)
-    }
-
-    enum Model: String, CaseIterable, Identifiable {
-        case fast = "sonnet"
-        case strong = "opus"
-        var id: Self { self }
-        var label: String {
-            switch self {
-            case .fast: "Rápido · Sonnet"
-            case .strong: "Forte · Opus"
-            }
-        }
+        /// A IA local escolhida não está pronta (servidor parado, sem modelo, recurso desligado).
+        case localUnavailable(String)
     }
 
     private(set) var messages: [ChatMessage] = []
     private(set) var isRunning = false
     private(set) var status: Status
     var draft = ""
-    var model: Model = Model(rawValue: UserDefaults.standard.string(forKey: "assistantModel") ?? "") ?? .fast {
-        didSet {
-            UserDefaults.standard.set(model.rawValue, forKey: "assistantModel")
+    /// A IA escolhida. Quem nunca escolheu fica com a melhor opção local detectada, ou com o Claude.
+    private(set) var provider: AIProvider
+    private(set) var localStatuses: [LocalAIStatus] = []
+    private(set) var isDetecting = false
+    @ObservationIgnored private var chosenByUser: Bool
+
+    /// O login do Claude expirou: ainda dá para tentar de novo depois de entrar.
+    var isNeedsLogin: Bool { if case .needsLogin = status { true } else { false } }
+
+    var availableLocalProviders: [AIProvider] { localStatuses.flatMap(\.providers) }
+
+    /// Escolha feita no menu: guarda e recomeça a conversa (cada IA tem o seu contexto).
+    func choose(_ new: AIProvider) {
+        guard new != provider else { return }
+        chosenByUser = true
+        UserDefaults.standard.set(new.id, forKey: "assistantProvider")
+        provider = new
+        newConversation()
+        status = computeStatus()
+    }
+
+    /// Procura de novo o que há de IA local (só fala com o próprio Mac, em localhost).
+    func refreshLocal() async {
+        guard !isDetecting else { return }
+        isDetecting = true
+        localStatuses = await LocalAIDetector.detect()
+        isDetecting = false
+        // Quem nunca escolheu ganha a IA local pronta, mas só com a conversa parada e vazia.
+        if !chosenByUser, messages.isEmpty, !isRunning, provider.tier == .cloud, let local = availableLocalProviders.first {
+            provider = local
             restartSession()
         }
+        status = computeStatus()
+    }
+
+    private func computeStatus() -> Status {
+        switch provider {
+        case .claude:
+            return ClaudeCLI.locate() == nil ? .notInstalled : .ready
+        case .ollama, .lmStudio, .appleIntelligence:
+            guard !localStatuses.isEmpty else { return .ready } // ainda detectando
+            if availableLocalProviders.contains(provider) { return .ready }
+            let runtime: LocalAIStatus.Runtime = switch provider {
+            case .ollama: .ollama
+            case .lmStudio: .lmStudio
+            default: .appleIntelligence
+            }
+            let hint = localStatuses.first { $0.runtime == runtime }?.hint
+                ?? "Esta IA local não está disponível agora."
+            return .localUnavailable(hint)
+        }
+    }
+
+    /// O comando entre crases de uma dica (ex.: `ollama pull qwen2.5:3b`), para copiar.
+    static func command(in hint: String) -> String? {
+        guard let start = hint.firstIndex(of: "`"), let end = hint[hint.index(after: start)...].firstIndex(of: "`") else { return nil }
+        return String(hint[hint.index(after: start)..<end])
+    }
+
+    private var claudeModel: String {
+        if case .claude(let model) = provider { return model }
+        return "sonnet"
     }
 
     /// Varreduras com mais que isso são refeitas antes de responder.
@@ -100,18 +147,25 @@ final class AssistantModel {
 
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var sessionID: String?
-    @ObservationIgnored private var session: ClaudeSession?
+    @ObservationIgnored private var session: (any AssistantSession)?
     @ObservationIgnored private var listener: Task<Void, Never>?
     @ObservationIgnored private var streamingID: UUID?
     /// Ferramentas anunciadas por `toolStarted` que ainda não chegaram completas.
     @ObservationIgnored private var pendingToolStarts = 0
 
     init() {
-        status = ClaudeCLI.locate() == nil ? .notInstalled : .ready
+        let defaults = UserDefaults.standard
+        // "assistantModel" era a escolha antiga, só entre os modelos do Claude.
+        let saved = defaults.string(forKey: "assistantProvider").flatMap(AIProvider.init(id:))
+            ?? defaults.string(forKey: "assistantModel").map { AIProvider.claude(model: $0) }
+        chosenByUser = saved != nil
+        provider = saved ?? .claude(model: "sonnet")
+        status = ClaudeCLI.locate() == nil && saved?.tier != .local ? .notInstalled : .ready
     }
 
     func attach(_ app: AppModel) {
         self.app = app
+        Task { await refreshLocal() }
     }
 
     static let suggestions = [
@@ -123,19 +177,37 @@ final class AssistantModel {
 
     // MARK: Sessão
 
-    /// Abre o Claude Code antes de a pessoa digitar, para a primeira resposta vir mais rápido.
+    /// Abre a IA antes de a pessoa digitar, para a primeira resposta vir mais rápido.
     func prewarm() {
-        guard status != .notInstalled, session?.isAlive != true else { return }
+        guard status == .ready, session?.isAlive != true else { return }
         try? openSession()
     }
 
-    private func openSession() throws {
-        guard let claude = ClaudeCLI.locate(), let app else {
-            status = .notInstalled
-            return
-        }
+    private func makeSession(_ app: AppModel) throws -> any AssistantSession {
         try writeSnapshot(app)
-        let new = ClaudeSession(options: try options(claude: claude))
+        switch provider {
+        case .claude:
+            guard let claude = ClaudeCLI.locate() else {
+                status = .notInstalled
+                throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey: "O Claude Code não está instalado."])
+            }
+            return ClaudeSession(options: try options(claude: claude))
+        case .ollama(let model):
+            return LocalSession(.init(baseURL: LocalAIDetector.ollamaURL, model: model, label: "Ollama"))
+        case .lmStudio(let model):
+            return LocalSession(.init(baseURL: LocalAIDetector.lmStudioURL, model: model, label: "LM Studio"))
+        case .appleIntelligence:
+            guard let session = AppleIntelligence.makeSession() else {
+                status = .localUnavailable("O Apple Intelligence não está disponível. Ligue em Ajustes do Sistema.")
+                throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "O Apple Intelligence não está disponível."])
+            }
+            return session
+        }
+    }
+
+    private func openSession() throws {
+        guard let app else { return }
+        let new = try makeSession(app)
         try new.start()
         session = new
         listener?.cancel()
@@ -143,8 +215,8 @@ final class AssistantModel {
             for await event in new.events {
                 self?.handle(event)
             }
-            // O processo acabou: a próxima mensagem abre outro, retomando a conversa.
-            if self?.session === new { self?.session = nil }
+            // A sessão acabou: a próxima mensagem abre outra.
+            if let current = self?.session, current === new { self?.session = nil }
         }
     }
 
@@ -193,10 +265,8 @@ final class AssistantModel {
         let message = (text ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !isRunning, let app else { return }
         draft = ""
-        guard ClaudeCLI.locate() != nil else {
-            status = .notInstalled
-            return
-        }
+        status = computeStatus()
+        guard status == .ready else { return }
         messages.append(ChatMessage(role: .user, text: message))
         isRunning = true
         streamingID = nil
@@ -259,7 +329,7 @@ final class AssistantModel {
         try ClaudeCLI.mcpConfig(helper: helper, snapshot: AssistantSnapshot.defaultURL).write(to: config, options: .atomic)
 
         return ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: workspace,
-                                 resumeSessionID: sessionID, model: model.rawValue)
+                                 resumeSessionID: sessionID, model: claudeModel)
     }
 
     // MARK: Eventos
@@ -315,7 +385,7 @@ final class AssistantModel {
             finishSteps()
             if isError {
                 let detail = text ?? "Erro desconhecido"
-                if Self.looksLikeLoginProblem(detail) {
+                if provider.tier == .cloud, Self.looksLikeLoginProblem(detail) {
                     status = .needsLogin(detail)
                     session?.stop()
                     session = nil
