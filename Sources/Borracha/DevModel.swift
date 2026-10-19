@@ -8,7 +8,18 @@ final class DevModel {
     private(set) var report: DevReport?
     private(set) var isScanning = false
     private(set) var isApplying = false
+    private(set) var scannedAt: Date?
+    /// Itens marcados para a limpeza em lote.
     var selection = Set<DevItem.ID>()
+    /// Item aberto no inspector.
+    var focusedID: DevItem.ID?
+    /// nil = todos os níveis.
+    var filter: DevSafety?
+    var search = ""
+
+    /// Itens que o usuário pediu para nunca mais sugerir.
+    private(set) var ignored: Set<String> =
+        Set(UserDefaults.standard.stringArray(forKey: "devIgnored") ?? [])
 
     @ObservationIgnored private let executor: ActionExecutor
     /// Chamado depois de aplicar ações (para recarregar o diário).
@@ -19,8 +30,36 @@ final class DevModel {
         self.executor = executor
     }
 
+    /// Itens do relatório, sem os ignorados.
+    var allItems: [DevItem] {
+        report?.items.filter { !ignored.contains($0.id) } ?? []
+    }
+
+    /// Itens depois do filtro de risco e da busca.
+    var visibleItems: [DevItem] {
+        let words = search.lowercased().split(separator: " ").map(String.init)
+        return allItems.filter { item in
+            (filter == nil || item.safety == filter)
+                && (words.isEmpty || words.allSatisfy {
+                    (item.title + " " + item.detail).lowercased().contains($0)
+                })
+        }
+    }
+
+    var focusedItem: DevItem? {
+        allItems.first { $0.id == focusedID }
+    }
+
     var selectedItems: [DevItem] {
-        report?.items.filter { selection.contains($0.id) && $0.action.isActionable } ?? []
+        allItems.filter { selection.contains($0.id) && $0.action.isActionable }
+    }
+
+    func count(_ safety: DevSafety) -> Int {
+        allItems.filter { $0.safety == safety }.count
+    }
+
+    func bytes(_ safety: DevSafety) -> Int64 {
+        allItems.filter { $0.safety == safety && $0.category != .processes }.reduce(0) { $0 + $1.bytes }
     }
 
     func scan() {
@@ -29,13 +68,32 @@ final class DevModel {
         Task {
             let result = await DevScanner.scan()
             report = result
-            // Pré-seleciona só o que é seguro e reversível. Processos e comandos irreversíveis
-            // ficam para o usuário marcar.
+            scannedAt = .now
+            // Pré-seleciona só o que é seguro e reversível. Processos e comandos
+            // irreversíveis ficam para o usuário marcar.
             selection = Set(result.items.filter {
                 $0.safety == .safe && $0.action.isReversible
             }.map(\.id))
+            if focusedID == nil || !result.items.contains(where: { $0.id == focusedID }) {
+                focusedID = result.items.first?.id
+            }
             isScanning = false
         }
+    }
+
+    /// Vindo da command bar: marca só estes itens e abre o primeiro no inspector.
+    func reviewSelection(_ items: [DevItem]) {
+        filter = nil
+        search = ""
+        selection = Set(items.filter(\.action.isActionable).map(\.id))
+        focusedID = items.first?.id
+    }
+
+    func ignore(_ item: DevItem) {
+        ignored.insert(item.id)
+        UserDefaults.standard.set(Array(ignored), forKey: "devIgnored")
+        selection.remove(item.id)
+        if focusedID == item.id { focusedID = visibleItems.first?.id }
     }
 
     func apply(_ items: [DevItem]) async {
@@ -51,6 +109,7 @@ final class DevModel {
         }
         report = report?.removing(done)
         selection.subtract(done)
+        if let focusedID, done.contains(focusedID) { self.focusedID = visibleItems.first?.id }
         isApplying = false
         await onFinish()
     }

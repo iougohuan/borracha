@@ -35,6 +35,8 @@ public enum DevSafety: String, Sendable, Codable {
     case safe
     /// Pode estar em uso ou guardar algo que não volta.
     case review
+    /// Tem trabalho não salvo (ex.: worktree com alterações). Nunca pré-marcado.
+    case care
 }
 
 public enum DevAction: Sendable, Hashable {
@@ -113,8 +115,11 @@ public struct DevReport: Sendable {
         items.filter(\.action.isActionable).reduce(0) { $0 + $1.bytes }
     }
 
-    public var safeBytes: Int64 {
-        items.filter { $0.action.isActionable && $0.safety == .safe }.reduce(0) { $0 + $1.bytes }
+    public var safeBytes: Int64 { bytes(.safe) }
+
+    /// Espaço por nível de risco (inclui itens só informativos, como worktrees com alterações).
+    public func bytes(_ safety: DevSafety) -> Int64 {
+        items.filter { $0.safety == safety && $0.category != .processes }.reduce(0) { $0 + $1.bytes }
     }
 
     public func items(in category: DevCategory) -> [DevItem] {

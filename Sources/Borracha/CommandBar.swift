@@ -1,0 +1,297 @@
+import AppKit
+import BorrachaCore
+import SwiftUI
+
+/// Um item da command bar. Nenhum comando apaga nada direto: os destrutivos
+/// abrem a janela com os itens já selecionados, para você revisar e confirmar.
+struct PaletteCommand: Identifiable {
+    enum Group: String, CaseIterable {
+        case suggestions = "Sugestões"
+        case actions = "Ações"
+        case navigation = "Ir para"
+    }
+
+    let id: String
+    let group: Group
+    let title: String
+    var subtitle = ""
+    let icon: String
+    var tint: Color = .secondary
+    let run: @MainActor () -> Void
+}
+
+@MainActor
+@Observable
+final class CommandBarModel {
+    var query = ""
+    var highlighted = 0
+    /// Muda a cada abertura, para a view recolocar o foco no campo.
+    var presentation = 0
+
+    private let app: AppModel
+
+    init(app: AppModel) {
+        self.app = app
+    }
+
+    var results: [PaletteCommand] {
+        let words = Self.fold(query).split(separator: " ").map(String.init)
+        let all = Self.commands(for: app)
+        guard !words.isEmpty else { return all }
+        return all.filter { command in
+            let text = Self.fold(command.title + " " + command.subtitle + " " + command.group.rawValue)
+            return words.allSatisfy(text.contains)
+        }
+    }
+
+    func move(_ delta: Int) {
+        let count = results.count
+        guard count > 0 else { return }
+        highlighted = (highlighted + delta + count) % count
+    }
+
+    func runHighlighted() {
+        let list = results
+        guard list.indices.contains(highlighted) else { return }
+        run(list[highlighted])
+    }
+
+    func run(_ command: PaletteCommand) {
+        WindowCoordinator.shared.closeCommandBar()
+        command.run()
+    }
+
+    static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+    }
+
+    static func commands(for app: AppModel) -> [PaletteCommand] {
+        var list: [PaletteCommand] = []
+        let open = { (section: SidebarItem) in WindowCoordinator.shared.showMain(section: section) }
+
+        if let dev = app.dev.report {
+            func review(_ items: [DevItem], id: String, title: String, icon: String) {
+                guard !items.isEmpty else { return }
+                let bytes = items.reduce(0) { $0 + $1.bytes }
+                list.append(PaletteCommand(
+                    id: id, group: .suggestions, title: title,
+                    subtitle: "\(items.count) itens · \(bytes.formattedBytes) · Seguro",
+                    icon: icon, tint: Theme.safe,
+                    run: { app.dev.reviewSelection(items); open(.dev) }
+                ))
+            }
+            let safe = dev.items.filter { $0.safety == .safe && $0.action.isReversible }
+            review(safe.filter { $0.category == .xcode }, id: "xcode",
+                   title: "Limpar caches seguros do Xcode", icon: "hammer")
+            review(safe.filter { $0.category == .worktrees }, id: "worktrees",
+                   title: "Remover worktrees já mergeados", icon: "arrow.triangle.branch")
+            review(safe.filter { $0.category == .toolCaches }, id: "caches",
+                   title: "Limpar caches de ferramentas", icon: "internaldrive")
+            review(safe.filter { $0.category == .dependencies || $0.category == .buildOutputs },
+                   id: "deps", title: "Limpar dependências de projetos parados", icon: "shippingbox")
+
+            for process in dev.items(in: .processes).prefix(6) {
+                list.append(PaletteCommand(
+                    id: "proc-\(process.id)", group: .suggestions, title: "Encerrar \(process.title)",
+                    subtitle: process.detail, icon: "xmark.octagon", tint: Theme.review,
+                    run: { app.dev.reviewSelection([process]); open(.dev) }
+                ))
+            }
+        } else {
+            list.append(PaletteCommand(
+                id: "scan-dev", group: .suggestions, title: "Escanear modo dev",
+                subtitle: "Worktrees, node_modules, Xcode, Docker e processos",
+                icon: "chevron.left.forwardslash.chevron.right", tint: Theme.accent,
+                run: { app.dev.scan(); open(.dev) }
+            ))
+        }
+
+        if !app.staleRecords.isEmpty {
+            let bytes = app.staleRecords.reduce(0) { $0 + $1.bytes }
+            list.append(PaletteCommand(
+                id: "stale", group: .suggestions,
+                title: "Revisar arquivos parados há \(app.staleDays)+ dias",
+                subtitle: "\(app.staleRecords.count) itens · \(bytes.formattedBytes)",
+                icon: "clock", tint: Theme.review, run: { open(.files) }
+            ))
+        }
+        if !app.screenshots.isEmpty {
+            list.append(PaletteCommand(
+                id: "prints", group: .suggestions, title: "Organizar prints",
+                subtitle: "\(app.screenshots.count) com nome sugerido",
+                icon: "camera.viewfinder", tint: Theme.accent, run: { open(.screenshots) }
+            ))
+        }
+
+        list.append(PaletteCommand(id: "scan-all", group: .actions, title: "Varrer tudo",
+                                   subtitle: "Arquivos e modo dev", icon: "arrow.clockwise",
+                                   tint: Theme.accent, run: { app.scanAll(); open(.overview) }))
+        list.append(PaletteCommand(id: "fda", group: .actions, title: "Abrir ajustes de Acesso Total ao Disco",
+                                   icon: "lock.shield", run: app.openFullDiskAccessSettings))
+        for item in SidebarItem.allCases {
+            list.append(PaletteCommand(id: "nav-\(item.rawValue)", group: .navigation, title: item.title,
+                                       icon: item.icon, run: { open(item) }))
+        }
+        return list
+    }
+}
+
+/// Painel flutuante sem ativar o app (como o Raycast). Fecha ao perder o foco.
+final class CommandPanel: NSPanel {
+    private let state: CommandBarModel
+    private var monitor: Any?
+
+    @MainActor
+    init(model: AppModel) {
+        state = CommandBarModel(app: model)
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 680, height: 460),
+                   styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
+                   backing: .buffered, defer: false)
+        isFloatingPanel = true
+        level = .floating
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = true
+        isMovableByWindowBackground = true
+        hidesOnDeactivate = false
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        contentView = NSHostingView(rootView: CommandBarView(state: state).environment(model))
+    }
+
+    override var canBecomeKey: Bool { true }
+
+    @MainActor
+    func present() {
+        state.query = ""
+        state.highlighted = 0
+        state.presentation += 1
+        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+        if let visible = screen?.visibleFrame {
+            setFrameOrigin(NSPoint(x: visible.midX - frame.width / 2,
+                                   y: visible.minY + visible.height * 0.62 - frame.height / 2))
+        }
+        makeKeyAndOrderFront(nil)
+        installMonitor()
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        orderOut(nil)
+    }
+
+    override func orderOut(_ sender: Any?) {
+        super.orderOut(sender)
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    @MainActor
+    private func installMonitor() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.isKeyWindow else { return event }
+            switch Int(event.keyCode) {
+            case 125: self.state.move(1); return nil          // ↓
+            case 126: self.state.move(-1); return nil         // ↑
+            case 36, 76: self.state.runHighlighted(); return nil // ↵
+            case 53: self.orderOut(nil); return nil           // esc
+            default: return event
+            }
+        }
+    }
+}
+
+struct CommandBarView: View {
+    @Bindable var state: CommandBarModel
+    @Environment(AppModel.self) private var app
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let results = state.results
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Buscar comandos e seções", text: $state.query)
+                    .textFieldStyle(.plain)
+                    .font(.title3)
+                    .focused($focused)
+                    .onChange(of: state.query) { state.highlighted = 0 }
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+
+            Divider()
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(PaletteCommand.Group.allCases, id: \.self) { group in
+                            let rows = results.enumerated().filter { $0.element.group == group }
+                            if !rows.isEmpty {
+                                Text(group.rawValue.uppercased())
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 12)
+                                    .padding(.top, 10)
+                                    .padding(.bottom, 4)
+                                ForEach(rows, id: \.element.id) { index, command in
+                                    row(command, highlighted: index == state.highlighted)
+                                        .id(command.id)
+                                        .onTapGesture { state.run(command) }
+                                        .onHover { if $0 { state.highlighted = index } }
+                                }
+                            }
+                        }
+                        if results.isEmpty {
+                            Text("Nada encontrado para “\(state.query)”.")
+                                .foregroundStyle(.secondary)
+                                .padding(16)
+                        }
+                    }
+                    .padding(8)
+                }
+                .onChange(of: state.highlighted) {
+                    if results.indices.contains(state.highlighted) {
+                        proxy.scrollTo(results[state.highlighted].id)
+                    }
+                }
+            }
+
+            Divider()
+            HStack(spacing: 14) {
+                Label("Borracha", systemImage: "eraser").foregroundStyle(Theme.accent)
+                Spacer()
+                HStack(spacing: 4) { Text("Abrir"); KeyCap("↵") }
+                HStack(spacing: 4) { Text("Navegar"); KeyCap("↑↓") }
+                HStack(spacing: 4) { Text("Fechar"); KeyCap("esc") }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .frame(width: 680, height: 460)
+        .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.cardStroke))
+        .tint(Theme.accent)
+        .onAppear { focused = true }
+        .onChange(of: state.presentation) { focused = true }
+    }
+
+    private func row(_ command: PaletteCommand, highlighted: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: command.icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(command.tint)
+                .frame(width: 28, height: 28)
+                .background(command.tint.opacity(0.15), in: .rect(cornerRadius: 7))
+            Text(command.title).lineLimit(1)
+            Spacer(minLength: 12)
+            Text(command.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(highlighted ? Theme.selectedRow : .clear, in: .rect(cornerRadius: 9))
+        .contentShape(.rect)
+    }
+}

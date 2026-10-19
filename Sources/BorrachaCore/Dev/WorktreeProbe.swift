@@ -95,11 +95,11 @@ enum WorktreeProbe {
         var action = DevAction.removeWorktree(repo: repo, path: wt.path,
                                               ref: wt.branch ?? wt.head, isBranch: wt.branch != nil)
         if wt.isLocked {
-            safety = .review
+            safety = .care
             reason = "Worktree travado (git worktree lock)."
             action = .none
         } else if changes > 0 {
-            safety = .review
+            safety = .care
             reason = "\(changes == 1 ? "1 alteração não commitada" : "\(changes) alterações não commitadas"). Faça commit ou descarte antes de remover."
             action = .none
         } else if merged {

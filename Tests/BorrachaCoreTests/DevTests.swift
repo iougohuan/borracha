@@ -93,6 +93,7 @@ private func git(_ args: [String], in dir: URL) async throws {
         let wip = try #require(result.items.first { $0.title == "app · wip" })
         #expect(feat.safety == .safe)
         #expect(wip.action == .none)
+        #expect(wip.safety == .care)
         #expect(wip.reason.contains("1 alteração não commitada"))
 
         let executor = ActionExecutor(pathGuard: PathGuard(home: sb.home),

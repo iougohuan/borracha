@@ -12,6 +12,11 @@ final class AppModel {
     private(set) var journal: [JournalEntry] = []
     var lastError: String?
 
+    /// Seção aberta na janela principal (a command bar e o menu bar também mudam).
+    var section: SidebarItem = .overview
+    /// Atalho global que abre a command bar (⌃⌥Espaço, ou ⌃⌥B se estiver ocupado).
+    var hotKeyLabel = "⌃⌥ Espaço"
+
     /// Arquivos sem uso há mais que isso aparecem como "parados".
     var staleDays = 90
 
@@ -72,6 +77,14 @@ final class AppModel {
                 lastError = error.localizedDescription
             }
         }
+    }
+
+    var isBusy: Bool { isScanning || dev.isScanning }
+
+    /// Arquivos e modo dev ao mesmo tempo.
+    func scanAll() {
+        startScan()
+        dev.scan()
     }
 
     func cancelScan() {

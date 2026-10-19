@@ -2,66 +2,60 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, screenshots, files, dev, journal
+    case overview, files, screenshots, dev, space, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .files: "Arquivos"
         case .screenshots: "Prints"
-        case .files: "Arquivos parados"
         case .dev: "Dev"
-        case .journal: "Diário"
+        case .space: "Espaço"
+        case .journal: "Histórico"
         }
     }
 
     var icon: String {
         switch self {
-        case .overview: "chart.pie"
+        case .overview: "square.grid.2x2"
+        case .files: "folder"
         case .screenshots: "camera.viewfinder"
-        case .files: "clock.arrow.circlepath"
-        case .dev: "hammer"
-        case .journal: "book.closed"
+        case .dev: "chevron.left.forwardslash.chevron.right"
+        case .space: "chart.pie"
+        case .journal: "clock.arrow.circlepath"
         }
     }
 }
 
 struct MainWindow: View {
     @Environment(AppModel.self) private var model
-    @State private var section: SidebarItem = .overview
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
-            List(SidebarItem.allCases, selection: $section) { s in
-                Label(s.title, systemImage: s.icon).tag(s)
+            List(SidebarItem.allCases, selection: $model.section) { item in
+                Label(item.title, systemImage: item.icon).tag(item)
             }
-            .navigationSplitViewColumnWidth(190)
+            .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+            .safeAreaInset(edge: .bottom) { sidebarFooter }
         } detail: {
             VStack(spacing: 0) {
                 if model.fullDiskAccess != .granted {
                     FullDiskAccessBanner().padding([.horizontal, .top])
                 }
-                switch section {
+                switch model.section {
                 case .overview: OverviewView()
-                case .screenshots: ScreenshotsView()
                 case .files: StaleFilesView()
+                case .screenshots: ScreenshotsView()
                 case .dev: DevView()
+                case .space: SpaceView()
                 case .journal: JournalView()
                 }
             }
-            .navigationTitle(section.title)
-            .toolbar {
-                ToolbarItem {
-                    if section == .dev {
-                        EmptyView()
-                    } else if model.isScanning {
-                        Button("Cancelar", systemImage: "stop.circle", action: model.cancelScan)
-                    } else {
-                        Button("Escanear", systemImage: "arrow.clockwise", action: model.startScan)
-                    }
-                }
-            }
+            .navigationTitle(model.section.title)
         }
+        .tint(Theme.accent)
         .alert("Algo deu errado", isPresented: .init(
             get: { model.lastError != nil },
             set: { if !$0 { model.lastError = nil } }
@@ -72,6 +66,32 @@ struct MainWindow: View {
         }
         .onAppear(perform: model.refreshFullDiskAccess)
     }
+
+    private var sidebarFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                WindowCoordinator.shared.toggleCommandBar()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "command").foregroundStyle(Theme.accent)
+                    Text("Comandos").lineLimit(1).fixedSize()
+                    Spacer(minLength: 6)
+                    KeyCap(model.hotKeyLabel)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Theme.card, in: .rect(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Theme.cardStroke))
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Text("Chat com a sua IA chega na próxima fase")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+        }
+        .padding(10)
+    }
 }
 
 // MARK: - Visão geral
@@ -80,195 +100,194 @@ struct OverviewView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Group {
-            if let report = model.report {
-                List {
-                    Section {
-                        LabeledContent("Total analisado", value: report.totalBytes.formattedBytes)
-                        LabeledContent("Itens", value: "\(report.records.count)")
-                        LabeledContent("Parados há \(model.staleDays)+ dias",
-                                       value: "\(model.staleRecords.count) · \(model.staleRecords.reduce(0) { $0 + $1.bytes }.formattedBytes)")
-                        LabeledContent("Ignorados (iCloud, sem permissão…)", value: "\(report.skipped.count)")
-                        LabeledContent("Duração", value: String(format: "%.1f s", report.duration))
+        let dev = model.dev.report
+        let staleBytes = model.staleRecords.reduce(0) { $0 + $1.bytes }
+        let safe = dev?.bytes(.safe) ?? 0
+        let review = (dev?.bytes(.review) ?? 0) + staleBytes
+        let care = dev?.bytes(.care) ?? 0
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+
+                if model.report == nil && dev == nil && !model.isBusy {
+                    Card(padding: 24) {
+                        Text("Comece com uma varredura").font(.title3.weight(.semibold))
+                        Text("O Borracha olha Desktop, Downloads, Documentos e seus projetos de desenvolvimento. Nada sai do lugar sem você revisar.")
+                            .foregroundStyle(.secondary)
                     }
-                    Section("Por tipo") {
-                        ForEach(kindRows(report), id: \.kind) { row in
-                            LabeledContent(row.kind.label,
-                                           value: "\(row.total.count) · \(row.total.bytes.formattedBytes)")
+                } else {
+                    Card(padding: 22) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text((safe + review).formattedBytes)
+                                .font(.system(size: 40, weight: .bold))
+                                .monospacedDigit()
+                            Text("podem ser liberados, e nada sai do lugar sem você revisar")
+                                .foregroundStyle(.secondary)
+                        }
+                        RiskBar(safe: safe, review: review, care: care)
+                        HStack(spacing: 18) {
+                            legend(.safe, safe.formattedBytes + " · recriável ou abandonado")
+                            legend(.review, review.formattedBytes + " · pode estar em uso")
+                            if care > 0 { legend(.care, care.formattedBytes + " · trabalho não salvo") }
+                        }
+                        .font(.callout)
+                    }
+                }
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
+                    moduleCard(.dev, title: "Dev",
+                               value: dev.map { $0.reclaimableBytes.formattedBytes } ?? "—",
+                               detail: dev.map { "\($0.items(in: .worktrees).count) worktrees, Xcode, simuladores e caches" }
+                                   ?? "Worktrees, node_modules, Xcode, Docker",
+                               badge: dev.map { (DevSafety.safe, $0.safeBytes.formattedBytes + " seguros") })
+                    moduleCard(.files, title: "Arquivos parados",
+                               value: model.report == nil ? "—" : staleBytes.formattedBytes,
+                               detail: "\(model.staleRecords.count) itens sem uso há \(model.staleDays)+ dias",
+                               badge: (DevSafety.review, "\(model.staleDays)+ dias"))
+                    moduleCard(.screenshots, title: "Prints",
+                               value: model.report == nil ? "—" : "\(model.report?.byKind[.screenshot]?.count ?? 0) prints",
+                               detail: model.screenshots.isEmpty ? "Renomear e agrupar por tema"
+                                   : "\(model.screenshots.count) com nome sugerido",
+                               badge: nil)
+                    moduleCard(.dev, title: "Processos",
+                               value: dev.map { "\($0.items(in: .processes).count) rodando" } ?? "—",
+                               detail: "Servidores de dev, MCP e LLMs locais",
+                               badge: nil)
+                    moduleCard(.space, title: "Espaço",
+                               value: model.report?.totalBytes.formattedBytes ?? "—",
+                               detail: "Desktop, Downloads e Documentos por tipo",
+                               badge: nil)
+                }
+
+                Card {
+                    HStack {
+                        Text("Atividade recente").font(.headline)
+                        Spacer()
+                        Button("Abrir histórico") { model.section = .journal }
+                            .buttonStyle(.link)
+                    }
+                    if model.journal.isEmpty {
+                        Text("Nada feito ainda. Tudo que o Borracha mover, renomear ou mandar para o Lixo aparece aqui, com desfazer.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(model.journal.prefix(4)) { entry in
+                            HStack {
+                                Text(entry.detail ?? entry.source.lastPathComponent).lineLimit(1)
+                                Spacer()
+                                Text(entry.date.formatted(.relative(presentation: .named)))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .font(.callout)
                         }
                     }
                 }
-            } else if model.isScanning {
-                ProgressView("\(model.filesSeen) arquivos vistos…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ContentUnavailableView {
-                    Label("Nada escaneado ainda", systemImage: "eraser")
-                } description: {
-                    Text("O Borracha olha Desktop, Downloads e Documentos. Nada é alterado sem você confirmar.")
-                } actions: {
-                    Button("Escanear agora", action: model.startScan).buttonStyle(.borderedProminent)
-                }
             }
+            .padding(28)
         }
     }
 
-    private func kindRows(_ report: ScanReport) -> [(kind: FileKind, total: KindTotal)] {
-        report.byKind.map { ($0.key, $0.value) }.sorted { $0.total.bytes > $1.total.bytes }
-    }
-}
-
-// MARK: - Arquivos parados
-
-struct StaleFilesView: View {
-    @Environment(AppModel.self) private var model
-    @State private var selection = Set<FileRecord.ID>()
-    @State private var confirmTrash = false
-
-    var body: some View {
-        @Bindable var model = model
-        let records = model.staleRecords
-        let selected = records.filter { selection.contains($0.id) }
-
-        VStack(spacing: 0) {
-            HStack {
-                Stepper("Sem uso há \(model.staleDays)+ dias", value: $model.staleDays, in: 7...730, step: 30)
-                Spacer()
-                Text("\(selected.count) selecionados · \(selected.reduce(0) { $0 + $1.bytes }.formattedBytes)")
+    private var header: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Visão geral").font(.largeTitle.weight(.bold))
+                Text(statusLine).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if model.isBusy {
+                ProgressView().controlSize(.small)
+                Text(model.dev.isScanning ? "Olhando projetos…" : "\(model.filesSeen) arquivos…")
                     .foregroundStyle(.secondary)
-                Button("Arquivar por data") {
-                    Task { await model.archiveByDate(selected); selection.removeAll() }
-                }
-                .disabled(selected.isEmpty)
-                Button("Mover para o Lixo", role: .destructive) { confirmTrash = true }
-                    .disabled(selected.isEmpty)
             }
-            .padding()
-
-            Table(records, selection: $selection) {
-                TableColumn("Nome") { r in
-                    Label(r.url.lastPathComponent, systemImage: icon(for: r.kind))
-                        .help(r.url.path)
-                }
-                TableColumn("Tipo") { r in Text(r.kind.label) }.width(90)
-                TableColumn("Tamanho") { r in Text(r.bytes.formattedBytes) }.width(80)
-                TableColumn("Último uso") { r in
-                    Text(r.lastTouched.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "—")
-                }.width(110)
-                TableColumn("Pasta") { r in
-                    Text(r.url.deletingLastPathComponent().lastPathComponent).foregroundStyle(.secondary)
-                }.width(110)
-            }
-            .contextMenu(forSelectionType: FileRecord.ID.self) { ids in
-                if let first = records.first(where: { ids.contains($0.id) }) {
-                    Button("Mostrar no Finder") { model.revealInFinder(first.url) }
-                }
-            }
-        }
-        .confirmationDialog("Mover \(selected.count) itens para o Lixo?", isPresented: $confirmTrash) {
-            Button("Mover para o Lixo", role: .destructive) {
-                Task { await model.trash(selected); selection.removeAll() }
-            }
-        } message: {
-            Text("Dá para desfazer pelo Diário enquanto o Lixo não for esvaziado.")
-        }
-        .overlay {
-            if model.report == nil {
-                ContentUnavailableView("Escaneie primeiro", systemImage: "magnifyingglass")
-            } else if records.isEmpty {
-                ContentUnavailableView("Nada parado há \(model.staleDays)+ dias", systemImage: "checkmark.circle")
-            }
+            Button("Varrer tudo", action: model.scanAll)
+                .buttonStyle(.accent)
+                .disabled(model.isBusy)
+                .keyboardShortcut("r")
         }
     }
 
-    private func icon(for kind: FileKind) -> String {
-        switch kind {
-        case .screenshot: "camera.viewfinder"
-        case .image: "photo"
-        case .video: "film"
-        case .audio: "waveform"
-        case .document: "doc.text"
-        case .archive: "archivebox"
-        case .installer: "shippingbox"
-        case .code: "chevron.left.forwardslash.chevron.right"
-        case .other: "doc"
+    private var statusLine: String {
+        var parts: [String] = []
+        if let date = model.report?.finishedAt {
+            parts.append("Última varredura \(date.formatted(.relative(presentation: .named)))")
         }
+        parts.append(model.fullDiskAccess == .granted ? "Acesso total ao disco ativo" : "Sem acesso total ao disco")
+        return parts.joined(separator: " · ")
+    }
+
+    private func legend(_ safety: DevSafety, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            RiskBadge(safety: safety)
+            Text(text).foregroundStyle(.secondary)
+        }
+    }
+
+    private func moduleCard(_ target: SidebarItem, title: String, value: String,
+                            detail: String, badge: (DevSafety, String)?) -> some View {
+        Button {
+            model.section = target
+        } label: {
+            Card {
+                HStack {
+                    Text(title).font(.callout).foregroundStyle(.secondary)
+                    Spacer()
+                    if let badge {
+                        Text(badge.1)
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .foregroundStyle(Theme.color(for: badge.0))
+                            .background(Theme.color(for: badge.0).opacity(0.15), in: .capsule)
+                    }
+                }
+                Text(value).font(.title2.weight(.bold)).monospacedDigit()
+                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - Diário
+// MARK: - Espaço
 
-struct JournalView: View {
+struct SpaceView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        List(model.journal) { entry in
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: icon(for: entry.kind))
-                    .foregroundStyle(entry.kind == .trash ? .red : .blue)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title(for: entry)).fontWeight(.medium)
-                    Text(detail(for: entry))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+        if let report = model.report {
+            let rows = report.byKind.map { ($0.key, $0.value) }.sorted { $0.1.bytes > $1.1.bytes }
+            let largest = max(rows.first?.1.bytes ?? 1, 1)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("\(report.totalBytes.formattedBytes) em Desktop, Downloads e Documentos")
+                        .font(.title2.weight(.bold))
+                    Card {
+                        ForEach(rows, id: \.0) { kind, total in
+                            HStack(spacing: 12) {
+                                Text(kind.label).frame(width: 110, alignment: .leading)
+                                GeometryReader { geo in
+                                    Capsule().fill(Theme.accent.opacity(0.75))
+                                        .frame(width: max(4, geo.size.width * Double(total.bytes) / Double(largest)))
+                                }
+                                .frame(height: 10)
+                                Text(total.bytes.formattedBytes).monospacedDigit().frame(width: 80, alignment: .trailing)
+                                Text("\(total.count)").foregroundStyle(.secondary).monospacedDigit()
+                                    .frame(width: 60, alignment: .trailing)
+                            }
+                            .font(.callout)
+                        }
+                    }
+                    Text("\(report.skipped.count) itens ignorados (iCloud sem download, sem permissão) · varredura de \(String(format: "%.1f", report.duration)) s")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                Spacer()
-                Text(entry.bytes.formattedBytes).foregroundStyle(.secondary)
-                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption).foregroundStyle(.secondary)
-                if entry.isUndone {
-                    Text("Desfeito").font(.caption).foregroundStyle(.secondary)
-                } else if !entry.isUndoable {
-                    Text("Sem desfazer").font(.caption).foregroundStyle(.secondary)
-                        .help("Comandos de ferramentas e processos encerrados não podem ser desfeitos.")
-                } else {
-                    Button("Desfazer") { Task { await model.undo(entry) } }
-                        .controlSize(.small)
-                }
+                .padding(28)
             }
-            .opacity(entry.isUndone ? 0.5 : 1)
-        }
-        .overlay {
-            if model.journal.isEmpty {
-                ContentUnavailableView("Nenhuma ação ainda", systemImage: "book.closed",
-                                       description: Text("Tudo que o Borracha mover, renomear ou mandar para o Lixo aparece aqui, com desfazer."))
+        } else {
+            ContentUnavailableView {
+                Label("Nada escaneado ainda", systemImage: "chart.pie")
+            } actions: {
+                Button("Varrer tudo", action: model.scanAll).buttonStyle(.accent)
             }
-        }
-    }
-
-    private func icon(for kind: JournalEntry.Kind) -> String {
-        switch kind {
-        case .trash: "trash"
-        case .move: "arrow.right.doc.on.clipboard"
-        case .rename: "pencil"
-        case .worktreeRemove: "arrow.triangle.branch"
-        case .command: "terminal"
-        case .terminate: "xmark.octagon"
-        }
-    }
-
-    private func title(for entry: JournalEntry) -> String {
-        switch entry.kind {
-        case .move, .trash, .rename, .worktreeRemove: entry.source.lastPathComponent
-        case .command, .terminate: entry.detail ?? entry.kind.rawValue
-        }
-    }
-
-    private func detail(for entry: JournalEntry) -> String {
-        let from = entry.source.deletingLastPathComponent()
-        let to = entry.destination.deletingLastPathComponent()
-        switch entry.kind {
-        case .trash: return "Para o Lixo · de \(from.path)"
-        case .move: return "Para \(to.path)"
-        case .rename:
-            let name = "Renomeado para \(entry.destination.lastPathComponent)"
-            return from == to ? name : "\(name) · em \(to.path)"
-        case .worktreeRemove:
-            return "Worktree removido · \(entry.gitRef ?? "") continua em \(entry.destination.lastPathComponent)"
-        case .command: return "Comando de ferramenta"
-        case .terminate: return "Processo encerrado"
         }
     }
 }

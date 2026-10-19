@@ -3,7 +3,14 @@ import SwiftUI
 
 @main
 struct BorrachaApp: App {
-    @State private var model = AppModel()
+    @State private var model: AppModel
+
+    init() {
+        let model = AppModel()
+        _model = State(initialValue: model)
+        // A janela principal e a command bar são AppKit, para abrirem de qualquer lugar.
+        WindowCoordinator.shared.setUp(model: model)
+    }
 
     var body: some Scene {
         MenuBarExtra {
@@ -13,16 +20,5 @@ struct BorrachaApp: App {
             Image(systemName: "eraser")
         }
         .menuBarExtraStyle(.window)
-
-        Window("Borracha", id: WindowID.main) {
-            MainWindow()
-                .environment(model)
-                .frame(minWidth: 820, minHeight: 520)
-        }
-        .defaultSize(width: 980, height: 640)
     }
-}
-
-enum WindowID {
-    static let main = "main"
 }
