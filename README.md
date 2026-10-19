@@ -8,7 +8,7 @@ Limpador e organizador inteligente para macOS. Ele analisa o conteúdo dos seus 
 scripts/bundle.sh && open build/Borracha.app
 ```
 
-O ícone de borracha aparece na barra de menu, e **⌃⌥Espaço** abre a command bar de qualquer lugar. Para ver todos os arquivos, ative **Acesso Total ao Disco** para o Borracha em Ajustes do Sistema › Privacidade e Segurança.
+O ícone de borracha aparece na barra de menu, e **⌥⌘B** abre a command bar de qualquer lugar. Para ver todos os arquivos, ative **Acesso Total ao Disco** para o Borracha em Ajustes do Sistema › Privacidade e Segurança.
 
 ```bash
 swift test

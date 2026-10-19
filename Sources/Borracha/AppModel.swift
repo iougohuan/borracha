@@ -14,8 +14,8 @@ final class AppModel {
 
     /// Seção aberta na janela principal (a command bar e o menu bar também mudam).
     var section: SidebarItem = .overview
-    /// Atalho global que abre a command bar (⌃⌥Espaço, ou ⌃⌥B se estiver ocupado).
-    var hotKeyLabel = "⌃⌥ Espaço"
+    /// Atalho global que abre a command bar (⌥⌘B, ou ⌃⌥Espaço se estiver ocupado).
+    var hotKeyLabel = "⌥⌘ B"
 
     /// Arquivos sem uso há mais que isso aparecem como "parados".
     var staleDays = 90

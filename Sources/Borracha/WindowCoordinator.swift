@@ -16,11 +16,10 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
 
     func setUp(model: AppModel) {
         self.model = model
-        // ⌥Espaço já é do ChatGPT e do Raycast; ⌃⌥Espaço quase nunca está em uso.
-        // Se estiver ocupado, cai para ⌃⌥B ("Borracha").
+        // ⌥⌘B ("Borracha") é o padrão; se outro app já usa, cai para ⌃⌥Espaço.
         let candidates: [(UInt32, UInt32, String)] = [
+            (UInt32(kVK_ANSI_B), UInt32(optionKey | cmdKey), "⌥⌘ B"),
             (UInt32(kVK_Space), UInt32(controlKey | optionKey), "⌃⌥ Espaço"),
-            (UInt32(kVK_ANSI_B), UInt32(controlKey | optionKey), "⌃⌥ B"),
         ]
         for (keyCode, modifiers, label) in candidates {
             if let key = HotKey(keyCode: keyCode, modifiers: modifiers, handler: { [weak self] in
