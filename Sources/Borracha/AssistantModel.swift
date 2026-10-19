@@ -149,6 +149,10 @@ final class AssistantModel {
         ).write(to: snapshot)
 
         let helper = Bundle.main.executableURL!.deletingLastPathComponent().appending(path: "borracha-mcp")
+        guard FileManager.default.isExecutableFile(atPath: helper.path) else {
+            throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey:
+                "O servidor de ferramentas do Borracha (borracha-mcp) não está junto do app. Gere o app de novo com scripts/bundle.sh."])
+        }
         let config = support.appending(path: "mcp.json")
         try ClaudeCLI.mcpConfig(helper: helper, snapshot: snapshot).write(to: config, options: .atomic)
 
@@ -161,8 +165,10 @@ final class AssistantModel {
         case .started(let id, let toolsReady):
             sessionID = id
             if !toolsReady {
+                // Sem as ferramentas a IA só poderia inventar: interrompe a resposta.
                 messages.append(ChatMessage(role: .error,
-                    text: "As ferramentas do Borracha não conectaram; a IA não consegue ver suas varreduras."))
+                    text: "As ferramentas do Borracha não conectaram, então a resposta foi interrompida para a IA não inventar dados. Tente de novo; se continuar, reabra o Borracha."))
+                task?.cancel()
             }
         case .textDelta(let text):
             if let id = streamingID, let i = messages.firstIndex(where: { $0.id == id }) {

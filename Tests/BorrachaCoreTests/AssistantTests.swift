@@ -124,8 +124,10 @@ struct RealClaude {
         let sb = try Sandbox(); defer { sb.cleanUp() }
         let snapshot = sb.home.appending(path: "state.json")
         try MCPServerTests.sample.write(to: snapshot)
-        // O helper fica ao lado do binário de testes no diretório de build.
-        let helper = Bundle.main.bundleURL.deletingLastPathComponent().appending(path: "borracha-mcp")
+        // O helper fica no diretório de build do pacote (rode `swift build` antes).
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let helper = root.appending(path: ".build/debug/borracha-mcp")
+        #expect(FileManager.default.isExecutableFile(atPath: helper.path), "rode swift build antes")
         let config = sb.home.appending(path: "mcp.json")
         try ClaudeCLI.mcpConfig(helper: helper, snapshot: snapshot).write(to: config)
         let options = ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: sb.home)
