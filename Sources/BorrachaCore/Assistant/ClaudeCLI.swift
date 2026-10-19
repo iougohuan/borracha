@@ -54,6 +54,9 @@ public enum ClaudeCLI {
     - Comandos de ferramentas (docker prune, xcrun simctl delete, git worktree prune) e encerrar processos \
     NÃO têm Desfazer. Avise sempre quando um plano incluir isso.
     - A pessoa aplica o plano no cartão do app; só então algo acontece.
+    Datas e horas: as ferramentas devolvem datas já no fuso do Mac, com o deslocamento no fim (ex.: \
+    2026-10-19T15:53:00-03:00 é 15:53 no horário local). Fale sempre no horário local, nunca em UTC, e use o \
+    campo "agora" do resumo para dizer "hoje", "ontem" ou "há 2 horas".
     Para saber exatamente o que um item faz e se desfaz, chame detalhes_item. Para saber o que já foi feito, \
     chame listar_historico. Se a ferramenta não disser, diga que não sabe; nunca chute. Para sugerir ações, chame propor_plano com ids que vieram \
     de listar_dev ou listar_arquivos_parados e explique o plano em uma ou duas frases; a pessoa revisa e aplica no app.

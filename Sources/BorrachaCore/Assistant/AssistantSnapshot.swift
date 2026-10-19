@@ -76,6 +76,23 @@ public struct AssistantSnapshot: Codable, Sendable {
         self.espacoPorTipo = espacoPorTipo
     }
 
+    /// Data no fuso do Mac, com o deslocamento no fim (ex.: 2026-10-19T15:53:00-03:00).
+    /// Em UTC ("…Z") a IA lê 18:53 como se fosse a hora local.
+    public static func localISO(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = timeZone
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.string(from: date)
+    }
+
+    /// Para os JSONs que a IA lê: datas locais com deslocamento, que o `.iso8601` também decodifica.
+    public static var localDateEncoding: JSONEncoder.DateEncodingStrategy {
+        .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            try container.encode(AssistantSnapshot.localISO(date))
+        }
+    }
+
     public static var defaultURL: URL {
         URL.applicationSupportDirectory
             .appending(path: "Borracha", directoryHint: .isDirectory)
@@ -180,7 +197,7 @@ public struct AssistantSnapshot: Codable, Sendable {
     public func write(to url: URL = AssistantSnapshot.defaultURL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = Self.localDateEncoding
         try encoder.encode(self).write(to: url, options: .atomic)
     }
 

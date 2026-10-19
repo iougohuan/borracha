@@ -86,7 +86,7 @@ public struct MCPServer {
             if let file = snapshot.arquivosParados.first(where: { $0.id == id }) {
                 return json([
                     "nome": file.nome, "pasta": file.pasta, "tipo": file.tipo, "bytes": file.bytes,
-                    "ultimoUso": file.ultimoUso.map { ISO8601DateFormatter().string(from: $0) } ?? "desconhecido",
+                    "ultimoUso": file.ultimoUso.map { AssistantSnapshot.localISO($0) } ?? "desconhecido",
                     "arquivar": AssistantSnapshot.explainFile(archive: true),
                     "lixo": AssistantSnapshot.explainFile(archive: false),
                 ] as [String: Any])
@@ -106,7 +106,9 @@ public struct MCPServer {
             ["itens": entries.count, "bytes": entries.reduce(0) { $0 + $1.bytes }]
         }
         return [
-            "varridoEm": ISO8601DateFormatter().string(from: s.geradoEm),
+            "agora": AssistantSnapshot.localISO(.now),
+            "fusoHorario": TimeZone.current.identifier,
+            "varridoEm": AssistantSnapshot.localISO(s.geradoEm),
             "acessoTotalAoDisco": s.acessoTotalAoDisco,
             "dev": ["seguroBytes": total("seguro"), "revisarBytes": total("revisar"),
                     "cuidadoBytes": total("cuidado"), "porCategoria": byCategory],
@@ -125,7 +127,7 @@ public struct MCPServer {
 
     func json(_ value: some Encodable) -> [String: Any] {
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = AssistantSnapshot.localDateEncoding
         encoder.outputFormatting = [.withoutEscapingSlashes]
         let data = (try? encoder.encode(value)) ?? Data("[]".utf8)
         return text(String(decoding: data, as: UTF8.self))

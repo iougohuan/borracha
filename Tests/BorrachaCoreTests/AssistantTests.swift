@@ -93,9 +93,37 @@ private func toolText(_ response: [String: Any]) -> String {
 
     @Test func systemPromptTeachesTheApp() {
         let prompt = ClaudeCLI.systemPrompt
-        for needle in ["Lixo", "Histórico", "git worktree remove", ".env", "NÃO têm Desfazer", "detalhes_item", "listar_historico"] {
+        for needle in ["Lixo", "Histórico", "git worktree remove", ".env", "NÃO têm Desfazer", "detalhes_item", "listar_historico",
+                       "fuso do Mac", "nunca em UTC"] {
             #expect(prompt.contains(needle), "o prompt deveria mencionar \(needle)")
         }
+    }
+
+    @Test func datesAreLocalWithOffsetNotUTC() throws {
+        // 18:53 UTC é 15:53 em Brasília; a IA não pode ver "18:53" como hora local.
+        let date = try #require(ISO8601DateFormatter().date(from: "2026-10-19T18:53:00Z"))
+        let brasilia = try #require(TimeZone(identifier: "America/Sao_Paulo"))
+        #expect(AssistantSnapshot.localISO(date, timeZone: brasilia) == "2026-10-19T15:53:00-03:00")
+        #expect(AssistantSnapshot.localISO(date, timeZone: TimeZone(identifier: "UTC")!).hasSuffix("Z"))
+
+        // Ida e volta: o decoder entende o deslocamento e volta ao mesmo instante.
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let url = sb.home.appending(path: "state.json")
+        var snapshot = Self.sample
+        snapshot.geradoEm = date
+        try snapshot.write(to: url)
+        let text = try String(contentsOf: url, encoding: .utf8)
+        #expect(!text.contains("18:53:00Z"))
+        #expect(try AssistantSnapshot.read(from: url).geradoEm == date)
+
+        // O resumo das ferramentas traz o "agora" e o fuso.
+        let server = MCPServer(snapshotURL: url)
+        let summary = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"resumo","arguments":{}}}"#)))
+        let parsed = object(summary)
+        #expect(parsed["fusoHorario"] as? String == TimeZone.current.identifier)
+        let now = try #require(parsed["agora"] as? String)
+        #expect(now.hasSuffix("Z") || now.range(of: #"[+-]\d{2}:\d{2}$"#, options: .regularExpression) != nil)
     }
 
     @Test func withoutScanItAsksForOne() throws {
@@ -239,5 +267,42 @@ struct RealClaudeKnowsTheApp {
         #expect(lower.contains("histórico") || lower.contains("historico"))
         #expect(lower.contains("branch"))
         #expect(!lower.contains("confira no app") && !lower.contains("não sei como o app"))
+    }
+}
+
+
+/// O bug do print: a IA dizia "18:53" para uma ação feita às 15:53 locais (lia UTC como hora local).
+/// swift build && BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaudeLocalTime
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_CLAUDE"] != nil))
+struct RealClaudeLocalTime {
+    @Test func saysLocalTimeNotUTC() async throws {
+        let claude = try #require(ClaudeCLI.locate())
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        // Uma ação feita há 10 minutos, no fuso do Mac.
+        let when = Date.now.addingTimeInterval(-600)
+        var snapshot = MCPServerTests.sample
+        snapshot.historico = [.init(quando: when, tipo: "lixo", descricao: "Mandou ModuleCache.noindex para o Lixo",
+                                    bytes: 5_340_000_000, podeDesfazer: true, desfeito: false)]
+        let state = sb.home.appending(path: "state.json")
+        try snapshot.write(to: state)
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let config = sb.home.appending(path: "mcp.json")
+        try ClaudeCLI.mcpConfig(helper: root.appending(path: ".build/debug/borracha-mcp"), snapshot: state).write(to: config)
+
+        let session = ClaudeSession(options: .init(executable: claude, mcpConfig: config, workingDirectory: sb.home, model: "sonnet"))
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        try session.send("Que horas foi a última coisa que limpamos? Responda só com a hora (HH:mm).")
+        var answer = ""
+        while let event = await iterator.next() {
+            if case .finished(_, _, let text) = event { answer = text ?? ""; break }
+        }
+        let local = DateFormatter(); local.dateFormat = "HH:mm"
+        let utc = DateFormatter(); utc.dateFormat = "HH:mm"; utc.timeZone = TimeZone(identifier: "UTC")
+        print("RESPOSTA:", answer, "| local:", local.string(from: when), "| UTC:", utc.string(from: when))
+        #expect(answer.contains(local.string(from: when)))
+        if local.string(from: when) != utc.string(from: when) {
+            #expect(!answer.contains(utc.string(from: when)))
+        }
     }
 }
