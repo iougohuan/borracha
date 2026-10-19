@@ -1,4 +1,5 @@
 import AppKit
+import BorderBeamKit
 import BorrachaCore
 import SwiftUI
 
@@ -13,8 +14,8 @@ enum Theme {
     // MARK: Marca
     /// Azul-borracha: preenchimento de CTA, check e seleção. Texto branco por cima (4,7:1).
     static let accent = hex(0x2C67FC)
-    /// Azul para texto e ícone sobre o grafite (9,2:1).
-    static let accentText = dynamic(light: 0x1F4FD6, dark: 0x94B7FD)
+    /// O mesmo azul vivo, um passo mais claro, para texto e ícone sobre o grafite (4,6:1).
+    static let accentText = dynamic(light: 0x1F4FD6, dark: 0x4A7DFF)
     /// Texto sobre o botão de acento.
     static let onAccent = Color.white
     /// Vermelho-borracha: só luz ambiente e ícone.
@@ -36,7 +37,7 @@ enum Theme {
 
     /// Gradiente da borda das superfícies de IA: vermelho → azul.
     static let bicolor = AngularGradient(
-        colors: [brandRed.opacity(0.95), brandRed.opacity(0.15), accent.opacity(0.15), accent.opacity(0.95), brandRed.opacity(0.95)],
+        colors: [brandRed, brandRed.opacity(0.55), accent.opacity(0.55), accent, brandRed],
         center: .center, angle: .degrees(210)
     )
 
@@ -96,9 +97,36 @@ extension View {
             )
     }
 
-    /// Borda acesa vermelho → azul. Só para superfícies de IA.
+    /// Borda acesa vermelho → azul, parada. Só para superfícies de IA.
     func bicolorBorder(cornerRadius: CGFloat, lineWidth: CGFloat = 1.5) -> some View {
         overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Theme.bicolor, lineWidth: lineWidth))
+    }
+
+    /// Borda animada (border-beam) com a paleta da borracha. Só para superfícies de IA.
+    /// `.md` faz a luz correr pela borda; `.pulseInner` respira dentro de um botão.
+    /// Com "Reduzir movimento" ligado, vira a borda bicolor parada.
+    func aiBeam(_ size: BeamSize = .md, cornerRadius: CGFloat, active: Bool = true) -> some View {
+        modifier(AIBeam(size: size, cornerRadius: cornerRadius, active: active))
+    }
+}
+
+private struct AIBeam: ViewModifier {
+    let size: BeamSize
+    let cornerRadius: CGFloat
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content.bicolorBorder(cornerRadius: cornerRadius, lineWidth: 1.2)
+        } else {
+            // Cores fixas (sem o giro de matiz do pacote) para ficar sempre no vermelho e no azul da marca.
+            // Uma volta a cada 6 s (o padrão do pacote é ~2 s, rápido demais para ficar parado na tela).
+            BorderBeam(size: size, colorVariant: .borracha, theme: .dark, staticColors: true,
+                       duration: size.isPulse ? 4.6 : 6, active: active, borderRadius: cornerRadius) {
+                content
+            }
+        }
     }
 }
 

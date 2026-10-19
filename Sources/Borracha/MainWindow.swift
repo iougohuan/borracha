@@ -20,7 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "square.grid.2x2"
-        case .assistant: "bubble.left.and.text.bubble.right"
+        case .assistant: "sparkles"
         case .files: "folder"
         case .screenshots: "camera.viewfinder"
         case .dev: "chevron.left.forwardslash.chevron.right"
@@ -78,7 +78,7 @@ struct MainWindow: View {
                 model.section = .assistant
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                    Image(systemName: "sparkles")
                         .foregroundStyle(Theme.accentText)
                     Text("Perguntar").lineLimit(1)
                     Spacer(minLength: 0)
@@ -88,7 +88,7 @@ struct MainWindow: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .glass(cornerRadius: 12)
-                .bicolorBorder(cornerRadius: 12, lineWidth: 1.2)
+                .aiBeam(.pulseInner, cornerRadius: 12)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

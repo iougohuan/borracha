@@ -233,7 +233,7 @@ struct MenuBarView: View {
     private var askField: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                Image(systemName: "sparkles")
                     .foregroundStyle(Theme.accentText)
                 TextField("Pergunte ao Borracha…", text: $question)
                     .textFieldStyle(.plain)
@@ -252,7 +252,7 @@ struct MenuBarView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 11)
             .glass(cornerRadius: 12)
-            .bicolorBorder(cornerRadius: 12, lineWidth: 1.2)
+            .aiBeam(cornerRadius: 12)
 
             if model.assistant.messages.isEmpty {
                 HStack(spacing: 6) {

@@ -42,7 +42,7 @@ final class CommandBarModel {
         let question = query.trimmingCharacters(in: .whitespaces)
         let ask = PaletteCommand(
             id: "ask", group: .ask, title: "“\(question)”", subtitle: "Perguntar ao Assistente · Tab",
-            icon: "bubble.left.and.text.bubble.right", tint: Theme.accentText,
+            icon: "sparkles", tint: Theme.accentText,
             run: { [app] in Self.ask(question, app: app) }
         )
         return [ask] + all.filter { command in

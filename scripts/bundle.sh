@@ -18,6 +18,10 @@ cp "$BIN" "$APP/Contents/MacOS/Borracha"
 cp "$(dirname "$BIN")/borracha-mcp" "$APP/Contents/MacOS/borracha-mcp"
 # Ícone do app (fontes e camadas para o Icon Composer em Resources/AppIcon)
 cp "$ROOT/Resources/AppIcon/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+# Recursos dos módulos (BorderBeamKit: paletas e o shader compilado em default.metallib).
+for bundle in "$(dirname "$BIN")"/*.bundle; do
+  [ -e "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
+done
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -53,6 +57,9 @@ SIGN_ID="${BORRACHA_SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/n
   | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
 SIGN_ID="${SIGN_ID:--}"
 codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/borracha-mcp"
+for bundle in "$APP/Contents/Resources/"*.bundle; do
+  [ -e "$bundle" ] && codesign --force --sign "$SIGN_ID" "$bundle"
+done
 codesign --force --sign "$SIGN_ID" "$APP"
 echo "Assinado com: $([ "$SIGN_ID" = "-" ] && echo "ad-hoc" || echo "$SIGN_ID")"
 

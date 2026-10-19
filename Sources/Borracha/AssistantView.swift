@@ -170,7 +170,7 @@ struct AssistantView: View {
         .buttonStyle(.plain)
         .padding(12)
         .glass(cornerRadius: 14)
-        .bicolorBorder(cornerRadius: 14, lineWidth: 1.2)
+        .aiBeam(cornerRadius: 14)
         .padding(16)
     }
 
