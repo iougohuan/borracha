@@ -1,7 +1,7 @@
 import Foundation
 
 /// O macOS não oferece API para perguntar se temos Full Disk Access.
-/// A técnica comum (também usada pelo MacPrune) é tentar ler arquivos
+/// A técnica comum é tentar ler arquivos
 /// que só ficam acessíveis com essa permissão.
 public enum FullDiskAccess {
     public enum Status: Sendable, Equatable {

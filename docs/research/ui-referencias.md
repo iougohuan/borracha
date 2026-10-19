@@ -7,7 +7,6 @@ Legenda: **[V]** verificado numa fonte aberta durante a pesquisa · **[I]** infe
 
 | App | Navegação | Tamanho e risco | Ação destrutiva | Modelo |
 |---|---|---|---|---|
-| **MacPrune** | Abas no topo ou sidebar (o usuário escolhe): Overview, Disk Map, Clean, Large Files, Apps, AI Usage, Monitor. Popover no menu bar com 3 abas [V] | Disk Map em retângulos proporcionais. Níveis "safe to clean", "review before cleaning" e "handle with care" [V] | Move para a Lixeira; "nada é movido sem sua confirmação" [V] | Grátis com limites por lote; Pro por compra única (US$7,99 em promoção, preço cheio US$19,99) [V] |
 | **CleanMyMac (2024+)** | Sidebar com 6 módulos: Smart Care, Cleanup, Protection, Performance, Applications, My Clutter. Assistente no canto inferior esquerdo [V] | Nota de saúde do Mac; Space Lens em bolhas [V] | Revisão antes de remover; fluxo exato não documentado [I] | A partir de US$39,95/ano ou licença única de US$119,95 [V] |
 | **Raycast** | Launcher em lista; Quick AI pelo Tab; ⌘K abre o Action Panel; janela de AI com sidebar de chats e seletor de modelo [V] | n/a | Ações destrutivas em vermelho [V] | Freemium; AI no Pro [V] |
 | **DaisyDisk** | Lista de discos e depois mapa em anéis [V] | Anéis; ignora clones APFS e hard links [V] | Apaga de vez, com arquivos do sistema protegidos [V]; "Collector" como área de staging [I] | Compra única [I] |
@@ -19,16 +18,16 @@ Legenda: **[V]** verificado numa fonte aberta durante a pesquisa · **[I]** infe
 
 ## Padrões para adotar
 
-1. **Risco em 3 níveis** (MacPrune): Seguro, Revisar, Cuidado. Exemplo: worktree com mudança não commitada entra como "Cuidado".
-2. **Lixeira por padrão, com desfazer** (MacPrune, Mole): toast "Desfazer" + histórico.
+1. **Risco em 3 níveis**: Seguro, Revisar, Cuidado. Exemplo: worktree com mudança não commitada entra como "Cuidado".
+2. **Lixeira por padrão, com desfazer** (Mole): toast "Desfazer" + histórico.
 3. **Prévia antes de agir** (Mole `--dry-run`): a IA propõe um plano, você revisa e aplica.
 4. **"Nunca sugerir isto"** em cada item (whitelist do Mole).
 5. **Action Panel com ⌘K** (Raycast): ↵ faz a ação principal, ⌘K abre todas as ações, as destrutivas ficam em vermelho e por último.
 6. **Tab vira chat** (Quick AI do Raycast), levando o contexto da seleção.
 7. **Sidebar curta e sem jargão** (CleanMyMac 2024): no máximo 6 ou 7 itens.
 8. **Um botão "Varrer tudo"** (Smart Care) que devolve cards de resumo.
-9. **Mapa de espaço** (DaisyDisk, Space Lens, Disk Map do MacPrune) com drill-down e Quick Look na tecla Espaço.
-10. **Menu bar em tiles** (CleanMyMac Menu, MacPrune).
+9. **Mapa de espaço** (DaisyDisk, Space Lens) com drill-down e Quick Look na tecla Espaço.
+10. **Menu bar em tiles** (CleanMyMac Menu).
 11. **Overlay depois de cada print e histórico com busca por OCR** (CleanShot X).
 12. **Regras visíveis e editáveis** (Hazel): toda automação da IA vira uma regra "Se… então…".
 13. **App Intents** para expor ações no Spotlight e no Atalhos [I].
@@ -45,7 +44,6 @@ Legenda: **[V]** verificado numa fonte aberta durante a pesquisa · **[I]** infe
 
 ## URLs
 
-- MacPrune: https://macprune.com (imagens em `/assets/screens/*.webp` e `/demo/tray-icon.png`)
 - CleanMyMac:
   - MacStories: https://www.macstories.net/reviews/macpaw-updates-cleanmymac-with-a-fresh-design-and-new-tools/
   - 9to5Mac: https://9to5mac.com/2024/10/16/macpaw-releases-major-update-to-cleanmymac-with-fresh-design-and-new-features

@@ -3,13 +3,13 @@
 > Um limpador de Mac que entende o que seus arquivos são, e não só quanto ocupam.
 > O raciocínio vem da IA que você já assina (Claude, ChatGPT, Grok).
 
-Rascunho 0.1, de 19/10/2026. Referência de mercado: a engenharia reversa do MacPrune 2.2.0 (`MacPrune-engenharia-reversa.md`).
+Rascunho 0.1, de 19/10/2026.
 
 ---
 
 ## 1. O problema
 
-Limpadores como o MacPrune e o CleanMyMac decidem por **regra de caminho**: "cache é lixo", "arquivo com mais de 90 dias em Downloads é velho". Eles não sabem:
+Limpadores como o CleanMyMac decidem por **regra de caminho**: "cache é lixo", "arquivo com mais de 90 dias em Downloads é velho". Eles não sabem:
 
 - se aquele PDF de 2023 é um contrato importante ou um boleto já pago;
 - quais dos 400 prints no Desktop ainda importam e do que eles são;
@@ -56,7 +56,7 @@ Espaço e memória consumidos por quem trabalha com Claude Code, Cursor, Codex, 
 | Apps de IA | caches de Claude, Cursor, ChatGPT; modelos Ollama/LM Studio não usados | limpar cache, remover modelo |
 | Memória | servidores MCP, `llama-server`, dev servers esquecidos, Simulator aberto | encerrar com um clique |
 
-Regra de ouro: **nunca** tocar em histórico ou sessões do Claude Code e do Codex sem confirmação explícita. O MacPrune trata esses dados como "lixo", e isso é um risco.
+Regra de ouro: **nunca** tocar em histórico ou sessões do Claude Code e do Codex sem confirmação explícita. Alguns limpadores tratam esses dados como "lixo", e isso é um risco.
 
 ### 3.5 O que o Borracha aprenderia (memória local)
 
@@ -92,7 +92,7 @@ Atualizado com a pesquisa de 19/10/2026 ([docs/research/ia-assinaturas.md](resea
 
 ## 5. Segurança das ações
 
-O que já existe no MacPrune e vale manter:
+O que já existe nos limpadores do mercado e vale manter:
 - tudo vai para o Lixo, nunca `rm` direto;
 - bloqueio de caminhos do sistema e da home inteira;
 - lista de processos críticos que não podem ser fechados.
@@ -122,7 +122,7 @@ O que fazer melhor:
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-**Por que Swift nativo e não Tauri como o MacPrune?** Os diferenciais estão em APIs da Apple: Vision (OCR), Spotlight, Quick Look, tags do Finder, App Intents e o menu bar nativo. Em Swift tudo isso é direto. O Tauri exigiria ponte via `objc2` para cada uma.
+**Por que Swift nativo e não Tauri?** Os diferenciais estão em APIs da Apple: Vision (OCR), Spotlight, Quick Look, tags do Finder, App Intents e o menu bar nativo. Em Swift tudo isso é direto. O Tauri exigiria ponte via `objc2` para cada uma.
 Distribuição: Developer ID + notarização, fora da App Store (é preciso Full Disk Access e acesso a outras pastas).
 
 ## 7. Fases

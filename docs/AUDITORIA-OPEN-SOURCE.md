@@ -4,7 +4,7 @@ Feita em 19/10/2026, só leitura, sobre o `main` (26 commits, 84 arquivos). O re
 
 ## Resultado em uma frase
 
-O código está limpo. Para abrir, falta decidir três coisas (identificador do app, relatório do MacPrune e e-mail nos commits) e criar os arquivos de comunidade.
+O código está limpo. Para abrir, falta decidir duas coisas (identificador do app e e-mail nos commits) e criar os arquivos de comunidade.
 
 ## O que foi verificado
 
@@ -22,10 +22,9 @@ O código está limpo. Para abrir, falta decidir três coisas (identificador do 
 ## O que precisa de decisão antes de abrir
 
 1. **Identificador do app (`com.iougo.borracha`).** É um nome pessoal. Para um projeto aberto, o usual é um neutro (por exemplo `app.borracha`). Trocar faz o macOS tratar o app como outro: **o Acesso Total ao Disco precisa ser concedido de novo** e as preferências guardadas (itens ignorados, modelo do Assistente) são zeradas. Melhor fazer uma vez, agora, com a memória ainda quase vazia.
-2. **Relatório de engenharia reversa do MacPrune** (`docs/research/MacPrune-engenharia-reversa.md`). Descreve endpoints, a chave pública de atualização e como a licença do app é validada. Publicar isso pode ferir os termos do app e parecer apoio à pirataria. Recomendação: **não publicar**. Manter só um resumo de mercado, sem detalhes internos, e guardar o relatório completo fora do repositório.
-3. **E-mail nos commits.** Os 26 commits têm `iougohuan@gmail.com` como autor. Para esconder, é preciso reescrever o histórico com um e-mail `noreply`.
+2. **E-mail nos commits.** Os commits têm `iougohuan@gmail.com` como autor. Para esconder, é preciso reescrever o histórico com um e-mail `noreply`.
 
-As decisões 2 e 3 ficam resolvidas juntas se o projeto público começar de um **histórico novo** (um commit inicial limpo), em vez de abrir o histórico atual. O histórico atual tem 1 commit com `iougo` e o relatório do MacPrune.
+A decisão 2 fica resolvida se o projeto público começar de um **histórico novo** (um commit inicial limpo), em vez de abrir o histórico atual.
 
 ## O que falta criar (fase 6)
 
