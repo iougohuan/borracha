@@ -5,10 +5,13 @@ public enum LocalPrompt {
     public static let text = """
     Você é o assistente do Borracha, um app de Mac que limpa e organiza arquivos. Responda em português do Brasil, \
     curto e direto.
-    Você só sabe o que as ferramentas dizem: chame-as para ver a varredura e nunca invente números, itens ou hábitos. \
+    Você só sabe o que as ferramentas dizem: CHAME a ferramenta você mesma antes de responder (nunca peça para a \
+    pessoa chamá-la nem escreva o nome dela como instrução) e nunca invente números, itens ou hábitos. \
     Se uma ferramenta não trouxer algo, diga que não sabe. Use o "resumoLegivel" quando existir.
-    Você nunca apaga nada. Para sugerir limpeza, chame propor_plano com ids de listar_dev ou listar_arquivos_parados; \
-    a pessoa revisa e aplica no app. Nunca inclua itens de risco "cuidado".
+    Você nunca apaga nada. Para sugerir limpeza: 1) chame listar_dev (ou listar_arquivos_parados); 2) chame propor_plano \
+    usando SÓ os ids que ela devolveu, copiados exatamente. Depois de propor_plano, diga em uma frase o que o plano faz; \
+    a pessoa revisa e aplica pelo cartão do plano no app (botão Aplicar), então nunca peça para ela digitar nada. \
+    Nunca inclua itens de risco "cuidado".
     Nada é apagado de vez: vai para o Lixo e dá para desfazer pelo Histórico. Comandos de ferramentas (docker prune, \
     simctl) e encerrar processos não têm desfazer: avise.
     Datas vêm no horário do Mac; fale no horário local. A memória (memoria) são hábitos observados, não certezas.
@@ -109,25 +112,54 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
             server = MCPServer(snapshotURL: config.snapshotURL)
         }
 
+        /// A ferramenta (sem argumentos) que o modelo citou no texto em vez de chamar. Modelos pequenos fazem isso:
+        /// respondem "use o comando estado_do_mac". Executar por ele dá a resposta que a pessoa queria.
+        static func mentionedTool(in text: String) -> String? {
+            MCPServer.argumentFreeTools.first { name in
+                text.range(of: "\\b\(name)\\b", options: .regularExpression) != nil
+            }
+        }
+
+        /// A pessoa pediu um plano de verdade (e não só "o que dá para apagar?").
+        static func wantsPlan(_ text: String) -> Bool {
+            text.range(of: "\\bplano\\b", options: [.regularExpression, .caseInsensitive, .diacriticInsensitive]) != nil
+        }
+
         func run(_ userText: String) async {
             messages.append(["role": "user", "content": userText])
             continuation.yield(.started(sessionID: sessionID, toolsReady: true))
+            var usedTools = false
+            var coveredMention = false
+            var proposedPlan = false
+            var nudged = false
+            var listed = false
 
-            for _ in 0..<config.maxSteps {
+            for step in 0..<config.maxSteps {
                 var text = ""
                 var calls: [Int: ToolCall] = [:]
                 do {
-                    for try await delta in stream() {
-                        switch delta {
-                        case .text(let piece):
-                            text += piece
-                            continuation.yield(.textDelta(piece))
-                        case .toolCall(let index, let id, let name, let arguments):
-                            var call = calls[index] ?? ToolCall()
-                            if let id { call.id = id }
-                            if let name { call.name = name }
-                            call.arguments += arguments
-                            calls[index] = call
+                    // No primeiro passo de cada pergunta o modelo é obrigado a chamar uma ferramenta: modelos pequenos
+                    // preferem inventar a resposta (ex.: escrever "{memory}" em vez de consultar o Mac).
+                    var forceTool = step == 0
+                    attempt: while true {
+                        do {
+                            for try await delta in stream(requireTool: forceTool) {
+                                switch delta {
+                                case .text(let piece):
+                                    text += piece
+                                    continuation.yield(.textDelta(piece))
+                                case .toolCall(let index, let id, let name, let arguments):
+                                    var call = calls[index] ?? ToolCall()
+                                    if let id { call.id = id }
+                                    if let name { call.name = name }
+                                    call.arguments += arguments
+                                    calls[index] = call
+                                }
+                            }
+                            break attempt
+                        } catch LocalAIError.http(let status, let message)
+                            where forceTool && status == 400 && message.lowercased().contains("tool_choice") {
+                            forceTool = false // o servidor não aceita forçar: segue sem isso
                         }
                     }
                 } catch is CancellationError {
@@ -139,12 +171,35 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
                 if Task.isCancelled { return }
 
                 let ordered = calls.keys.sorted().compactMap { calls[$0] }.filter { !$0.name.isEmpty }
+                if ordered.isEmpty, !usedTools, !coveredMention, let tool = Self.mentionedTool(in: text) {
+                    // Troca a resposta inútil pela ferramenta rodando de verdade, e deixa o modelo responder com o resultado.
+                    coveredMention = true
+                    usedTools = true
+                    continuation.yield(.text(""))
+                    let id = "auto_\(tool)"
+                    messages.append(["role": "assistant", "content": "",
+                                     "tool_calls": [["id": id, "type": "function", "function": ["name": tool, "arguments": "{}"]]]])
+                    continuation.yield(.toolStarted(name: tool))
+                    continuation.yield(.toolUse(name: tool, input: "{}"))
+                    messages.append(["role": "tool", "tool_call_id": id,
+                                     "content": Self.clip(server.callTool(tool, [:]).text, to: config.maxToolResultCharacters)])
+                    continue
+                }
+                if ordered.isEmpty, usedTools, !proposedPlan, !nudged, Self.wantsPlan(userText) {
+                    // Pediu um plano, o modelo olhou a lista e parou: lembra o próximo passo uma vez.
+                    nudged = true
+                    continuation.yield(.text(""))
+                    messages.append(["role": "assistant", "content": text])
+                    messages.append(["role": "user", "content": "Agora chame propor_plano com os ids que você acabou de ver."])
+                    continue
+                }
                 if !text.isEmpty { continuation.yield(.text(text)) }
                 guard !ordered.isEmpty else {
                     messages.append(["role": "assistant", "content": text])
                     continuation.yield(.finished(sessionID: sessionID, isError: false, message: text))
                     return
                 }
+                usedTools = true
 
                 var assistant: [String: Any] = ["role": "assistant", "content": text]
                 assistant["tool_calls"] = ordered.enumerated().map { index, call in
@@ -153,6 +208,7 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
                 }
                 messages.append(assistant)
 
+                var rejectedBlindPlan = false
                 for (index, call) in ordered.enumerated() {
                     continuation.yield(.toolStarted(name: call.name))
                     let arguments = (try? JSONSerialization.jsonObject(with: Data(call.arguments.utf8))) as? [String: Any] ?? [:]
@@ -160,6 +216,23 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
                     let result = server.callTool(call.name, arguments)
                     messages.append(["role": "tool", "tool_call_id": call.id.isEmpty ? "call_\(index)" : call.id,
                                      "content": Self.clip(result.text, to: config.maxToolResultCharacters)])
+                    if call.name.hasPrefix("listar_") || call.name == "detalhes_item" { listed = true }
+                    // Só conta o plano aceito: com um plano recusado o lembrete ainda vale.
+                    if call.name == MCPServer.proposePlanTool, !result.isError { proposedPlan = true }
+                    if call.name == MCPServer.proposePlanTool, result.isError, !listed { rejectedBlindPlan = true }
+                }
+                if rejectedBlindPlan {
+                    // Propôs um plano sem olhar a lista (ids inventados ou vazio): o app consulta por ele e devolve o resultado.
+                    listed = true
+                    let args: [String: Any] = ["risco": "seguro", "limite": 10]
+                    let json = (try? JSONSerialization.data(withJSONObject: args)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+                    continuation.yield(.toolStarted(name: "listar_dev"))
+                    continuation.yield(.toolUse(name: "listar_dev", input: json))
+                    messages.append(["role": "assistant", "content": "",
+                                     "tool_calls": [["id": "auto_listar_dev", "type": "function",
+                                                     "function": ["name": "listar_dev", "arguments": json]]]])
+                    messages.append(["role": "tool", "tool_call_id": "auto_listar_dev",
+                                     "content": Self.clip(server.callTool("listar_dev", args).text, to: config.maxToolResultCharacters)])
                 }
             }
             continuation.yield(.finished(sessionID: sessionID, isError: true,
@@ -193,17 +266,17 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
             return kept
         }
 
-        func stream() -> AsyncThrowingStream<Delta, Error> {
+        func stream(requireTool: Bool = false) -> AsyncThrowingStream<Delta, Error> {
             var body: [String: Any] = [
                 "model": config.model,
                 "messages": [["role": "system", "content": LocalPrompt.text]] + budgeted(),
                 "tools": MCPServer.openAITools(compact: true),
                 "stream": true,
-                "temperature": 0.2,
+                "temperature": 0,
                 // O Ollama usa isto para o tamanho do contexto (o LM Studio ignora).
                 "options": ["num_ctx": 8192],
             ]
-            body["tool_choice"] = "auto"
+            body["tool_choice"] = requireTool ? "required" : "auto"
             var draft = URLRequest(url: config.baseURL.appending(path: "v1/chat/completions"))
             draft.httpMethod = "POST"
             draft.setValue("application/json", forHTTPHeaderField: "Content-Type")

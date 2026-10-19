@@ -162,6 +162,34 @@ private func toolText(_ response: [String: Any]) -> String {
         #expect((missing["result"] as? [String: Any])?["isError"] as? Bool == true)
     }
 
+    @Test func plansWithInventedOrBlockedIdsAreRefusedWithValidIds() throws {
+        let (server, sb) = try server(with: Self.sample); defer { sb.cleanUp() }
+        func propose(_ ids: [String]) -> (text: String, isError: Bool) {
+            let items = ids.map { #"{"id":"\#($0)"}"# }.joined(separator: ",")
+            let line = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"propor_plano","arguments":{"titulo":"x","itens":[\#(items)]}}}"#
+            let result = object(server.handle(line: line))["result"] as? [String: Any] ?? [:]
+            return (toolText(["result": result]), result["isError"] as? Bool ?? false)
+        }
+
+        let invented = propose(["projeto1", "projeto2"])
+        #expect(invented.isError)
+        #expect(invented.text.contains("RECUSADO") && invented.text.contains("projeto1"))
+        #expect(invented.text.contains("wt:/a (app · feat)"), "a recusa ensina quais ids são válidos")
+        #expect(!invented.text.contains("wt:/b (app · wip)"), "item cuidado não é oferecido")
+
+        let blocked = propose(["wt:/b"]) // risco cuidado
+        #expect(blocked.isError && blocked.text.contains("risco cuidado") && blocked.text.contains("wt:/b"))
+
+        let mixed = propose(["wt:/a", "nao-existe"])
+        #expect(mixed.isError, "o plano é recusado por inteiro, sem aceitar só uma parte")
+
+        let valid = propose(["wt:/a"])
+        #expect(!valid.isError && valid.text.contains("Nada foi executado"))
+
+        let empty = propose([])
+        #expect(empty.isError && empty.text.contains("vazio"))
+    }
+
     @Test func memoryToolSharesOnlyEnabledRules() throws {
         func rule(_ id: Int64, _ text: String, enabled: Bool) -> MemoryRule {
             MemoryRule(id: id, key: "k\(id)", kind: "salva", text: text, evidence: 5, confidence: 0.5, enabled: enabled, updated: .now)

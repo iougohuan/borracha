@@ -28,6 +28,15 @@ O Borracha vai ser um app **open source de produtividade**. Isso muda o que "pro
 - Modelos locais pequenos têm contexto curto e erram mais. Por isso as ferramentas devolvem resumos já legíveis e o plano sempre passa pela revisão da pessoa.
 - Os três níveis usam as **mesmas ferramentas** (`resumo`, `listar_dev`, `memoria`…). Muda só quem as chama.
 
+**Resultado do teste ao vivo (19/10/2026, Ollama `qwen2.5:3b`, 3 bilhões de parâmetros):**
+sem ajuda, o modelo acertou 2 de 5 execuções; inventava ids em planos, escrevia marcadores vazios em vez de consultar o Mac e citava o nome da ferramenta em vez de chamá-la. O que corrigiu, e vale para qualquer IA:
+- o servidor **recusa** planos com ids inexistentes ou de risco "cuidado" e devolve os ids válidos;
+- no primeiro passo de cada pergunta a IA local é **obrigada** a chamar uma ferramenta;
+- se o modelo só **cita** uma ferramenta, o app a executa por ele;
+- se ele propõe um plano sem olhar a lista, o app **lista por ele**; e se pediram um plano e ele para, o app lembra uma vez do próximo passo.
+
+Com isso: 5 de 5. Um modelo de 3 bilhões é o mínimo; para respostas melhores, modelos de 7 a 8 bilhões (por exemplo `qwen2.5:7b` ou `llama3.1:8b`).
+
 ## 3. Memória offline
 
 **O que guarda:** só metadados (extensão, pasta, origem do download, tamanho em faixas, datas, ação tomada). **Nunca** o conteúdo dos arquivos.
@@ -75,7 +84,7 @@ Estado: **fases 0 a 3 e a 4a feitas** (base, prints, modo dev, Assistente com a 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
 | **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim · **feita** |
-| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita no código** (falta o teste ao vivo com um modelo real) |
+| **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita**. Testada ao vivo com o Ollama (`qwen2.5:3b`): 5 de 5. Apple Intelligence só compilada: falta ligar o recurso para testar |
 | **4c · Conteúdo** | Leitura de PDFs e imagens (OCR), duplicatas e instaladores já instalados, classificação (heurística, IA local ou nuvem) e organização por tempo | sim |
 | **4d · Proatividade** | Regras derivadas da memória, sugestões no popover e regras automáticas ("sempre fazer isso?") | sim |
 | **5 · Localizador** | Busca em linguagem natural com FTS5 e embeddings locais, atalho global e integração com o Finder | sim |

@@ -76,10 +76,7 @@ public struct MCPServer: Sendable {
     }
 
     func call(_ name: String, _ args: [String: Any]) -> [String: Any] {
-        if name == Self.proposePlanTool {
-            let count = (args["itens"] as? [Any])?.count ?? 0
-            return text("Plano com \(count) itens enviado para a pessoa revisar. Nada foi executado; ela decide se aplica.")
-        }
+        if name == Self.proposePlanTool { return validatePlan(args) }
         guard let snapshot = try? AssistantSnapshot.read(from: snapshotURL) else {
             return text("Ainda não há varredura. Peça para a pessoa clicar em \"Varrer tudo\" no Borracha.", isError: true)
         }
@@ -176,6 +173,45 @@ public struct MCPServer: Sendable {
         }
         return lines
     }
+
+    /// Recusa planos com ids que não existem na varredura ou de itens que o Borracha não mexe (risco cuidado,
+    /// só informativos). A resposta traz ids válidos para a IA corrigir sem chutar: modelos pequenos inventam ids.
+    func validatePlan(_ args: [String: Any]) -> [String: Any] {
+        guard let snapshot = try? AssistantSnapshot.read(from: snapshotURL) else {
+            return text("Ainda não há varredura. Peça para a pessoa clicar em \"Varrer tudo\" no Borracha.", isError: true)
+        }
+        let items = args["itens"] as? [[String: Any]] ?? []
+        guard !items.isEmpty else {
+            return text("O plano está vazio. Chame listar_dev (ou listar_arquivos_parados) e inclua ids que ela devolver.", isError: true)
+        }
+        let dev = Dictionary(snapshot.dev.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let files = Set(snapshot.arquivosParados.map(\.id))
+        var unknown: [String] = [], blocked: [String] = []
+        for item in items {
+            let id = item["id"] as? String ?? ""
+            if let entry = dev[id] {
+                if entry.risco == "cuidado" || entry.acao.hasPrefix("nenhuma") { blocked.append(id) }
+            } else if !files.contains(id) {
+                unknown.append(id)
+            }
+        }
+        guard unknown.isEmpty, blocked.isEmpty else {
+            var message = "Plano RECUSADO, nada foi enviado."
+            if !unknown.isEmpty { message += " Estes ids não existem na varredura: \(unknown.joined(separator: ", "))." }
+            if !blocked.isEmpty { message += " Estes itens não podem entrar em planos (risco cuidado ou só informativos): \(blocked.joined(separator: ", "))." }
+            let valid = snapshot.dev.filter { $0.risco == "seguro" && !$0.acao.hasPrefix("nenhuma") && $0.memoriaBytes == nil }.prefix(8)
+            if !valid.isEmpty {
+                message += " Ids seguros que você pode usar: " + valid.map { "\($0.id) (\($0.titulo))" }.joined(separator: "; ") + "."
+            }
+            message += " Use SÓ ids de listar_dev ou listar_arquivos_parados e chame propor_plano de novo."
+            return text(message, isError: true)
+        }
+        return text("Plano com \(items.count) itens enviado para a pessoa revisar. Nada foi executado; ela decide se aplica.")
+    }
+
+    /// Ferramentas que a IA local pode ter mencionado em texto sem chamar, e que dá para executar sem argumentos.
+    public static let argumentFreeTools = ["resumo", "estado_do_mac", "memoria", "listar_dev", "listar_arquivos_parados",
+                                           "listar_prints", "listar_historico"]
 
     func summary(_ s: AssistantSnapshot) -> [String: Any] {
         func total(_ risco: String) -> Int64 {

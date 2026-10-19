@@ -105,8 +105,10 @@ final class AssistantModel {
         isDetecting = true
         localStatuses = await LocalAIDetector.detect()
         isDetecting = false
-        // Quem nunca escolheu ganha a IA local pronta, mas só com a conversa parada e vazia.
-        if !chosenByUser, messages.isEmpty, !isRunning, provider.tier == .cloud, let local = availableLocalProviders.first {
+        // Sem Claude instalado e sem escolha feita, a IA local pronta vira a padrão (com a conversa parada e vazia).
+        // Com o Claude instalado nada muda sozinho: modelos locais pequenos são mais fracos, então a troca é da pessoa.
+        if !chosenByUser, messages.isEmpty, !isRunning, provider.tier == .cloud, ClaudeCLI.locate() == nil,
+           let local = availableLocalProviders.first {
             provider = local
             restartSession()
         }
@@ -355,6 +357,12 @@ final class AssistantModel {
             }
         case .text(let full):
             finishSteps()
+            if full.isEmpty {
+                // A IA trocou a resposta por uma consulta: tira o balão que já tinha aparecido.
+                if let id = streamingID { messages.removeAll { $0.id == id } }
+                streamingID = nil
+                return
+            }
             if let id = streamingID, let i = messages.firstIndex(where: { $0.id == id }) {
                 messages[i].text = full
             } else {
@@ -449,7 +457,9 @@ final class AssistantModel {
                 skipped += 1
             }
         }
-        messages.append(ChatMessage(role: .assistant, text: "", planTitle: plan.titulo, plan: lines, skipped: skipped))
+        // O servidor recusa planos com ids inválidos e a IA corrige: só mostra o cartão do plano que vale por inteiro.
+        guard skipped == 0, !lines.isEmpty else { return }
+        messages.append(ChatMessage(role: .assistant, text: "", planTitle: plan.titulo, plan: lines))
     }
 
     func toggle(_ lineID: String, in messageID: UUID) {
