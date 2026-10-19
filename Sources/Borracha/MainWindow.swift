@@ -2,12 +2,13 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, files, journal
+    case overview, screenshots, files, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .screenshots: "Prints"
         case .files: "Arquivos parados"
         case .journal: "Diário"
         }
@@ -16,6 +17,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "chart.pie"
+        case .screenshots: "camera.viewfinder"
         case .files: "clock.arrow.circlepath"
         case .journal: "book.closed"
         }
@@ -39,6 +41,7 @@ struct MainWindow: View {
                 }
                 switch section {
                 case .overview: OverviewView()
+                case .screenshots: ScreenshotsView()
                 case .files: StaleFilesView()
                 case .journal: JournalView()
                 }
@@ -196,13 +199,11 @@ struct JournalView: View {
     var body: some View {
         List(model.journal) { entry in
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: entry.kind == .trash ? "trash" : "arrow.right.doc.on.clipboard")
+                Image(systemName: icon(for: entry.kind))
                     .foregroundStyle(entry.kind == .trash ? .red : .blue)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.source.lastPathComponent).fontWeight(.medium)
-                    Text(entry.kind == .trash
-                         ? "Para o Lixo · de \(entry.source.deletingLastPathComponent().path)"
-                         : "Para \(entry.destination.deletingLastPathComponent().path)")
+                    Text(detail(for: entry))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -224,8 +225,28 @@ struct JournalView: View {
         .overlay {
             if model.journal.isEmpty {
                 ContentUnavailableView("Nenhuma ação ainda", systemImage: "book.closed",
-                                       description: Text("Tudo que o Borracha mover ou mandar para o Lixo aparece aqui, com desfazer."))
+                                       description: Text("Tudo que o Borracha mover, renomear ou mandar para o Lixo aparece aqui, com desfazer."))
             }
+        }
+    }
+
+    private func icon(for kind: JournalEntry.Kind) -> String {
+        switch kind {
+        case .trash: "trash"
+        case .move: "arrow.right.doc.on.clipboard"
+        case .rename: "pencil"
+        }
+    }
+
+    private func detail(for entry: JournalEntry) -> String {
+        let from = entry.source.deletingLastPathComponent()
+        let to = entry.destination.deletingLastPathComponent()
+        switch entry.kind {
+        case .trash: return "Para o Lixo · de \(from.path)"
+        case .move: return "Para \(to.path)"
+        case .rename:
+            let name = "Renomeado para \(entry.destination.lastPathComponent)"
+            return from == to ? name : "\(name) · em \(to.path)"
         }
     }
 }

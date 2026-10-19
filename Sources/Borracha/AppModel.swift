@@ -15,9 +15,19 @@ final class AppModel {
     /// Arquivos sem uso há mais que isso aparecem como "parados".
     var staleDays = 90
 
+    /// Prints com nome e tema sugeridos, sem os que o usuário ignorou.
+    private(set) var screenshots: [ScreenshotSuggestion] = []
+    private(set) var isReadingScreenshots = false
+    private(set) var screenshotsRead = 0
+    private(set) var screenshotsToRead = 0
+    private var ignoredScreenshots: Set<String> =
+        Set(UserDefaults.standard.stringArray(forKey: "ignoredScreenshots") ?? [])
+
     let executor = ActionExecutor()
     let archive = TimeArchive()
+    let screenshotReader = ScreenshotReader()
     private var scanTask: Task<Void, Never>?
+    private var ocrTask: Task<Void, Never>?
 
     init() {
         refreshFullDiskAccess()
@@ -51,6 +61,7 @@ final class AppModel {
                 report = try await Scanner.scan(ScanOptions(roots: ScanOptions.defaultRoots())) { count in
                     Task { @MainActor in self.filesSeen = count }
                 }
+                readScreenshots()
             } catch is CancellationError {
                 // usuário cancelou
             } catch {
@@ -61,6 +72,55 @@ final class AppModel {
 
     func cancelScan() {
         scanTask?.cancel()
+        ocrTask?.cancel()
+    }
+
+    // MARK: Prints
+
+    var screenshotGroups: [ScreenshotGroup] {
+        ScreenshotGrouper.group(screenshots)
+    }
+
+    /// OCR local de todos os prints do último scan (com cache), depois nomes e grupos.
+    func readScreenshots() {
+        ocrTask?.cancel()
+        let records = report?.records.filter {
+            $0.kind == .screenshot && !ignoredScreenshots.contains($0.id)
+        } ?? []
+        screenshotsToRead = records.count
+        screenshotsRead = 0
+        isReadingScreenshots = true
+        ocrTask = Task {
+            defer { isReadingScreenshots = false }
+            let results = await screenshotReader.read(records) { done in
+                Task { @MainActor in self.screenshotsRead = done }
+            }
+            guard !Task.isCancelled else { return }
+            screenshots = records
+                .map { ScreenshotSuggestion(record: $0, ocr: results[$0.url]) }
+                .filter { $0.suggestedName != $0.record.url.lastPathComponent }
+        }
+    }
+
+    /// Renomeia e move cada print para a pasta de tempo. Uma entrada no diário por print.
+    func organize(_ items: [ScreenshotSuggestion]) async {
+        for item in items {
+            await perform {
+                try await self.executor.rename(item.record.url, to: item.suggestedName,
+                                               in: self.archive.folder(for: item.record))
+            }
+        }
+        let records = items.map(\.record)
+        dropFromReport(records)
+        let gone = Set(records.map(\.id).filter { !FileManager.default.fileExists(atPath: $0) })
+        screenshots.removeAll { gone.contains($0.id) }
+    }
+
+    func ignore(_ items: [ScreenshotSuggestion]) {
+        let ids = Set(items.map(\.id))
+        ignoredScreenshots.formUnion(ids)
+        UserDefaults.standard.set(Array(ignoredScreenshots), forKey: "ignoredScreenshots")
+        screenshots.removeAll { ids.contains($0.id) }
     }
 
     // MARK: Ações

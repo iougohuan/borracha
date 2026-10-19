@@ -8,12 +8,14 @@ public actor ActionExecutor {
         case missing(String)
         case alreadyUndone
         case originalOccupied(String)
+        case invalidName(String)
 
         public var errorDescription: String? {
             switch self {
             case .missing(let p): "O item não está mais em \(p)."
             case .alreadyUndone: "Esta ação já foi desfeita."
             case .originalOccupied(let p): "Já existe outro item no local original: \(p)"
+            case .invalidName(let n): "Nome inválido: \(n)"
             }
         }
     }
@@ -39,6 +41,35 @@ public actor ActionExecutor {
         try FileManager.default.moveItem(at: source, to: target)
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .move, source: source,
+                                 destination: target, bytes: bytes)
+        try await journal.append(entry)
+        return entry
+    }
+
+    /// Dá um novo nome a `source`. Se `directory` vier, também muda de pasta
+    /// (renomear e arquivar viram uma entrada só, desfeita de uma vez).
+    /// Se o nome já existir no destino, acrescenta " 2", " 3"…
+    @discardableResult
+    public func rename(_ source: URL, to newName: String, in directory: URL? = nil) async throws -> JournalEntry {
+        guard !newName.isEmpty, !newName.contains("/"), !newName.contains(":"),
+              newName != ".", newName != "..", !newName.hasPrefix(".") else {
+            throw ExecutorError.invalidName(newName)
+        }
+        try pathGuard.check(source)
+        let folder = directory ?? source.deletingLastPathComponent()
+        // Mesmo nome na mesma pasta: nada a fazer (e nada a desfazer).
+        if newName == source.lastPathComponent,
+           folder.standardizedFileURL == source.deletingLastPathComponent().standardizedFileURL {
+            throw ExecutorError.invalidName(newName)
+        }
+        let target = Self.uniqueURL(for: newName, in: folder)
+        try pathGuard.check(target)
+        let bytes = Self.size(of: source)
+
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: source, to: target)
+
+        let entry = JournalEntry(id: UUID(), date: .now, kind: .rename, source: source,
                                  destination: target, bytes: bytes)
         try await journal.append(entry)
         return entry

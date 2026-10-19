@@ -6,6 +6,8 @@ public struct JournalEntry: Codable, Sendable, Identifiable, Equatable {
         case move
         /// Mandou para o Lixo. Desfazer = tirar do Lixo para o lugar original.
         case trash
+        /// Trocou o nome (e talvez a pasta, ex.: organizar prints). Desfazer = voltar nome e lugar.
+        case rename
     }
 
     public let id: UUID
