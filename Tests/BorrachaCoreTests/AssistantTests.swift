@@ -133,7 +133,10 @@ private func toolText(_ response: [String: Any]) -> String {
             memory: MemoryStats(total: 25_000_000_000, app: 7_000_000_000, wired: 5_000_000_000, compressed: 9_000_000_000,
                                 cached: 3_000_000_000, free: 300_000_000, swapUsed: 19_000_000_000, swapTotal: 20_000_000_000,
                                 pressure: .warning),
-            cpu: 0.46, battery: nil, icloud: nil,
+            cpu: 0.46, cores: 12, battery: BatteryStats(level: 50, isCharging: false, isPluggedIn: false,
+                                                        minutesRemaining: 138, cycleCount: 197, healthPercent: 94,
+                                                        currentMah: 2_600, maxMah: 5_100, designMah: 5_411),
+            icloud: nil,
             topApps: [AppMemory(name: "Arc", bytes: 3_000_000_000, processes: 46)])
         let (withMac, sb) = try server(with: snapshot); defer { sb.cleanUp() }
         let text = toolText(object(withMac.handle(line:
@@ -146,7 +149,11 @@ private func toolText(_ response: [String: Any]) -> String {
         #expect((mac["memoria"] as? [String: Any])?["pressao"] as? String == "warning")
         #expect((mac["memoria"] as? [String: Any])?["swapUsado"] as? Int == 19_000_000_000)
         #expect((mac["disco"] as? [String: Any])?["purgavel"] as? Int == 3_000_000_000)
-        #expect(mac["cpuPercentual"] as? Int == 46)
+        #expect(mac["nucleosAtivos"] as? Double == 5.5) // 46% de 12 núcleos
+        #expect(mac["nucleos"] as? Int == 12)
+        #expect(readable.contains("CPU: 5,5 de 12 núcleos ocupados") || readable.contains("CPU: 5.5 de 12 núcleos ocupados"))
+        #expect(readable.contains { $0.hasPrefix("Bateria") && $0.contains("2600 de 5100 mAh") && !$0.contains("%") })
+        #expect(!readable.contains { $0.contains("CPU") && $0.contains("%") })
         #expect((mac["appsQueMaisUsamMemoria"] as? [[String: Any]])?.first?["nome"] as? String == "Arc")
 
         let (empty, sb2) = try server(with: Self.sample); defer { sb2.cleanUp() }
@@ -383,6 +390,9 @@ struct RealClaudeLocalTime {
         #expect(MacStats.appName(forExecutable: "/usr/libexec/trustd") == "trustd")
         #expect(MacStats.appName(forExecutable: "/System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine") == "Máquina virtual")
         #expect(MacStats.appName(forExecutable: "/Users/eu/.local/share/claude/versions/2.1.282/claude") == "Claude Code")
+        // O Claude Code embutido no app Claude roda de dentro de um claude.app.
+        #expect(MacStats.appName(forExecutable: "/Users/eu/Library/Application Support/Claude/claude-code/2.1.282/claude.app/Contents/MacOS/claude") == "Claude Code")
+        #expect(MacStats.appName(forExecutable: "/Applications/Claude.app/Contents/MacOS/Claude") == "Claude")
     }
 
     @Test func iCloudSeparatesLocalFromCloudOnly() throws {

@@ -23,6 +23,10 @@ final class MacMonitor {
     @ObservationIgnored private var viewers = 0
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored let machine = MacStats.machineDescription()
+    @ObservationIgnored let cores = MacStats.cpuCores
+
+    /// Núcleos ocupados agora (ex.: 5,4 de 12), o valor absoluto da CPU.
+    var busyCores: Double? { cpu.map { $0 * Double(cores) } }
 
     /// Uma tela passou a precisar dos dados; a primeira liga a amostragem.
     func acquire() {

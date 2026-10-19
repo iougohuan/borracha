@@ -47,6 +47,10 @@ public struct BatteryStats: Sendable, Equatable {
     public let cycleCount: Int?
     /// Capacidade máxima atual em % da original.
     public let healthPercent: Int?
+    /// Carga atual, capacidade máxima de hoje e capacidade de fábrica, em mAh.
+    public let currentMah: Int?
+    public let maxMah: Int?
+    public let designMah: Int?
 }
 
 public struct ICloudStats: Sendable, Equatable {
@@ -149,10 +153,12 @@ public enum MacStats {
     /// "/Applications/Google Chrome.app/Contents/Frameworks/…/Google Chrome Helper" → "Google Chrome".
     static func appName(forExecutable path: String) -> String {
         let components = path.split(separator: "/").map(String.init)
+        let name: String
         if let app = components.first(where: { $0.hasSuffix(".app") }) {
-            return String(app.dropLast(4))
+            name = String(app.dropLast(4))
+        } else {
+            name = components.last ?? path
         }
-        let name = components.last ?? path
         return friendlyNames[name] ?? name
     }
 
@@ -177,27 +183,33 @@ public enum MacStats {
             let plugged = d[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue
             let minutesKey = charging ? kIOPSTimeToFullChargeKey : kIOPSTimeToEmptyKey
             let minutes = (d[minutesKey] as? Int).flatMap { $0 >= 0 ? $0 : nil }
-            let registry = batteryRegistry()
-            return BatteryStats(level: level, isCharging: charging, isPluggedIn: plugged,
-                                minutesRemaining: minutes, cycleCount: registry.cycles, healthPercent: registry.health)
+            let r = batteryRegistry()
+            return BatteryStats(level: level, isCharging: charging, isPluggedIn: plugged, minutesRemaining: minutes,
+                                cycleCount: r.cycles, healthPercent: r.health,
+                                currentMah: r.current, maxMah: r.max, designMah: r.design)
         }
         return nil
     }
 
-    private static func batteryRegistry() -> (cycles: Int?, health: Int?) {
+    private static func batteryRegistry() -> (cycles: Int?, health: Int?, current: Int?, max: Int?, design: Int?) {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
-        guard service != 0 else { return (nil, nil) }
+        guard service != 0 else { return (nil, nil, nil, nil, nil) }
         defer { IOObjectRelease(service) }
         var props: Unmanaged<CFMutableDictionary>?
         guard IORegistryEntryCreateCFProperties(service, &props, kCFAllocatorDefault, 0) == KERN_SUCCESS,
-              let dict = props?.takeRetainedValue() as? [String: Any] else { return (nil, nil) }
+              let dict = props?.takeRetainedValue() as? [String: Any] else { return (nil, nil, nil, nil, nil) }
         let cycles = dict["CycleCount"] as? Int
+        let raw = dict["AppleRawMaxCapacity"] as? Int
+        let design = dict["DesignCapacity"] as? Int
         var health: Int?
-        if let raw = dict["AppleRawMaxCapacity"] as? Int, let design = dict["DesignCapacity"] as? Int, design > 0 {
+        if let raw, let design, design > 0 {
             health = min(Int((Double(raw) / Double(design) * 100).rounded()), 100)
         }
-        return (cycles, health)
+        return (cycles, health, dict["AppleRawCurrentCapacity"] as? Int, raw, design)
     }
+
+    /// Núcleos do processador (para mostrar a CPU em "núcleos ativos" em vez de %).
+    public static var cpuCores: Int { sysctlInt("hw.ncpu") ?? 1 }
 
     // MARK: iCloud
 

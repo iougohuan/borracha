@@ -68,7 +68,7 @@ struct MenuBarView: View {
                          model.report == nil ? "—" : model.staleRecords.reduce(0) { $0 + $1.bytes }.formattedBytes,
                          "\(model.staleDays)+ dias, para revisar", tint: Theme.review)
                     tile(.dev, "Processos", dev.map { "\($0.items(in: .processes).count)" } ?? "—",
-                         "de dev e MCP rodando")
+                         "de dev e MCP rodando", icon: "memorychip")
                 }
             }
 
@@ -234,30 +234,18 @@ struct MenuBarView: View {
         }
     }
 
-    /// Disco, memória e CPU em anéis pequenos; abre a seção Mac.
+    /// Disco, memória e CPU em anéis (valores absolutos); abre a seção Mac.
     private var macStrip: some View {
-        let monitor = model.monitor
-        return Button {
+        Button {
             WindowCoordinator.shared.showMain(section: .mac)
         } label: {
-            HStack(spacing: 4) {
-                MiniRing(title: "Disco", fraction: monitor.disk?.usedFraction,
-                         value: monitor.disk.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
-                         tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
-                MiniRing(title: "Memória", fraction: monitor.memory?.usedFraction,
-                         value: monitor.memory.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
-                         tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
-                MiniRing(title: "CPU", fraction: monitor.cpu,
-                         value: monitor.cpu.map { "\(Int(($0 * 100).rounded()))%" } ?? "—",
-                         tint: MacPalette.level(monitor.cpu ?? 0))
-            }
-            .padding(.vertical, 10)
-            .background(Theme.card, in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
-            .contentShape(.rect)
+            MacRings()
+                .padding(.vertical, 10)
+                .background(Theme.card, in: .rect(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help(monitor.disk.map { "\($0.available.formattedBytes) livres no disco" } ?? "Seu Mac")
     }
 
     // MARK: Chat
@@ -332,12 +320,12 @@ struct MenuBarView: View {
     }
 
     private func tile(_ section: SidebarItem, _ label: String, _ value: String, _ caption: String,
-                      tint: Color = .secondary) -> some View {
+                      icon: String? = nil, tint: Color = .secondary) -> some View {
         Button {
             WindowCoordinator.shared.showMain(section: section)
         } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text(label).font(.caption).foregroundStyle(.secondary)
+                Label(label, systemImage: icon ?? section.icon).font(.caption).foregroundStyle(.secondary)
                 Text(value).font(.title3.weight(.bold)).monospacedDigit()
                 Text(caption).font(.caption2).foregroundStyle(tint).lineLimit(1)
             }

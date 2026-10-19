@@ -23,23 +23,136 @@ struct RingGauge<Center: View>: View {
     }
 }
 
-/// Anel pequeno com título, para a Visão geral e o popover.
+/// Anel pequeno em valor absoluto: o número no centro, o título com ícone e o total embaixo.
 struct MiniRing: View {
+    let icon: String
     let title: String
     let fraction: Double?
     let value: String
+    let unit: String
+    let detail: String
     var tint: Color = Theme.accent
 
     var body: some View {
         VStack(spacing: 6) {
             RingGauge(fraction: fraction ?? 0, tint: tint, lineWidth: 6) {
-                Text(value).font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                VStack(spacing: 0) {
+                    Text(value).font(.system(size: 15, weight: .bold)).monospacedDigit()
+                    Text(unit).font(.system(size: 9)).foregroundStyle(.secondary)
+                }
             }
-            .frame(width: 54, height: 54)
-            Text(title).font(.caption2).foregroundStyle(.secondary)
+            .frame(width: 68, height: 68)
+            VStack(spacing: 1) {
+                Label(title, systemImage: icon).font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+                Text(detail).font(.caption2).foregroundStyle(.tertiary)
+            }
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(value) \(unit), \(detail)")
+    }
+}
+
+/// Disco, memória e CPU em anéis, sempre em valores absolutos (GB e núcleos).
+struct MacRings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let monitor = model.monitor
+        let disk = monitor.disk?.available.compactParts
+        let memory = monitor.memory?.used.compactParts
+        HStack(spacing: 4) {
+            MiniRing(icon: "internaldrive", title: "Disco", fraction: monitor.disk?.usedFraction,
+                     value: disk?.value ?? "—", unit: disk.map { "\($0.unit) livres" } ?? "",
+                     detail: monitor.disk.map { "de \($0.total.formattedBytes)" } ?? "",
+                     tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
+            MiniRing(icon: "memorychip", title: "Memória", fraction: monitor.memory?.usedFraction,
+                     value: memory?.value ?? "—", unit: memory.map { "\($0.unit) em uso" } ?? "",
+                     detail: monitor.memory.map { "de \($0.total.formattedBytes)" } ?? "",
+                     tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
+            MiniRing(icon: "cpu", title: "CPU", fraction: monitor.cpu,
+                     value: monitor.busyCores.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—",
+                     unit: "núcleos", detail: "de \(monitor.cores)",
+                     tint: MacPalette.level(monitor.cpu ?? 0))
+        }
+    }
+}
+
+extension Int64 {
+    /// "42,7" e "GB" separados, para o centro dos anéis.
+    var compactParts: (value: String, unit: String) {
+        let v = Double(self)
+        let (n, unit): (Double, String) = v >= 1e12 ? (v / 1e12, "TB") : v >= 1e9 ? (v / 1e9, "GB")
+            : v >= 1e6 ? (v / 1e6, "MB") : (v / 1e3, "kB")
+        let digits = (unit == "GB" || unit == "TB") && n < 100 ? 1 : 0
+        return (n.formatted(.number.precision(.fractionLength(digits))), unit)
+    }
+}
+
+/// Título de um grupo: ícone + rótulo em mono versal.
+struct GroupLabel: View {
+    let icon: String
+    let text: String
+
+    init(_ text: String, icon: String) {
+        self.text = text
+        self.icon = icon
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accentText)
+            MonoLabel(text)
+        }
+    }
+}
+
+/// Ícone real do app (ou um símbolo, para processos sem .app).
+@MainActor
+enum AppIconCache {
+    private static var cache: [String: NSImage] = [:]
+    private static var misses = Set<String>()
+
+    static func icon(for name: String) -> NSImage? {
+        if let hit = cache[name] { return hit }
+        if misses.contains(name) { return nil }
+        var image = NSWorkspace.shared.runningApplications.first { $0.localizedName == name }?.icon
+        if image == nil {
+            let home = FileManager.default.homeDirectoryForCurrentUser.path
+            for folder in ["/Applications", "/System/Applications", "/System/Applications/Utilities", "\(home)/Applications"] {
+                let path = "\(folder)/\(name).app"
+                if FileManager.default.fileExists(atPath: path) { image = NSWorkspace.shared.icon(forFile: path); break }
+            }
+        }
+        if let image { cache[name] = image } else { misses.insert(name) }
+        return image
+    }
+
+    static func symbol(for name: String) -> String {
+        switch name {
+        case "Claude Code": "terminal"
+        case "Node.js": "chevron.left.forwardslash.chevron.right"
+        case "Máquina virtual", "Docker": "shippingbox"
+        case "kernel_task", "WindowServer": "gearshape.2"
+        default: "app.dashed"
+        }
+    }
+}
+
+struct AppIcon: View {
+    let name: String
+
+    var body: some View {
+        Group {
+            if let image = AppIconCache.icon(for: name) {
+                Image(nsImage: image).resizable().interpolation(.high)
+            } else {
+                Image(systemName: AppIconCache.symbol(for: name))
+                    .font(.system(size: 15)).foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
     }
 }
 
@@ -48,6 +161,7 @@ struct BarSegment: Identifiable {
     let label: String
     let bytes: Int64
     let color: Color
+    let icon: String
 }
 
 /// Barra empilhada com legenda embaixo.
@@ -78,7 +192,10 @@ struct SegmentedBar: View {
                 FlowLayout(spacing: 14) {
                     ForEach(segments) { segment in
                         HStack(spacing: 6) {
-                            Circle().fill(segment.color).frame(width: 8, height: 8)
+                            Image(systemName: segment.icon)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(segment.color == MacPalette.free ? Color.secondary : segment.color)
+                                .frame(width: 14)
                             Text(segment.label).foregroundStyle(.secondary)
                             Text(segment.bytes.formattedBytes).monospacedDigit()
                         }
@@ -199,7 +316,7 @@ struct MacView: View {
 
     private func diskCard(_ monitor: MacMonitor) -> some View {
         Card(padding: 20) {
-            MonoLabel("Disco")
+            GroupLabel("Disco", icon: "internaldrive")
             if let disk = monitor.disk {
                 HStack(spacing: 22) {
                     RingGauge(fraction: disk.usedFraction, tint: MacPalette.level(disk.usedFraction), lineWidth: 16) {
@@ -210,16 +327,16 @@ struct MacView: View {
                     }
                     .frame(width: 140, height: 140)
                     VStack(alignment: .leading, spacing: 8) {
-                        statRow("Usado", disk.usedNotPurgeable.formattedBytes, MacPalette.used)
-                        statRow("Purgável", disk.purgeable.formattedBytes, MacPalette.purgeable)
-                        statRow("Livre", disk.available.formattedBytes, MacPalette.free)
+                        statRow("Usado", disk.usedNotPurgeable.formattedBytes, MacPalette.used, icon: "internaldrive.fill")
+                        statRow("Purgável", disk.purgeable.formattedBytes, MacPalette.purgeable, icon: "arrow.triangle.2.circlepath")
+                        statRow("Livre", disk.available.formattedBytes, Color.secondary, icon: "tray")
                         Text("de \(disk.total.formattedBytes)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 SegmentedBar(segments: [
-                    BarSegment(id: "used", label: "Usado", bytes: disk.usedNotPurgeable, color: MacPalette.used),
-                    BarSegment(id: "purge", label: "Purgável", bytes: disk.purgeable, color: MacPalette.purgeable),
-                    BarSegment(id: "free", label: "Livre", bytes: disk.available, color: MacPalette.free),
+                    BarSegment(id: "used", label: "Usado", bytes: disk.usedNotPurgeable, color: MacPalette.used, icon: "internaldrive.fill"),
+                    BarSegment(id: "purge", label: "Purgável", bytes: disk.purgeable, color: MacPalette.purgeable, icon: "arrow.triangle.2.circlepath"),
+                    BarSegment(id: "free", label: "Livre", bytes: disk.available, color: MacPalette.free, icon: "tray"),
                 ], showsLegend: false)
                 Text("Purgável é espaço que o macOS libera sozinho se precisar (caches e arquivos do iCloud já na nuvem).")
                     .font(.caption).foregroundStyle(.secondary)
@@ -247,7 +364,7 @@ struct MacView: View {
     private func memoryCard(_ monitor: MacMonitor) -> some View {
         Card(padding: 20) {
             HStack {
-                MonoLabel("Memória")
+                GroupLabel("Memória", icon: "memorychip")
                 Spacer()
                 if let memory = monitor.memory {
                     pressureBadge(memory.pressure)
@@ -259,17 +376,18 @@ struct MacView: View {
                     Text("de \(memory.total.formattedBytes) em uso").foregroundStyle(.secondary)
                 }
                 SegmentedBar(segments: [
-                    BarSegment(id: "app", label: "Apps", bytes: memory.app, color: MacPalette.app),
-                    BarSegment(id: "wired", label: "Fixa", bytes: memory.wired, color: MacPalette.wired),
-                    BarSegment(id: "comp", label: "Comprimida", bytes: memory.compressed, color: MacPalette.compressed),
-                    BarSegment(id: "cache", label: "Cache", bytes: memory.cached, color: MacPalette.cached),
-                    BarSegment(id: "free", label: "Livre", bytes: memory.free, color: MacPalette.free),
+                    BarSegment(id: "app", label: "Apps", bytes: memory.app, color: MacPalette.app, icon: "macwindow"),
+                    BarSegment(id: "wired", label: "Fixa", bytes: memory.wired, color: MacPalette.wired, icon: "lock.fill"),
+                    BarSegment(id: "comp", label: "Comprimida", bytes: memory.compressed, color: MacPalette.compressed, icon: "rectangle.compress.vertical"),
+                    BarSegment(id: "cache", label: "Cache", bytes: memory.cached, color: MacPalette.cached, icon: "doc.on.doc.fill"),
+                    BarSegment(id: "free", label: "Livre", bytes: memory.free, color: MacPalette.free, icon: "tray"),
                 ])
                 if memory.swapTotal > 0 {
                     let fraction = Double(memory.swapUsed) / Double(memory.swapTotal)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text("Swap (disco usado como memória)").font(.caption).foregroundStyle(.secondary)
+                            Label("Swap (disco usado como memória)", systemImage: "arrow.up.arrow.down")
+                                .font(.caption).foregroundStyle(.secondary)
                             Spacer()
                             Text("\(memory.swapUsed.formattedBytes) de \(memory.swapTotal.formattedBytes)")
                                 .font(.caption).monospacedDigit()
@@ -294,7 +412,7 @@ struct MacView: View {
 
     private func pressureBadge(_ pressure: MemoryStats.Pressure) -> some View {
         let color = MacPalette.color(for: pressure)
-        return Text(MacPalette.label(for: pressure))
+        return Label(MacPalette.label(for: pressure), systemImage: pressure == .normal ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 8).padding(.vertical, 2)
             .foregroundStyle(color)
@@ -305,16 +423,20 @@ struct MacView: View {
 
     private func cpuCard(_ monitor: MacMonitor) -> some View {
         Card(padding: 20) {
-            MonoLabel("Processador")
+            GroupLabel("Processador", icon: "cpu")
             HStack(spacing: 22) {
                 RingGauge(fraction: monitor.cpu ?? 0, tint: MacPalette.level(monitor.cpu ?? 0), lineWidth: 12) {
-                    Text(monitor.cpu.map { "\(Int(($0 * 100).rounded()))%" } ?? "—")
-                        .font(.title3.weight(.bold)).monospacedDigit()
+                    VStack(spacing: 0) {
+                        Text(monitor.busyCores.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—")
+                            .font(.title3.weight(.bold)).monospacedDigit()
+                        Text("de \(monitor.cores) núcleos").font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
-                .frame(width: 96, height: 96)
+                .frame(width: 110, height: 110)
                 VStack(alignment: .leading, spacing: 6) {
+                    Label("Núcleos ocupados nos últimos 2 minutos", systemImage: "chart.xyaxis.line")
+                        .font(.caption2).foregroundStyle(.secondary)
                     Sparkline(values: monitor.cpuHistory, tint: Theme.accent).frame(height: 60)
-                    Text("Uso nos últimos 2 minutos").font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }
@@ -325,35 +447,57 @@ struct MacView: View {
     private func batteryCard(_ battery: BatteryStats) -> some View {
         Card(padding: 20) {
             HStack {
-                MonoLabel("Bateria")
+                GroupLabel("Bateria", icon: Self.batterySymbol(battery))
                 Spacer()
                 Label(battery.isCharging ? "Carregando" : battery.isPluggedIn ? "Na tomada" : "Na bateria",
                       systemImage: battery.isCharging ? "bolt.fill" : battery.isPluggedIn ? "powerplug.fill" : "battery.50")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            // Valores absolutos em mAh; sem leitura (Macs sem esse dado), cai para o nível de carga.
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(battery.level)%").font(.system(size: 30, weight: .bold)).monospacedDigit()
-                if let minutes = battery.minutesRemaining {
-                    Text(battery.isCharging ? "para carregar: \(Self.duration(minutes))" : "restantes: \(Self.duration(minutes))")
-                        .foregroundStyle(.secondary)
+                if let current = battery.currentMah {
+                    Text("\(current.formatted()) mAh").font(.system(size: 30, weight: .bold)).monospacedDigit()
+                    if let max = battery.maxMah { Text("de \(max.formatted()) mAh").foregroundStyle(.secondary) }
+                } else {
+                    Text("\(battery.level)%").font(.system(size: 30, weight: .bold)).monospacedDigit()
                 }
             }
             ProgressView(value: Double(battery.level) / 100)
                 .tint(battery.level <= 20 && !battery.isCharging ? Theme.care : Theme.safe)
-            HStack(spacing: 20) {
-                if let health = battery.healthPercent {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(health)%").font(.callout.weight(.semibold)).monospacedDigit()
-                        Text("saúde da bateria").font(.caption).foregroundStyle(.secondary)
-                    }
+            FlowLayout(spacing: 18) {
+                if let minutes = battery.minutesRemaining {
+                    batteryFact(icon: "clock", value: Self.duration(minutes),
+                                label: battery.isCharging ? "para carregar" : "restantes")
+                }
+                if let max = battery.maxMah, let design = battery.designMah {
+                    batteryFact(icon: "heart.fill", value: "\(max.formatted()) de \(design.formatted()) mAh",
+                                label: "capacidade máxima hoje, e a de fábrica")
                 }
                 if let cycles = battery.cycleCount {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(cycles)").font(.callout.weight(.semibold)).monospacedDigit()
-                        Text("ciclos de carga").font(.caption).foregroundStyle(.secondary)
-                    }
+                    batteryFact(icon: "arrow.triangle.2.circlepath", value: "\(cycles)", label: "ciclos de carga")
                 }
             }
+        }
+    }
+
+    private func batteryFact(icon: String, value: String, label: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).foregroundStyle(Theme.accentText).frame(width: 16)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(value).font(.callout.weight(.semibold)).monospacedDigit()
+                Text(label).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    static func batterySymbol(_ battery: BatteryStats) -> String {
+        if battery.isCharging { return "battery.100.bolt" }
+        switch battery.level {
+        case 88...: return "battery.100"
+        case 63...: return "battery.75"
+        case 38...: return "battery.50"
+        case 13...: return "battery.25"
+        default: return "battery.0"
         }
     }
 
@@ -366,7 +510,7 @@ struct MacView: View {
     private func iCloudCard(_ monitor: MacMonitor) -> some View {
         Card(padding: 20) {
             HStack {
-                MonoLabel("iCloud")
+                GroupLabel("iCloud", icon: monitor.icloud?.driveEnabled == false ? "icloud.slash" : "icloud")
                 Spacer()
                 if monitor.isReadingICloud { ProgressView().controlSize(.small) }
                 else { Button("Medir de novo", systemImage: "arrow.clockwise") { monitor.refreshICloud() }
@@ -393,8 +537,8 @@ struct MacView: View {
                         Text("no iCloud Drive").foregroundStyle(.secondary)
                     }
                     SegmentedBar(segments: [
-                        BarSegment(id: "local", label: "Baixado neste Mac", bytes: icloud.localBytes, color: MacPalette.used),
-                        BarSegment(id: "cloud", label: "Só na nuvem", bytes: icloud.cloudOnlyBytes, color: Color.cyan.opacity(0.7)),
+                        BarSegment(id: "local", label: "Baixado neste Mac", bytes: icloud.localBytes, color: MacPalette.used, icon: "arrow.down.circle.fill"),
+                        BarSegment(id: "cloud", label: "Só na nuvem", bytes: icloud.cloudOnlyBytes, color: Color.cyan.opacity(0.7), icon: "icloud.fill"),
                     ])
                     Text("\(icloud.localFiles) arquivos no disco · \(icloud.cloudOnlyFiles) só na nuvem (não ocupam espaço)")
                         .font(.caption).foregroundStyle(.secondary)
@@ -426,27 +570,30 @@ struct MacView: View {
 
     private func appsCard(_ monitor: MacMonitor) -> some View {
         Card(padding: 20) {
-            MonoLabel("Quem mais usa memória")
+            GroupLabel("Quem mais usa memória", icon: "square.stack.3d.up")
             if monitor.topApps.isEmpty {
                 loading
             } else {
                 let largest = Double(max(monitor.topApps.first?.bytes ?? 1, 1))
                 ForEach(monitor.topApps) { app in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(app.name).lineLimit(1)
-                            if app.processes > 1 {
-                                Text("\(app.processes) processos").font(.caption).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        AppIcon(name: app.name)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(app.name).lineLimit(1)
+                                if app.processes > 1 {
+                                    Text("\(app.processes) processos").font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(app.bytes.formattedBytes).monospacedDigit()
                             }
-                            Spacer()
-                            Text(app.bytes.formattedBytes).monospacedDigit()
+                            .font(.callout)
+                            GeometryReader { geo in
+                                Capsule().fill(Theme.accent.opacity(0.75))
+                                    .frame(width: max(4, geo.size.width * Double(app.bytes) / largest))
+                            }
+                            .frame(height: 5)
                         }
-                        .font(.callout)
-                        GeometryReader { geo in
-                            Capsule().fill(Theme.accent.opacity(0.75))
-                                .frame(width: max(4, geo.size.width * Double(app.bytes) / largest))
-                        }
-                        .frame(height: 5)
                     }
                 }
             }
@@ -455,9 +602,9 @@ struct MacView: View {
 
     // MARK: Auxiliares
 
-    private func statRow(_ label: String, _ value: String, _ color: Color) -> some View {
+    private func statRow(_ label: String, _ value: String, _ color: Color, icon: String) -> some View {
         HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 9, height: 9)
+            Image(systemName: icon).font(.system(size: 12, weight: .semibold)).foregroundStyle(color).frame(width: 16)
             Text(label).foregroundStyle(.secondary)
             Spacer(minLength: 12)
             Text(value).monospacedDigit().fontWeight(.medium)

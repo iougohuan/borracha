@@ -32,6 +32,7 @@ public struct AssistantSnapshot: Codable, Sendable {
         public struct Battery: Codable, Sendable, Equatable {
             public let nivel: Int, carregando: Bool, naTomada: Bool
             public let minutosRestantes: Int?, ciclos: Int?, saudePercentual: Int?
+            public let cargaAtualMah: Int?, capacidadeMaximaMah: Int?, capacidadeDeFabricaMah: Int?
         }
         public struct ICloud: Codable, Sendable, Equatable {
             public let contaConectada: Bool, driveLigado: Bool, lido: Bool
@@ -45,13 +46,14 @@ public struct AssistantSnapshot: Codable, Sendable {
         public var modelo: String
         public var disco: Disk?
         public var memoria: Memory?
-        public var cpuPercentual: Int?
+        public var nucleosAtivos: Double?
+        public var nucleos: Int?
         public var bateria: Battery?
         public var icloud: ICloud?
         public var appsQueMaisUsamMemoria: [App]
 
-        public init(modelo: String, disk: DiskStats?, memory: MemoryStats?, cpu: Double?, battery: BatteryStats?,
-                    icloud: ICloudStats?, topApps: [AppMemory]) {
+        public init(modelo: String, disk: DiskStats?, memory: MemoryStats?, cpu: Double?, cores: Int = 1,
+                    battery: BatteryStats?, icloud: ICloudStats?, topApps: [AppMemory]) {
             self.modelo = modelo
             disco = disk.map { Disk(total: $0.total, usado: $0.usedNotPurgeable, livre: $0.available, purgavel: $0.purgeable) }
             memoria = memory.map {
@@ -59,10 +61,12 @@ public struct AssistantSnapshot: Codable, Sendable {
                        cache: $0.cached, livre: $0.free, swapUsado: $0.swapUsed, swapTotal: $0.swapTotal,
                        pressao: $0.pressure.rawValue)
             }
-            cpuPercentual = cpu.map { Int(($0 * 100).rounded()) }
+            nucleos = cores
+            nucleosAtivos = cpu.map { (($0 * Double(cores)) * 10).rounded() / 10 }
             bateria = battery.map {
                 Battery(nivel: $0.level, carregando: $0.isCharging, naTomada: $0.isPluggedIn,
-                        minutosRestantes: $0.minutesRemaining, ciclos: $0.cycleCount, saudePercentual: $0.healthPercent)
+                        minutosRestantes: $0.minutesRemaining, ciclos: $0.cycleCount, saudePercentual: $0.healthPercent,
+                        cargaAtualMah: $0.currentMah, capacidadeMaximaMah: $0.maxMah, capacidadeDeFabricaMah: $0.designMah)
             }
             self.icloud = icloud.map {
                 ICloud(contaConectada: $0.accountSignedIn, driveLigado: $0.driveEnabled, lido: $0.readable,

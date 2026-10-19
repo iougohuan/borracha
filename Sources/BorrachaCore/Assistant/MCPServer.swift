@@ -121,10 +121,22 @@ public struct MCPServer {
             lines.append("Memória: \(size(m.emUso)) em uso de \(size(m.total)) (apps \(size(m.apps)), fixa \(size(m.fixa)), comprimida \(size(m.comprimida)), cache \(size(m.cache)), livre \(size(m.livre)))")
             lines.append("Swap: \(size(m.swapUsado)) usados de \(size(m.swapTotal)) · pressão de memória: \(m.pressao)")
         }
-        if let cpu = mac.cpuPercentual { lines.append("CPU: \(cpu)% em uso") }
+        if let busy = mac.nucleosAtivos, let cores = mac.nucleos {
+            lines.append("CPU: \(busy.formatted(.number.precision(.fractionLength(1)))) de \(cores) núcleos ocupados")
+        }
         if let b = mac.bateria {
-            lines.append("Bateria: \(b.nivel)%\(b.carregando ? " carregando" : b.naTomada ? " na tomada" : " na bateria")"
-                         + (b.saudePercentual.map { " · saúde \($0)%" } ?? "") + (b.ciclos.map { " · \($0) ciclos" } ?? ""))
+            let state = b.carregando ? "carregando" : b.naTomada ? "na tomada" : "na bateria"
+            var text = "Bateria (\(state)): "
+            if let current = b.cargaAtualMah, let max = b.capacidadeMaximaMah {
+                text += "\(current) de \(max) mAh"
+            } else {
+                text += "nível \(b.nivel)%"
+            }
+            if let max = b.capacidadeMaximaMah, let design = b.capacidadeDeFabricaMah {
+                text += " · capacidade máxima hoje \(max) mAh, de fábrica \(design) mAh"
+            }
+            if let cycles = b.ciclos { text += " · \(cycles) ciclos" }
+            lines.append(text)
         }
         if let i = mac.icloud {
             if !i.contaConectada { lines.append("iCloud: nenhuma conta conectada") }

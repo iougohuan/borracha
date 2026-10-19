@@ -218,6 +218,7 @@ final class AssistantModel {
         // Disco, memória e bateria são leituras baratas: sempre frescas, mesmo sem a tela Mac aberta.
         let mac = AssistantSnapshot.MacEntry(
             modelo: monitor.machine, disk: MacStats.disk(), memory: MacStats.memory(), cpu: monitor.cpu,
+            cores: monitor.cores,
             battery: MacStats.battery(), icloud: monitor.icloud, topApps: topApps ?? monitor.topApps)
         try AssistantSnapshot(
             devReport: app.dev.report, staleRecords: app.staleRecords, screenshots: app.screenshots,

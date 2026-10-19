@@ -170,7 +170,7 @@ struct OverviewView: View {
                                detail: model.screenshots.isEmpty ? "Renomear e agrupar por tema"
                                    : "\(model.screenshots.count) com nome sugerido",
                                badge: nil)
-                    moduleCard(.dev, title: "Processos",
+                    moduleCard(.dev, title: "Processos", icon: "memorychip",
                                value: dev.map { "\($0.items(in: .processes).count) rodando" } ?? "—",
                                detail: "Servidores de dev, MCP e LLMs locais",
                                badge: nil)
@@ -209,7 +209,7 @@ struct OverviewView: View {
         .onDisappear { model.monitor.release() }
     }
 
-    /// Disco, memória e CPU em anéis; clicar abre a seção Mac.
+    /// Disco, memória e CPU em anéis (valores absolutos); clicar abre a seção Mac.
     private var macCard: some View {
         let monitor = model.monitor
         return Button {
@@ -217,31 +217,28 @@ struct OverviewView: View {
         } label: {
             Card {
                 HStack {
-                    MonoLabel("Seu Mac")
+                    GroupLabel("Seu Mac", icon: "laptopcomputer")
                     Spacer()
                     Text("Ver detalhes").font(.caption).foregroundStyle(Theme.accentText)
                 }
                 HStack(spacing: 8) {
-                    MiniRing(title: "Disco", fraction: monitor.disk?.usedFraction,
-                             value: monitor.disk.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
-                             tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
-                    MiniRing(title: "Memória", fraction: monitor.memory?.usedFraction,
-                             value: monitor.memory.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
-                             tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
-                    MiniRing(title: "CPU", fraction: monitor.cpu,
-                             value: monitor.cpu.map { "\(Int(($0 * 100).rounded()))%" } ?? "—",
-                             tint: MacPalette.level(monitor.cpu ?? 0))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(monitor.disk.map { "\($0.available.formattedBytes) livres" } ?? "Lendo…")
-                            .font(.callout.weight(.semibold))
-                        if let memory = monitor.memory, memory.pressure != .normal {
-                            Label(MacPalette.label(for: memory.pressure), systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption).foregroundStyle(MacPalette.color(for: memory.pressure))
-                            if memory.swapUsed > 1_000_000_000 {
-                                Text("swap \(memory.swapUsed.formattedBytes)").font(.caption).foregroundStyle(.secondary)
+                    MacRings()
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let memory = monitor.memory {
+                            if memory.pressure != .normal {
+                                Label(MacPalette.label(for: memory.pressure), systemImage: "exclamationmark.triangle.fill")
+                                    .font(.callout.weight(.semibold))
+                                    .foregroundStyle(MacPalette.color(for: memory.pressure))
                             }
-                        } else if let memory = monitor.memory {
-                            Text("\(memory.free.formattedBytes) de memória livre").font(.caption).foregroundStyle(.secondary)
+                            Label("Swap \(memory.swapUsed.formattedBytes) de \(memory.swapTotal.formattedBytes)",
+                                  systemImage: "arrow.up.arrow.down")
+                                .font(.caption).foregroundStyle(.secondary)
+                            Label("\(memory.free.formattedBytes) de memória livre", systemImage: "tray")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        if let disk = monitor.disk {
+                            Label("\(disk.purgeable.formattedBytes) purgáveis no disco", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,14 +284,15 @@ struct OverviewView: View {
         }
     }
 
-    private func moduleCard(_ target: SidebarItem, title: String, value: String,
+    private func moduleCard(_ target: SidebarItem, title: String, icon: String? = nil, value: String,
                             detail: String, badge: (DevSafety, String)?) -> some View {
         Button {
             model.section = target
         } label: {
             Card {
                 HStack {
-                    Text(title).font(.callout).foregroundStyle(.secondary)
+                    Label(title, systemImage: icon ?? target.icon)
+                        .font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     if let badge {
                         Text(badge.1)

@@ -73,6 +73,16 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         if let view = tall.contentView { Self.write(view, to: folder.appending(path: "mac-tall.png")) }
         tall.orderOut(nil)
 
+        // O popover da barra de menu: o mesmo conteúdo numa janela fora da tela.
+        let popover = NSWindow(contentRect: NSRect(x: 6000, y: 0, width: 340, height: 700),
+                               styleMask: [.borderless], backing: .buffered, defer: false)
+        popover.contentView = NSHostingView(rootView: MenuBarView().environment(model)
+            .background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark))
+        popover.orderFrontRegardless()
+        try? await Task.sleep(for: .seconds(5))
+        if let view = popover.contentView { Self.write(view, to: folder.appending(path: "popover.png")) }
+        popover.orderOut(nil)
+
         toggleCommandBar()
         try? await Task.sleep(for: .seconds(1))
         if let view = commandPanel?.contentView { Self.write(view, to: folder.appending(path: "command-bar.png")) }
