@@ -59,9 +59,20 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         try? await Task.sleep(for: .seconds(2))
         for section in SidebarItem.allCases {
             showMain(section: section)
-            try? await Task.sleep(for: .seconds(1.5))
+            // A tela Mac precisa de duas leituras de CPU e da lista de apps antes de ficar completa.
+            try? await Task.sleep(for: .seconds(section == .mac || section == .overview ? 5 : 1.5))
             if let view = mainWindow?.contentView { Self.write(view, to: folder.appending(path: "\(section.rawValue).png")) }
         }
+        // A tela Mac é mais alta que a janela: fotografa inteira numa janela alta fora da tela.
+        let tall = NSWindow(contentRect: NSRect(x: 6000, y: 0, width: 1180, height: 1700),
+                            styleMask: [.borderless], backing: .buffered, defer: false)
+        tall.contentView = NSHostingView(rootView: ZStack { AmbientBackground(); MacView() }
+            .environment(model).preferredColorScheme(.dark))
+        tall.orderFrontRegardless()
+        try? await Task.sleep(for: .seconds(7))
+        if let view = tall.contentView { Self.write(view, to: folder.appending(path: "mac-tall.png")) }
+        tall.orderOut(nil)
+
         toggleCommandBar()
         try? await Task.sleep(for: .seconds(1))
         if let view = commandPanel?.contentView { Self.write(view, to: folder.appending(path: "command-bar.png")) }

@@ -31,9 +31,10 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 | `Sources/BorrachaCore/ActionExecutor.swift` | Único ponto que altera o disco (mover, mandar para o Lixo, desfazer) |
 | `Sources/BorrachaCore/TimeArchive.swift` | Pasta de tempo `~/Arquivo/AAAA/MM Mês/` |
 | `Sources/BorrachaCore/Dev/` | Modo dev: worktrees, node_modules/builds, Xcode, simuladores, Docker, caches e processos |
+| `Sources/BorrachaCore/System/` | Dados do Mac: disco (com purgável), memória (swap e pressão), CPU, bateria, iCloud Drive e apps mais pesados |
 | `Sources/BorrachaCore/Assistant/` | Assistente: snapshot que a IA lê, servidor MCP e o provedor Claude Code |
 | `Sources/borracha-mcp/` | Executável do servidor MCP (só leitura), iniciado pelo Claude Code |
-| `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Prints, Arquivos parados, Dev, Diário) |
+| `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Mac, Assistente, Arquivos, Prints, Dev, Espaço, Histórico) |
 
 ## Docs
 

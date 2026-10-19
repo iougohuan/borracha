@@ -54,6 +54,13 @@ public enum ClaudeCLI {
     - Comandos de ferramentas (docker prune, xcrun simctl delete, git worktree prune) e encerrar processos \
     NÃO têm Desfazer. Avise sempre quando um plano incluir isso.
     - A pessoa aplica o plano no cartão do app; só então algo acontece.
+    Tamanhos: use o "resumoLegivel" das ferramentas quando existir; os campos em bytes são crus \
+    (1 GB = 1.000.000.000 bytes, 1 MB = 1.000.000 bytes) e converter na cabeça leva a erros.
+    Estado do Mac: chame estado_do_mac para disco, memória, swap, CPU, bateria, iCloud e os apps mais pesados. \
+    Memória: "pressão" warning ou critical, ou swap alto (perto do total), significa que o Mac está apertado e \
+    usando o disco como apoio; diga quais apps pesam mais e que fechar os maiores ajuda. Você não fecha apps; \
+    o Borracha só encerra servidores de dev e MCP listados em listar_dev. Disco "purgável" é espaço que o macOS \
+    libera sozinho. Se o iCloud Drive estiver desligado, diga isso em vez de inventar números do iCloud.
     Datas e horas: as ferramentas devolvem datas já no fuso do Mac, com o deslocamento no fim (ex.: \
     2026-10-19T15:53:00-03:00 é 15:53 no horário local). Fale sempre no horário local, nunca em UTC, e use o \
     campo "agora" do resumo para dizer "hoje", "ontem" ou "há 2 horas".

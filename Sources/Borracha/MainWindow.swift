@@ -2,12 +2,13 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, assistant, files, screenshots, dev, space, journal
+    case overview, mac, assistant, files, screenshots, dev, space, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .mac: "Mac"
         case .assistant: "Assistente"
         case .files: "Arquivos"
         case .screenshots: "Prints"
@@ -20,6 +21,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "square.grid.2x2"
+        case .mac: "laptopcomputer"
         case .assistant: "sparkles"
         case .files: "folder"
         case .screenshots: "camera.viewfinder"
@@ -48,6 +50,7 @@ struct MainWindow: View {
                 }
                 switch model.section {
                 case .overview: OverviewView()
+                case .mac: MacView()
                 case .assistant: AssistantView()
                 case .files: StaleFilesView()
                 case .screenshots: ScreenshotsView()
@@ -150,6 +153,8 @@ struct OverviewView: View {
                     }
                 }
 
+                macCard
+
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
                     moduleCard(.dev, title: "Dev",
                                value: dev.map { $0.reclaimableBytes.formattedBytes } ?? "—",
@@ -200,6 +205,51 @@ struct OverviewView: View {
             }
             .padding(28)
         }
+        .onAppear { model.monitor.acquire() }
+        .onDisappear { model.monitor.release() }
+    }
+
+    /// Disco, memória e CPU em anéis; clicar abre a seção Mac.
+    private var macCard: some View {
+        let monitor = model.monitor
+        return Button {
+            model.section = .mac
+        } label: {
+            Card {
+                HStack {
+                    MonoLabel("Seu Mac")
+                    Spacer()
+                    Text("Ver detalhes").font(.caption).foregroundStyle(Theme.accentText)
+                }
+                HStack(spacing: 8) {
+                    MiniRing(title: "Disco", fraction: monitor.disk?.usedFraction,
+                             value: monitor.disk.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
+                             tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
+                    MiniRing(title: "Memória", fraction: monitor.memory?.usedFraction,
+                             value: monitor.memory.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
+                             tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
+                    MiniRing(title: "CPU", fraction: monitor.cpu,
+                             value: monitor.cpu.map { "\(Int(($0 * 100).rounded()))%" } ?? "—",
+                             tint: MacPalette.level(monitor.cpu ?? 0))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(monitor.disk.map { "\($0.available.formattedBytes) livres" } ?? "Lendo…")
+                            .font(.callout.weight(.semibold))
+                        if let memory = monitor.memory, memory.pressure != .normal {
+                            Label(MacPalette.label(for: memory.pressure), systemImage: "exclamationmark.triangle.fill")
+                                .font(.caption).foregroundStyle(MacPalette.color(for: memory.pressure))
+                            if memory.swapUsed > 1_000_000_000 {
+                                Text("swap \(memory.swapUsed.formattedBytes)").font(.caption).foregroundStyle(.secondary)
+                            }
+                        } else if let memory = monitor.memory {
+                            Text("\(memory.free.formattedBytes) de memória livre").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private var header: some View {

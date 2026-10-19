@@ -189,7 +189,8 @@ final class AssistantModel {
             await ensureFreshScan(app)
             guard isRunning else { return } // cancelado durante a varredura
             do {
-                try writeSnapshot(app)
+                let topApps = await MacStats.topMemoryApps(limit: 8)
+                try writeSnapshot(app, topApps: topApps)
                 if session?.isAlive != true { try openSession() }
                 try session?.send(message)
             } catch {
@@ -212,10 +213,15 @@ final class AssistantModel {
     }
 
     /// Grava o que a IA pode ver (o servidor MCP lê esse arquivo a cada consulta).
-    private func writeSnapshot(_ app: AppModel) throws {
+    private func writeSnapshot(_ app: AppModel, topApps: [AppMemory]? = nil) throws {
+        let monitor = app.monitor
+        // Disco, memória e bateria são leituras baratas: sempre frescas, mesmo sem a tela Mac aberta.
+        let mac = AssistantSnapshot.MacEntry(
+            modelo: monitor.machine, disk: MacStats.disk(), memory: MacStats.memory(), cpu: monitor.cpu,
+            battery: MacStats.battery(), icloud: monitor.icloud, topApps: topApps ?? monitor.topApps)
         try AssistantSnapshot(
             devReport: app.dev.report, staleRecords: app.staleRecords, screenshots: app.screenshots,
-            scan: app.report, journal: app.journal, fullDiskAccess: app.fullDiskAccess == .granted,
+            scan: app.report, journal: app.journal, mac: mac, fullDiskAccess: app.fullDiskAccess == .granted,
             staleDays: app.staleDays
         ).write(to: AssistantSnapshot.defaultURL)
     }
@@ -329,6 +335,7 @@ final class AssistantModel {
         case "listar_prints": "Olhando os prints"
         case "detalhes_item": "Conferindo os detalhes do item"
         case "listar_historico": "Olhando o histórico de ações"
+        case "estado_do_mac": "Lendo disco, memória e iCloud do Mac"
         case MCPServer.proposePlanTool: "Montando o plano"
         default: "Consultando \(tool)"
         }

@@ -78,6 +78,9 @@ public struct MCPServer {
             return json(Array(snapshot.arquivosParados.prefix(limit)))
         case "listar_prints":
             return json(Array(snapshot.prints.prefix(limit)))
+        case "estado_do_mac":
+            guard let mac = snapshot.mac else { return text("Sem leitura do Mac ainda.", isError: true) }
+            return macResponse(mac)
         case "listar_historico":
             return json(Array(snapshot.historico.prefix(limit)))
         case "detalhes_item":
@@ -96,6 +99,45 @@ public struct MCPServer {
         default:
             return text("Ferramenta desconhecida: \(name)", isError: true)
         }
+    }
+
+    /// Os dados do Mac com um resumo já legível: bytes crus de 10 dígitos levam a erros de conversão.
+    func macResponse(_ mac: AssistantSnapshot.MacEntry) -> [String: Any] {
+        let encoder = JSONEncoder()
+        let data = (try? JSONSerialization.jsonObject(with: encoder.encode(mac))) ?? [String: Any]()
+        return json(["resumoLegivel": Self.readable(mac), "dadosEmBytes": data] as [String: Any])
+    }
+
+    static func size(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    static func readable(_ mac: AssistantSnapshot.MacEntry) -> [String] {
+        var lines = [mac.modelo]
+        if let d = mac.disco {
+            lines.append("Disco: \(size(d.livre)) livres de \(size(d.total)) (usado \(size(d.usado)); \(size(d.purgavel)) purgáveis, que o macOS libera sozinho)")
+        }
+        if let m = mac.memoria {
+            lines.append("Memória: \(size(m.emUso)) em uso de \(size(m.total)) (apps \(size(m.apps)), fixa \(size(m.fixa)), comprimida \(size(m.comprimida)), cache \(size(m.cache)), livre \(size(m.livre)))")
+            lines.append("Swap: \(size(m.swapUsado)) usados de \(size(m.swapTotal)) · pressão de memória: \(m.pressao)")
+        }
+        if let cpu = mac.cpuPercentual { lines.append("CPU: \(cpu)% em uso") }
+        if let b = mac.bateria {
+            lines.append("Bateria: \(b.nivel)%\(b.carregando ? " carregando" : b.naTomada ? " na tomada" : " na bateria")"
+                         + (b.saudePercentual.map { " · saúde \($0)%" } ?? "") + (b.ciclos.map { " · \($0) ciclos" } ?? ""))
+        }
+        if let i = mac.icloud {
+            if !i.contaConectada { lines.append("iCloud: nenhuma conta conectada") }
+            else if !i.driveLigado { lines.append("iCloud Drive: desligado neste Mac") }
+            else { lines.append("iCloud Drive: \(size(i.baixadoBytes)) baixados, \(size(i.soNaNuvemBytes)) só na nuvem") }
+            if let fotos = i.fotosNoMacBytes { lines.append("Biblioteca de Fotos neste Mac: \(size(fotos))") }
+        }
+        if !mac.appsQueMaisUsamMemoria.isEmpty {
+            lines.append("Apps que mais usam memória: " + mac.appsQueMaisUsamMemoria.map {
+                "\($0.nome) \(size($0.bytes))" + ($0.processos > 1 ? " (\($0.processos) processos)" : "")
+            }.joined(separator: ", "))
+        }
+        return lines
     }
 
     func summary(_ s: AssistantSnapshot) -> [String: Any] {
@@ -181,6 +223,11 @@ public struct MCPServer {
                 "required": ["id"],
                 "properties": ["id": ["type": "string"]],
             ],
+        ],
+        [
+            "name": "estado_do_mac",
+            "description": "Estado do Mac agora: disco (usado, livre, purgável), memória (apps, fixa, comprimida, cache, swap e pressão), CPU, bateria, iCloud Drive e os apps que mais usam memória. Use para perguntas como \"por que o Mac está lento?\" ou \"quanto espaço tenho?\".",
+            "inputSchema": ["type": "object", "properties": [String: Any]()],
         ],
         [
             "name": "listar_historico",

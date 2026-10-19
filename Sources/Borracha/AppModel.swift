@@ -33,6 +33,7 @@ final class AppModel {
     let screenshotReader = ScreenshotReader()
     let dev: DevModel
     let assistant = AssistantModel()
+    let monitor = MacMonitor()
     private var scanTask: Task<Void, Never>?
     private var ocrTask: Task<Void, Never>?
 

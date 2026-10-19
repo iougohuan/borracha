@@ -44,7 +44,7 @@ private func toolText(_ response: [String: Any]) -> String {
         let list = object(server.handle(line: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
         let names = ((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
         #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "detalhes_item",
-                        "listar_historico", "propor_plano"])
+                        "estado_do_mac", "listar_historico", "propor_plano"])
 
         let unknown = object(server.handle(line: #"{"jsonrpc":"2.0","id":3,"method":"resources/list"}"#))
         #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)
@@ -124,6 +124,35 @@ private func toolText(_ response: [String: Any]) -> String {
         #expect(parsed["fusoHorario"] as? String == TimeZone.current.identifier)
         let now = try #require(parsed["agora"] as? String)
         #expect(now.hasSuffix("Z") || now.range(of: #"[+-]\d{2}:\d{2}$"#, options: .regularExpression) != nil)
+    }
+
+    @Test func macStateReachesTheAssistant() throws {
+        var snapshot = Self.sample
+        snapshot.mac = AssistantSnapshot.MacEntry(
+            modelo: "Apple M4 Pro", disk: DiskStats(total: 494_000_000_000, available: 41_000_000_000, availableWithPurgeable: 44_000_000_000),
+            memory: MemoryStats(total: 25_000_000_000, app: 7_000_000_000, wired: 5_000_000_000, compressed: 9_000_000_000,
+                                cached: 3_000_000_000, free: 300_000_000, swapUsed: 19_000_000_000, swapTotal: 20_000_000_000,
+                                pressure: .warning),
+            cpu: 0.46, battery: nil, icloud: nil,
+            topApps: [AppMemory(name: "Arc", bytes: 3_000_000_000, processes: 46)])
+        let (withMac, sb) = try server(with: snapshot); defer { sb.cleanUp() }
+        let text = toolText(object(withMac.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"estado_do_mac","arguments":{}}}"#)))
+        let response = object(text)
+        let readable = (response["resumoLegivel"] as? [String]) ?? []
+        #expect(readable.contains { $0.contains("livre 300 MB") }) // 300 MB, e não "0,3 MB"
+        #expect(readable.contains { $0.hasPrefix("Swap:") && $0.contains("warning") })
+        let mac = (response["dadosEmBytes"] as? [String: Any]) ?? [:]
+        #expect((mac["memoria"] as? [String: Any])?["pressao"] as? String == "warning")
+        #expect((mac["memoria"] as? [String: Any])?["swapUsado"] as? Int == 19_000_000_000)
+        #expect((mac["disco"] as? [String: Any])?["purgavel"] as? Int == 3_000_000_000)
+        #expect(mac["cpuPercentual"] as? Int == 46)
+        #expect((mac["appsQueMaisUsamMemoria"] as? [[String: Any]])?.first?["nome"] as? String == "Arc")
+
+        let (empty, sb2) = try server(with: Self.sample); defer { sb2.cleanUp() }
+        let missing = object(empty.handle(line:
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"estado_do_mac","arguments":{}}}"#))
+        #expect((missing["result"] as? [String: Any])?["isError"] as? Bool == true)
     }
 
     @Test func withoutScanItAsksForOne() throws {
@@ -304,5 +333,116 @@ struct RealClaudeLocalTime {
         if local.string(from: when) != utc.string(from: when) {
             #expect(!answer.contains(utc.string(from: when)))
         }
+    }
+}
+
+
+@Suite struct MacStatsTests {
+    @Test func diskAddsUp() throws {
+        let disk = try #require(MacStats.disk())
+        #expect(disk.total > 0)
+        #expect(disk.available > 0 && disk.available <= disk.total)
+        #expect(disk.used + disk.available == disk.total)
+        #expect(disk.availableWithPurgeable >= disk.available)
+        #expect((0...1).contains(disk.usedFraction))
+    }
+
+    @Test func memoryIsCoherent() throws {
+        let memory = try #require(MacStats.memory())
+        #expect(memory.total >= 4_000_000_000)
+        #expect(memory.app > 0 && memory.wired > 0)
+        #expect(memory.used <= memory.total)
+        #expect(memory.swapUsed <= memory.swapTotal || memory.swapTotal == 0)
+        #expect((0...1).contains(memory.usedFraction))
+    }
+
+    @Test func cpuSamplerNeedsTwoReadings() async throws {
+        let sampler = CPUSampler()
+        #expect(sampler.sample() == nil)
+        // Garante ticks suficientes entre as leituras.
+        var spin = 0.0
+        for i in 0..<5_000_000 { spin += Double(i).squareRoot() }
+        try await Task.sleep(for: .milliseconds(300))
+        let usage = try #require(sampler.sample(), "segunda leitura deveria devolver um valor (\(spin))")
+        #expect((0...1).contains(usage))
+    }
+
+    @Test func appsAreGroupedByBundle() {
+        let ps = """
+        1500000 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+         800000 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Helpers/Google Chrome Helper (Renderer).app/Contents/MacOS/Google Chrome Helper (Renderer)
+        2000000 /Applications/Xcode.app/Contents/MacOS/Xcode
+         300000 /usr/libexec/trustd
+          10000 /sbin/launchd
+        """
+        let apps = MacStats.aggregate(psOutput: ps, limit: 3)
+        // Chrome (2,3 GB somando o processo auxiliar) passa o Xcode (2,0 GB).
+        #expect(apps.map(\.name) == ["Google Chrome", "Xcode", "trustd"])
+        #expect(apps[0].processes == 2)
+        #expect(apps[0].bytes == (1_500_000 + 800_000) * 1024)
+        #expect(MacStats.appName(forExecutable: "/usr/libexec/trustd") == "trustd")
+        #expect(MacStats.appName(forExecutable: "/System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine") == "Máquina virtual")
+        #expect(MacStats.appName(forExecutable: "/Users/eu/.local/share/claude/versions/2.1.282/claude") == "Claude Code")
+    }
+
+    @Test func iCloudSeparatesLocalFromCloudOnly() throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let missing = MacStats.iCloudSync(home: sb.home)
+        #expect(!missing.exists)
+
+        try sb.file("Library/Mobile Documents/com~apple~CloudDocs/a.pdf", bytes: 100_000)
+        try sb.file("Library/Mobile Documents/com~apple~CloudDocs/pasta/b.txt", bytes: 8_000)
+        let stats = MacStats.iCloudSync(home: sb.home)
+        #expect(stats.exists && stats.readable)
+        #expect(stats.localFiles == 2 && stats.cloudOnlyFiles == 0)
+        #expect(stats.localBytes >= 108_000)
+    }
+
+    @Test func machineDescriptionIsNotEmpty() {
+        #expect(!MacStats.machineDescription().isEmpty)
+    }
+}
+
+
+/// "Por que o Mac está lento?" com os números do Mac: a IA precisa usar swap, pressão e apps pesados.
+/// swift build && BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaudeMac
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_CLAUDE"] != nil))
+struct RealClaudeMac {
+    @Test func explainsSlowMacWithTheNumbers() async throws {
+        let claude = try #require(ClaudeCLI.locate())
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        var snapshot = MCPServerTests.sample
+        snapshot.mac = AssistantSnapshot.MacEntry(
+            modelo: "Apple M4 Pro · 24 GB",
+            disk: DiskStats(total: 494_000_000_000, available: 41_000_000_000, availableWithPurgeable: 44_000_000_000),
+            memory: MemoryStats(total: 25_770_000_000, app: 6_940_000_000, wired: 5_160_000_000, compressed: 9_240_000_000,
+                                cached: 3_520_000_000, free: 307_000_000, swapUsed: 19_310_000_000,
+                                swapTotal: 20_400_000_000, pressure: .warning),
+            cpu: 0.46, battery: nil, icloud: nil,
+            topApps: [AppMemory(name: "Arc", bytes: 3_190_000_000, processes: 46),
+                      AppMemory(name: "Claude", bytes: 1_420_000_000, processes: 21)])
+        let state = sb.home.appending(path: "state.json")
+        try snapshot.write(to: state)
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let config = sb.home.appending(path: "mcp.json")
+        try ClaudeCLI.mcpConfig(helper: root.appending(path: ".build/debug/borracha-mcp"), snapshot: state).write(to: config)
+
+        let session = ClaudeSession(options: .init(executable: claude, mcpConfig: config, workingDirectory: sb.home, model: "sonnet"))
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        try session.send("Meu Mac está lento. Por quê e o que eu faço? Seja curto.")
+        var answer = ""
+        var tools: [String] = []
+        while let event = await iterator.next() {
+            if case .toolUse(let name, _) = event { tools.append(name) }
+            if case .finished(_, _, let text) = event { answer = text ?? ""; break }
+        }
+        print("FERRAMENTAS:", tools)
+        print("RESPOSTA:", answer)
+        let lower = answer.lowercased()
+        #expect(tools.contains("mcp__borracha__estado_do_mac"))
+        #expect(lower.contains("swap"))
+        #expect(lower.contains("arc"))
+        #expect(!lower.contains("0,3 mb")) // o erro de conversão do teste anterior
     }
 }

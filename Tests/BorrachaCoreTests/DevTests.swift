@@ -346,3 +346,24 @@ struct RealScan {
         #expect(item.reason.contains("Guarda uma cópia de .env"))
     }
 }
+
+/// Números reais deste Mac: BORRACHA_REAL_SCAN=1 swift test --filter RealMacStats
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_SCAN"] != nil))
+struct RealMacStats {
+    @Test func printStats() async {
+        func gb(_ b: Int64) -> String { b.formatted(.byteCount(style: .file)) }
+        print("== Mac:", MacStats.machineDescription())
+        if let d = MacStats.disk() {
+            print("disco: total \(gb(d.total)) · usado \(gb(d.used)) · livre \(gb(d.available)) · purgável \(gb(d.purgeable)) · livre com purgável \(gb(d.availableWithPurgeable))")
+        }
+        if let m = MacStats.memory() {
+            print("memória: total \(gb(m.total)) · apps \(gb(m.app)) · fixa \(gb(m.wired)) · comprimida \(gb(m.compressed)) · cache \(gb(m.cached)) · livre \(gb(m.free)) · swap \(gb(m.swapUsed))/\(gb(m.swapTotal)) · pressão \(m.pressure.rawValue)")
+        }
+        let cpu = CPUSampler(); _ = cpu.sample(); try? await Task.sleep(for: .seconds(1))
+        print("cpu: \(Int((cpu.sample() ?? 0) * 100))%")
+        print("bateria:", MacStats.battery().map { "\($0.level)% · carregando \($0.isCharging) · ciclos \($0.cycleCount ?? -1) · saúde \($0.healthPercent ?? -1)% · min \($0.minutesRemaining ?? -1)" } ?? "sem bateria")
+        let icloud = await MacStats.iCloud()
+        print("iCloud: conta \(icloud.accountSignedIn) · drive ligado \(icloud.driveEnabled) · fotos \(icloud.photosLibraryBytes.map(gb) ?? "sem biblioteca") · existe \(icloud.exists) · legível \(icloud.readable) · local \(gb(icloud.localBytes)) (\(icloud.localFiles)) · só na nuvem \(gb(icloud.cloudOnlyBytes)) (\(icloud.cloudOnlyFiles))")
+        for app in await MacStats.topMemoryApps(limit: 5) { print("  app:", app.name, gb(app.bytes), "\(app.processes) proc") }
+    }
+}

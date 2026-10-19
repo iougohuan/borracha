@@ -20,6 +20,59 @@ public struct AssistantSnapshot: Codable, Sendable {
         public var oQueAcontece: String? = nil
     }
 
+    /// Estado do Mac neste momento (disco, memória, CPU, bateria, iCloud). Tamanhos em bytes.
+    public struct MacEntry: Codable, Sendable, Equatable {
+        public struct Disk: Codable, Sendable, Equatable {
+            public let total: Int64, usado: Int64, livre: Int64, purgavel: Int64
+        }
+        public struct Memory: Codable, Sendable, Equatable {
+            public let total: Int64, emUso: Int64, apps: Int64, fixa: Int64, comprimida: Int64, cache: Int64, livre: Int64
+            public let swapUsado: Int64, swapTotal: Int64, pressao: String
+        }
+        public struct Battery: Codable, Sendable, Equatable {
+            public let nivel: Int, carregando: Bool, naTomada: Bool
+            public let minutosRestantes: Int?, ciclos: Int?, saudePercentual: Int?
+        }
+        public struct ICloud: Codable, Sendable, Equatable {
+            public let contaConectada: Bool, driveLigado: Bool, lido: Bool
+            public let baixadoBytes: Int64, soNaNuvemBytes: Int64, arquivosSoNaNuvem: Int
+            public let fotosNoMacBytes: Int64?
+        }
+        public struct App: Codable, Sendable, Equatable {
+            public let nome: String, bytes: Int64, processos: Int
+        }
+
+        public var modelo: String
+        public var disco: Disk?
+        public var memoria: Memory?
+        public var cpuPercentual: Int?
+        public var bateria: Battery?
+        public var icloud: ICloud?
+        public var appsQueMaisUsamMemoria: [App]
+
+        public init(modelo: String, disk: DiskStats?, memory: MemoryStats?, cpu: Double?, battery: BatteryStats?,
+                    icloud: ICloudStats?, topApps: [AppMemory]) {
+            self.modelo = modelo
+            disco = disk.map { Disk(total: $0.total, usado: $0.usedNotPurgeable, livre: $0.available, purgavel: $0.purgeable) }
+            memoria = memory.map {
+                Memory(total: $0.total, emUso: $0.used, apps: $0.app, fixa: $0.wired, comprimida: $0.compressed,
+                       cache: $0.cached, livre: $0.free, swapUsado: $0.swapUsed, swapTotal: $0.swapTotal,
+                       pressao: $0.pressure.rawValue)
+            }
+            cpuPercentual = cpu.map { Int(($0 * 100).rounded()) }
+            bateria = battery.map {
+                Battery(nivel: $0.level, carregando: $0.isCharging, naTomada: $0.isPluggedIn,
+                        minutosRestantes: $0.minutesRemaining, ciclos: $0.cycleCount, saudePercentual: $0.healthPercent)
+            }
+            self.icloud = icloud.map {
+                ICloud(contaConectada: $0.accountSignedIn, driveLigado: $0.driveEnabled, lido: $0.readable,
+                       baixadoBytes: $0.localBytes, soNaNuvemBytes: $0.cloudOnlyBytes,
+                       arquivosSoNaNuvem: $0.cloudOnlyFiles, fotosNoMacBytes: $0.photosLibraryBytes)
+            }
+            appsQueMaisUsamMemoria = topApps.map { App(nome: $0.name, bytes: $0.bytes, processos: $0.processes) }
+        }
+    }
+
     /// Uma ação já feita pelo Borracha (o Histórico do app).
     public struct HistoryEntry: Codable, Sendable, Equatable {
         public let quando: Date
@@ -61,12 +114,14 @@ public struct AssistantSnapshot: Codable, Sendable {
     public var prints: [PrintEntry]
     public var espacoPorTipo: [KindEntry]
     public var historico: [HistoryEntry]
+    public var mac: MacEntry?
 
     public init(geradoEm: Date = .now, acessoTotalAoDisco: Bool, diasParaParado: Int,
                 dev: [DevEntry] = [], arquivosParados: [FileEntry] = [],
                 prints: [PrintEntry] = [], espacoPorTipo: [KindEntry] = [],
-                historico: [HistoryEntry] = []) {
+                historico: [HistoryEntry] = [], mac: MacEntry? = nil) {
         self.historico = historico
+        self.mac = mac
         self.geradoEm = geradoEm
         self.acessoTotalAoDisco = acessoTotalAoDisco
         self.diasParaParado = diasParaParado
@@ -103,7 +158,8 @@ public struct AssistantSnapshot: Codable, Sendable {
     public static let fileLimit = 300
 
     public init(devReport: DevReport?, staleRecords: [FileRecord], screenshots: [ScreenshotSuggestion],
-                scan: ScanReport?, journal: [JournalEntry] = [], fullDiskAccess: Bool, staleDays: Int) {
+                scan: ScanReport?, journal: [JournalEntry] = [], mac: MacEntry? = nil,
+                fullDiskAccess: Bool, staleDays: Int) {
         let home = FileManager.default.homeDirectoryForCurrentUser
         self.init(
             acessoTotalAoDisco: fullDiskAccess,
@@ -132,7 +188,8 @@ public struct AssistantSnapshot: Codable, Sendable {
                 return HistoryEntry(quando: e.date, tipo: d.tipo, descricao: d.descricao, bytes: e.bytes,
                                     podeDesfazer: e.isUndoable && !e.isUndone, desfeito: e.isUndone,
                                     observacao: d.observacao)
-            }
+            },
+            mac: mac
         )
     }
 

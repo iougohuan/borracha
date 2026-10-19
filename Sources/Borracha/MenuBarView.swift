@@ -24,7 +24,9 @@ struct MenuBarView: View {
         .onAppear {
             model.refreshFullDiskAccess()
             model.assistant.prewarm()
+            model.monitor.acquire()
         }
+        .onDisappear { model.monitor.release() }
     }
 
     private var summary: some View {
@@ -47,6 +49,8 @@ struct MenuBarView: View {
             }
 
             askField
+
+            macStrip
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
@@ -225,6 +229,32 @@ struct MenuBarView: View {
                 proxy.scrollTo(id, anchor: .bottom)
             }
         }
+    }
+
+    /// Disco, memória e CPU em anéis pequenos; abre a seção Mac.
+    private var macStrip: some View {
+        let monitor = model.monitor
+        return Button {
+            WindowCoordinator.shared.showMain(section: .mac)
+        } label: {
+            HStack(spacing: 4) {
+                MiniRing(title: "Disco", fraction: monitor.disk?.usedFraction,
+                         value: monitor.disk.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
+                         tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
+                MiniRing(title: "Memória", fraction: monitor.memory?.usedFraction,
+                         value: monitor.memory.map { "\(Int(($0.usedFraction * 100).rounded()))%" } ?? "—",
+                         tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
+                MiniRing(title: "CPU", fraction: monitor.cpu,
+                         value: monitor.cpu.map { "\(Int(($0 * 100).rounded()))%" } ?? "—",
+                         tint: MacPalette.level(monitor.cpu ?? 0))
+            }
+            .padding(.vertical, 10)
+            .background(Theme.card, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(monitor.disk.map { "\($0.available.formattedBytes) livres no disco" } ?? "Seu Mac")
     }
 
     // MARK: Chat
