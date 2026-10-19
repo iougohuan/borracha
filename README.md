@@ -41,3 +41,7 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 - Plano (local-first, memória offline, open source): [docs/PLANO.md](docs/PLANO.md)
 - Visão e roadmap: [docs/VISION.md](docs/VISION.md)
 - Pesquisa de mercado: [docs/research/MacPrune-engenharia-reversa.md](docs/research/MacPrune-engenharia-reversa.md)
+
+## Licença
+
+[Apache-2.0](LICENSE). Código de terceiros e suas licenças: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
