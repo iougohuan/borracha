@@ -8,11 +8,12 @@ Limpador e organizador inteligente para macOS. Ele analisa o conteúdo dos seus 
 scripts/bundle.sh && open build/Borracha.app
 ```
 
-O ícone de borracha aparece na barra de menu, e **⌥⌘B** abre a command bar de qualquer lugar. Para ver todos os arquivos, ative **Acesso Total ao Disco** para o Borracha em Ajustes do Sistema › Privacidade e Segurança.
+O ícone de borracha aparece na barra de menu, e **⌥⌘B** abre a command bar de qualquer lugar (Tab pergunta ao Assistente). O Assistente usa o Claude Code instalado e logado neste Mac (`claude`, depois `/login`). Para ver todos os arquivos, ative **Acesso Total ao Disco** para o Borracha em Ajustes do Sistema › Privacidade e Segurança.
 
 ```bash
 swift test
-BORRACHA_REAL_SCAN=1 swift test --filter RealScan   # modo dev nos seus dados reais, só leitura
+BORRACHA_REAL_SCAN=1 swift test --filter RealScan     # modo dev nos seus dados reais, só leitura
+BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaude # conversa real com o Claude Code (usa a assinatura)
 ```
 
 Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pasta>` varre, salva um PNG de cada seção e da command bar e sai.
@@ -28,6 +29,8 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 | `Sources/BorrachaCore/ActionExecutor.swift` | Único ponto que altera o disco (mover, mandar para o Lixo, desfazer) |
 | `Sources/BorrachaCore/TimeArchive.swift` | Pasta de tempo `~/Arquivo/AAAA/MM Mês/` |
 | `Sources/BorrachaCore/Dev/` | Modo dev: worktrees, node_modules/builds, Xcode, simuladores, Docker, caches e processos |
+| `Sources/BorrachaCore/Assistant/` | Assistente: snapshot que a IA lê, servidor MCP e o provedor Claude Code |
+| `Sources/borracha-mcp/` | Executável do servidor MCP (só leitura), iniciado pelo Claude Code |
 | `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Prints, Arquivos parados, Dev, Diário) |
 
 ## Docs

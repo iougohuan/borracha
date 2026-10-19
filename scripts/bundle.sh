@@ -15,6 +15,7 @@ BIN="$(swift build -c "$CONFIG" --show-bin-path)/Borracha"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Borracha"
+cp "$(dirname "$BIN")/borracha-mcp" "$APP/Contents/MacOS/borracha-mcp"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -42,6 +43,7 @@ PLIST
 
 # Assinatura ad-hoc para rodar localmente. Para distribuir: Developer ID + notarização.
 # Atenção: a cada assinatura ad-hoc nova o macOS pode pedir o Full Disk Access de novo.
+codesign --force --sign - "$APP/Contents/MacOS/borracha-mcp"
 codesign --force --sign - "$APP"
 
 echo "Pronto: $APP"

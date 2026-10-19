@@ -6,6 +6,7 @@ import SwiftUI
 /// abrem a janela com os itens já selecionados, para você revisar e confirmar.
 struct PaletteCommand: Identifiable {
     enum Group: String, CaseIterable {
+        case ask = "Perguntar"
         case suggestions = "Sugestões"
         case actions = "Ações"
         case navigation = "Ir para"
@@ -38,7 +39,13 @@ final class CommandBarModel {
         let words = Self.fold(query).split(separator: " ").map(String.init)
         let all = Self.commands(for: app)
         guard !words.isEmpty else { return all }
-        return all.filter { command in
+        let question = query.trimmingCharacters(in: .whitespaces)
+        let ask = PaletteCommand(
+            id: "ask", group: .ask, title: "“\(question)”", subtitle: "Perguntar ao Assistente · Tab",
+            icon: "bubble.left.and.text.bubble.right", tint: Theme.accent,
+            run: { [app] in Self.ask(question, app: app) }
+        )
+        return [ask] + all.filter { command in
             let text = Self.fold(command.title + " " + command.subtitle + " " + command.group.rawValue)
             return words.allSatisfy(text.contains)
         }
@@ -59,6 +66,18 @@ final class CommandBarModel {
     func run(_ command: PaletteCommand) {
         WindowCoordinator.shared.closeCommandBar()
         command.run()
+    }
+
+    /// Tab: leva o texto digitado para o chat.
+    func askAssistant() {
+        let question = query.trimmingCharacters(in: .whitespaces)
+        WindowCoordinator.shared.closeCommandBar()
+        Self.ask(question, app: app)
+    }
+
+    static func ask(_ question: String, app: AppModel) {
+        WindowCoordinator.shared.showMain(section: .assistant)
+        if !question.isEmpty { app.assistant.send(question) }
     }
 
     static func fold(_ text: String) -> String {
@@ -195,6 +214,7 @@ final class CommandPanel: NSPanel {
             case 126: self.state.move(-1); return nil         // ↑
             case 36, 76: self.state.runHighlighted(); return nil // ↵
             case 53: self.orderOut(nil); return nil           // esc
+            case 48: self.state.askAssistant(); return nil    // tab
             default: return event
             }
         }
@@ -211,7 +231,7 @@ struct CommandBarView: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Buscar comandos e seções", text: $state.query)
+                TextField("Buscar comandos, ou perguntar ao Assistente", text: $state.query)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
@@ -261,6 +281,7 @@ struct CommandBarView: View {
             HStack(spacing: 14) {
                 Label("Borracha", systemImage: "eraser").foregroundStyle(Theme.accent)
                 Spacer()
+                HStack(spacing: 4) { Text("Perguntar"); KeyCap("Tab") }
                 HStack(spacing: 4) { Text("Abrir"); KeyCap("↵") }
                 HStack(spacing: 4) { Text("Navegar"); KeyCap("↑↓") }
                 HStack(spacing: 4) { Text("Fechar"); KeyCap("esc") }

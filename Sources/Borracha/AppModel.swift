@@ -32,11 +32,13 @@ final class AppModel {
     let archive = TimeArchive()
     let screenshotReader = ScreenshotReader()
     let dev: DevModel
+    let assistant = AssistantModel()
     private var scanTask: Task<Void, Never>?
     private var ocrTask: Task<Void, Never>?
 
     init() {
         dev = DevModel(executor: executor)
+        assistant.attach(self)
         dev.onFinish = { [weak self] in await self?.reloadJournal() }
         dev.onError = { [weak self] in self?.lastError = $0 }
         refreshFullDiskAccess()

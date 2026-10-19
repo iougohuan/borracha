@@ -1,0 +1,327 @@
+import BorrachaCore
+import SwiftUI
+
+/// Chat com a IA da própria pessoa (Claude Code), com cartão de plano revisável.
+struct AssistantView: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var inputFocused: Bool
+    @State private var confirmPlan: UUID?
+
+    var body: some View {
+        let assistant = model.assistant
+        VStack(spacing: 0) {
+            header
+            Divider()
+            switch assistant.status {
+            case .notInstalled:
+                setup(title: "Instale o Claude Code para conversar",
+                      text: "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha.",
+                      command: "curl -fsSL https://claude.ai/install.sh | bash")
+            default:
+                conversation
+            }
+            Divider()
+            composer
+        }
+        .confirmationDialog("Aplicar o plano?", isPresented: .init(
+            get: { confirmPlan != nil }, set: { if !$0 { confirmPlan = nil } }
+        )) {
+            Button("Aplicar") {
+                if let id = confirmPlan { Task { await model.assistant.apply(id) } }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Os itens marcados vão para o Lixo, são arquivados ou removidos (worktrees mantêm o branch). O que for reversível aparece no Histórico com desfazer.")
+        }
+        .onAppear { inputFocused = true }
+    }
+
+    // MARK: Cabeçalho
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Assistente").font(.title2.weight(.bold))
+                Text("A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            HStack(spacing: 6) {
+                Circle().fill(statusColor).frame(width: 8, height: 8)
+                Text("Claude · sua assinatura")
+            }
+            .font(.caption)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Theme.card, in: .capsule)
+            .overlay(Capsule().strokeBorder(Theme.cardStroke))
+            .help("Usa o Claude Code instalado neste Mac, com o login da sua conta.")
+            Button("Nova conversa", systemImage: "square.and.pencil", action: model.assistant.newConversation)
+                .disabled(model.assistant.messages.isEmpty)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+    }
+
+    private var statusColor: Color {
+        switch model.assistant.status {
+        case .ready: Theme.safe
+        case .needsLogin: Theme.review
+        case .notInstalled: .secondary
+        }
+    }
+
+    // MARK: Conversa
+
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if case .needsLogin = model.assistant.status {
+                        setupCard(title: "Entre no Claude Code",
+                                  text: "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo.",
+                                  command: "claude")
+                    }
+                    if model.assistant.messages.isEmpty {
+                        emptyState
+                    }
+                    ForEach(model.assistant.messages) { message in
+                        bubble(message).id(message.id)
+                    }
+                    if model.assistant.isRunning {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Pensando…").foregroundStyle(.secondary)
+                        }
+                        .id("running")
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
+            }
+            .onChange(of: model.assistant.messages.last?.text) {
+                withAnimation {
+                    if model.assistant.isRunning {
+                        proxy.scrollTo("running")
+                    } else if let id = model.assistant.messages.last?.id {
+                        proxy.scrollTo(id)
+                    }
+                }
+            }
+            .onChange(of: model.assistant.messages.count) {
+                if let id = model.assistant.messages.last?.id { withAnimation { proxy.scrollTo(id) } }
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Pergunte sobre o seu Mac").font(.title3.weight(.semibold))
+            if model.report == nil && model.dev.report == nil {
+                Text("Dica: rode \"Varrer tudo\" antes, para a IA ter o que olhar.")
+                    .foregroundStyle(.secondary)
+            }
+            FlowLayout(spacing: 8) {
+                ForEach(AssistantModel.suggestions, id: \.self) { suggestion in
+                    Button(suggestion) { model.assistant.send(suggestion) }
+                        .buttonStyle(.bordered)
+                        .disabled(model.assistant.isRunning)
+                }
+            }
+        }
+        .padding(.vertical, 20)
+    }
+
+    @ViewBuilder
+    private func bubble(_ message: ChatMessage) -> some View {
+        switch message.role {
+        case .user:
+            HStack {
+                Spacer(minLength: 80)
+                Text(message.text)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Theme.selectedRow, in: .rect(cornerRadius: 14))
+            }
+        case .assistant:
+            VStack(alignment: .leading, spacing: 10) {
+                if !message.text.isEmpty {
+                    Text(LocalizedStringKey(message.text))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let title = message.planTitle {
+                    PlanCard(message: message, title: title) { confirmPlan = message.id }
+                }
+            }
+        case .tools:
+            Label(message.text, systemImage: "checkmark.circle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .error:
+            Label(message.text, systemImage: "exclamationmark.triangle")
+                .font(.callout)
+                .foregroundStyle(Theme.care)
+                .textSelection(.enabled)
+        }
+    }
+
+    // MARK: Entrada
+
+    private var composer: some View {
+        @Bindable var assistant = model.assistant
+        return HStack(spacing: 10) {
+            TextField("Pergunte ou peça um plano… ex.: “o que dá para apagar dos meus projetos?”",
+                      text: $assistant.draft, axis: .vertical)
+                .textFieldStyle(.plain)
+                .lineLimit(1...5)
+                .focused($inputFocused)
+                .onSubmit { model.assistant.send() }
+                .disabled(model.assistant.status == .notInstalled)
+            if model.assistant.isRunning {
+                Button("Parar", systemImage: "stop.circle.fill", action: model.assistant.cancel)
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+            } else {
+                Button("Enviar", systemImage: "arrow.up.circle.fill") { model.assistant.send() }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundStyle(Theme.accent)
+                    .disabled(model.assistant.draft.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(12)
+        .background(Theme.card, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+        .padding(16)
+    }
+
+    // MARK: Configuração
+
+    private func setup(title: String, text: String, command: String) -> some View {
+        ScrollView {
+            setupCard(title: title, text: text, command: command).padding(24).frame(maxWidth: 640)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func setupCard(title: String, text: String, command: String) -> some View {
+        Card(padding: 20) {
+            Text(title).font(.headline)
+            Text(text).foregroundStyle(.secondary)
+            HStack {
+                Text(command).font(.callout.monospaced()).textSelection(.enabled)
+                Spacer()
+                Button("Copiar") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command, forType: .string)
+                }
+            }
+            .padding(10)
+            .background(Theme.card, in: .rect(cornerRadius: 8))
+        }
+    }
+}
+
+/// O plano que a IA propôs: a pessoa desmarca o que não quer e aplica.
+struct PlanCard: View {
+    @Environment(AppModel.self) private var model
+    let message: ChatMessage
+    let title: String
+    let onApply: () -> Void
+
+    var body: some View {
+        let checked = message.plan.filter(\.checked)
+        let bytes = checked.reduce(0) { $0 + $1.bytes }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(title).font(.callout.weight(.semibold))
+                Spacer()
+                Text(message.plan.allSatisfy(\.isReversible) ? "tudo reversível" : "tem itens sem desfazer")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(12)
+            ForEach(message.plan) { line in
+                Divider()
+                HStack(spacing: 10) {
+                    Toggle("", isOn: .init(
+                        get: { line.checked },
+                        set: { _ in model.assistant.toggle(line.id, in: message.id) }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .labelsHidden()
+                    .disabled(message.planApplied)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(line.title).lineLimit(1)
+                        if let reason = line.reason {
+                            Text(reason).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                    Spacer()
+                    RiskBadge(safety: line.safety)
+                    Text(line.bytes.formattedBytes).monospacedDigit().frame(width: 72, alignment: .trailing)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+            }
+            if message.skipped > 0 {
+                Divider()
+                Text("\(message.skipped) itens citados pela IA ficaram de fora (não encontrados ou marcados como Cuidado).")
+                    .font(.caption).foregroundStyle(.secondary).padding(12)
+            }
+            Divider()
+            HStack {
+                Text(message.planApplied ? "Aplicado. Veja o Histórico para desfazer." : "Nada acontece até você aplicar.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                if !message.planApplied {
+                    Button("Ver no Dev") {
+                        model.dev.reviewSelection(message.plan.compactMap {
+                            if case .dev(let item) = $0.target, $0.checked { return item }
+                            return nil
+                        })
+                        model.section = .dev
+                    }
+                    Button("Aplicar plano · \(bytes.formattedBytes)", action: onApply)
+                        .buttonStyle(.accent)
+                        .disabled(checked.isEmpty)
+                }
+            }
+            .padding(12)
+        }
+        .background(Theme.card, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+    }
+}
+
+/// Quebra os botões de sugestão em linhas.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, maxX: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > width { x = 0; y += rowHeight + spacing; rowHeight = 0 }
+            x += size.width + spacing
+            maxX = max(maxX, x)
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: min(maxX, width), height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX { x = bounds.minX; y += rowHeight + spacing; rowHeight = 0 }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}

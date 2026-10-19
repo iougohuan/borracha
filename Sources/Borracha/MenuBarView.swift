@@ -79,7 +79,10 @@ struct MenuBarView: View {
 
             Divider()
             HStack {
-                Text("Chat com a sua IA: em breve").font(.caption).foregroundStyle(.secondary)
+                Button("Perguntar ao Assistente") { WindowCoordinator.shared.showMain(section: .assistant) }
+                    .buttonStyle(.plain)
+                    .font(.caption)
+                    .foregroundStyle(Theme.accent)
                 Spacer()
                 Button("Sair") { NSApp.terminate(nil) }
                     .buttonStyle(.plain)

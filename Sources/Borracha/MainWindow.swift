@@ -2,12 +2,13 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, files, screenshots, dev, space, journal
+    case overview, assistant, files, screenshots, dev, space, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .assistant: "Assistente"
         case .files: "Arquivos"
         case .screenshots: "Prints"
         case .dev: "Dev"
@@ -19,6 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "square.grid.2x2"
+        case .assistant: "bubble.left.and.text.bubble.right"
         case .files: "folder"
         case .screenshots: "camera.viewfinder"
         case .dev: "chevron.left.forwardslash.chevron.right"
@@ -46,6 +48,7 @@ struct MainWindow: View {
                 }
                 switch model.section {
                 case .overview: OverviewView()
+                case .assistant: AssistantView()
                 case .files: StaleFilesView()
                 case .screenshots: ScreenshotsView()
                 case .dev: DevView()
@@ -85,7 +88,7 @@ struct MainWindow: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            Text("Chat com a sua IA chega na próxima fase")
+            Text("Tab na command bar pergunta ao Assistente")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)

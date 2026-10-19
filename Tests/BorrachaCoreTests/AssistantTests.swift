@@ -1,0 +1,149 @@
+import Foundation
+import Testing
+@testable import BorrachaCore
+
+private func object(_ line: String?) -> [String: Any] {
+    guard let line, let data = line.data(using: .utf8) else { return [:] }
+    return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+}
+
+private func toolText(_ response: [String: Any]) -> String {
+    let result = response["result"] as? [String: Any]
+    let content = result?["content"] as? [[String: Any]]
+    return content?.first?["text"] as? String ?? ""
+}
+
+@Suite struct MCPServerTests {
+    func server(with snapshot: AssistantSnapshot?) throws -> (MCPServer, Sandbox) {
+        let sb = try Sandbox()
+        let url = sb.home.appending(path: "state.json")
+        try snapshot?.write(to: url)
+        return (MCPServer(snapshotURL: url), sb)
+    }
+
+    static let sample = AssistantSnapshot(
+        acessoTotalAoDisco: true, diasParaParado: 90,
+        dev: [
+            .init(id: "wt:/a", categoria: "Git worktrees", titulo: "app · feat", detalhe: "~/app-feat",
+                  bytes: 5_000_000_000, memoriaBytes: nil, risco: "seguro", motivo: "Mergeado",
+                  acao: "remover worktree", reversivel: true),
+            .init(id: "wt:/b", categoria: "Git worktrees", titulo: "app · wip", detalhe: "~/app-wip",
+                  bytes: 1_000_000_000, memoriaBytes: nil, risco: "cuidado", motivo: "Alterações",
+                  acao: "nenhuma", reversivel: false),
+        ]
+    )
+
+    @Test func handshakeAndToolList() throws {
+        let (server, sb) = try server(with: nil); defer { sb.cleanUp() }
+        let initResponse = object(server.handle(line: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#))
+        let result = initResponse["result"] as? [String: Any]
+        #expect(result?["protocolVersion"] as? String == "2025-06-18")
+        #expect((result?["serverInfo"] as? [String: Any])?["name"] as? String == "borracha")
+        #expect(server.handle(line: #"{"jsonrpc":"2.0","method":"notifications/initialized"}"#) == nil)
+
+        let list = object(server.handle(line: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
+        let names = ((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
+        #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "propor_plano"])
+
+        let unknown = object(server.handle(line: #"{"jsonrpc":"2.0","id":3,"method":"resources/list"}"#))
+        #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)
+    }
+
+    @Test func toolsReadTheSnapshot() throws {
+        let (server, sb) = try server(with: Self.sample); defer { sb.cleanUp() }
+        let summary = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"resumo","arguments":{}}}"#)))
+        #expect(summary.contains("\"seguroBytes\":5000000000"))
+        #expect(summary.contains("\"cuidadoBytes\":1000000000"))
+
+        let safeOnly = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"listar_dev","arguments":{"risco":"seguro"}}}"#)))
+        #expect(safeOnly.contains("wt:/a") && !safeOnly.contains("wt:/b"))
+
+        let plan = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"propor_plano","arguments":{"titulo":"x","itens":[{"id":"wt:/a"}]}}}"#)))
+        #expect(plan.contains("Nada foi executado"))
+    }
+
+    @Test func withoutScanItAsksForOne() throws {
+        let (server, sb) = try server(with: nil); defer { sb.cleanUp() }
+        let response = object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"resumo","arguments":{}}}"#))
+        #expect(toolText(response).contains("Varrer tudo"))
+        #expect((response["result"] as? [String: Any])?["isError"] as? Bool == true)
+    }
+}
+
+@Suite struct ClaudeCLITests {
+    @Test func argumentsLockDownTheSession() {
+        let options = ClaudeCLI.Options(executable: URL(filePath: "/x/claude"), mcpConfig: URL(filePath: "/x/mcp.json"),
+                                        workingDirectory: URL(filePath: "/x"), resumeSessionID: "abc")
+        let args = ClaudeCLI.arguments(message: "oi", options: options)
+        func value(after flag: String) -> String? {
+            args.firstIndex(of: flag).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
+        }
+        #expect(value(after: "--tools") == "")
+        #expect(args.contains("--restricted") && args.contains("--strict-mcp-config"))
+        #expect(value(after: "--allowedTools") == "mcp__borracha")
+        #expect(value(after: "--permission-mode") == "dontAsk")
+        #expect(value(after: "--resume") == "abc")
+        #expect(!args.contains("--bare")) // --bare não usa a assinatura
+    }
+
+    @Test func parsesStreamEvents() {
+        #expect(ClaudeCLI.parse(line: #"{"type":"system","subtype":"init","session_id":"s1","mcp_servers":[{"name":"borracha","status":"connected"}]}"#)
+                == [.started(sessionID: "s1", toolsReady: true)])
+        #expect(ClaudeCLI.parse(line: #"{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Ol"}}}"#)
+                == [.textDelta("Ol")])
+        let assistant = ClaudeCLI.parse(line: #"{"type":"assistant","message":{"content":[{"type":"text","text":"Olá"},{"type":"tool_use","name":"mcp__borracha__resumo","input":{}}]}}"#)
+        #expect(assistant == [.text("Olá"), .toolUse(name: "mcp__borracha__resumo", input: "{}")])
+        #expect(ClaudeCLI.parse(line: #"{"type":"result","subtype":"success","is_error":false,"result":"ok","session_id":"s1"}"#)
+                == [.finished(sessionID: "s1", isError: false, message: "ok")])
+        #expect(ClaudeCLI.parse(line: "lixo").isEmpty)
+        #expect(ClaudeCLI.shortToolName("mcp__borracha__listar_dev") == "listar_dev")
+    }
+
+    @Test func planInputIsParsed() throws {
+        let input = try #require(try JSONSerialization.jsonObject(with: Data(
+            #"{"titulo":"Limpeza","itens":[{"id":"wt:/a","motivo":"mergeado"},{"id":"/u/x.dmg","acao":"arquivar"},{"semId":1}]}"#.utf8
+        )) as? [String: Any])
+        let plan = try #require(AssistantPlan(toolInput: input))
+        #expect(plan.titulo == "Limpeza")
+        #expect(plan.passos.map(\.id) == ["wt:/a", "/u/x.dmg"])
+        #expect(plan.passos[1].acao == "arquivar")
+        #expect(AssistantPlan(toolInput: ["itens": [[String: Any]]()]) == nil)
+    }
+}
+
+/// Teste real com o Claude Code instalado (usa um pouco da assinatura):
+/// swift build && BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaude
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_CLAUDE"] != nil))
+struct RealClaude {
+    @Test func toolsAndPlanEndToEnd() async throws {
+        let claude = try #require(ClaudeCLI.locate())
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let snapshot = sb.home.appending(path: "state.json")
+        try MCPServerTests.sample.write(to: snapshot)
+        // O helper fica ao lado do binário de testes no diretório de build.
+        let helper = Bundle.main.bundleURL.deletingLastPathComponent().appending(path: "borracha-mcp")
+        let config = sb.home.appending(path: "mcp.json")
+        try ClaudeCLI.mcpConfig(helper: helper, snapshot: snapshot).write(to: config)
+        let options = ClaudeCLI.Options(executable: claude, mcpConfig: config, workingDirectory: sb.home)
+
+        var events: [ChatEvent] = []
+        for try await event in ClaudeCLI.send(
+            "Use o resumo e o listar_dev, depois proponha um plano só com o que for seguro. Responda em uma frase.",
+            options: options
+        ) {
+            print("evento:", event)
+            events.append(event)
+        }
+        #expect(events.contains { if case .started(_, true) = $0 { true } else { false } })
+        let tools = events.compactMap { if case .toolUse(let name, let input) = $0 { (name, input) } else { nil } }
+        #expect(tools.contains { $0.0 == "mcp__borracha__resumo" || $0.0 == "mcp__borracha__listar_dev" })
+        let plan = tools.first { $0.0 == "mcp__borracha__propor_plano" }
+        #expect(plan?.1.contains("wt:/a") == true)
+        #expect(plan?.1.contains("wt:/b") == false)
+        #expect(events.contains { if case .finished(_, false, _) = $0 { true } else { false } })
+    }
+}
