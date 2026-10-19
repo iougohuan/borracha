@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const S = +(P.size || 1024);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+renderer.setPixelRatio(1); renderer.setSize(S, S);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.LinearToneMapping; renderer.toneMappingExposure = +(P.exp || 1.0);
+renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.background = P.solo ? null : new THREE.Color(P.bg || '#1d1d20');
+
+const V = +(P.ortho || 0);
+const cam = V ? new THREE.OrthographicCamera(-V, V, V, -V, 0.1, 100) : new THREE.PerspectiveCamera(+(P.fov || 24), 1, 0.1, 100);
+const camY = +(P.camy || 1.55), camZ = +(P.camz || 6.2);
+cam.position.set(0, camY, camZ); cam.lookAt(0, +(P.look || 0.05), 0);
+
+// luz principal de cima e da frente, contraluz fria e preenchimento quente
+const key = new THREE.DirectionalLight('#ffffff', +(P.key || 1.6)); key.position.set(0.15, 5, 3.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); scene.add(key);
+const rim = new THREE.DirectionalLight('#9fb8ff', 1.0); rim.position.set(3, 2, -3); scene.add(rim);
+const fill = new THREE.DirectionalLight('#ffd9cf', 0.3); fill.position.set(-3, 0.5, 2); scene.add(fill);
+// luz de cima que cai pela frente: dá o degradê de cima para baixo nas faces
+const spot = new THREE.SpotLight('#ffffff', +(P.spot || 60), 0, 0.55, 0.9, 2); spot.position.set(0, 3.2, 2.4); spot.target.position.set(0, -0.6, 0); scene.add(spot, spot.target);
+// textura fosca da borracha
+const nc = document.createElement('canvas'); nc.width = nc.height = 512; const nx = nc.getContext('2d');
+const id = nx.createImageData(512, 512); for (let i = 0; i < id.data.length; i += 4) { const v = 118 + Math.random() * 20; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+nx.putImageData(id, 0, 0); const noise = new THREE.CanvasTexture(nc); noise.wrapS = noise.wrapT = THREE.RepeatWrapping; noise.repeat.set(3, 3);
+
+// ---------- borracha ----------
+// silhueta frontal: lado vermelho com o canto de cima gasto (raio grande), lado azul reto
+const W = +(P.w || 2.3), H = +(P.h || 1.9), D = +(P.depth || 0.62), WEAR = +(P.wear || 0.42), R = 0.05, BEV = 0.045;
+function rr(shape, x0, y0, x1, y1, rTL, rTR, rBR, rBL) {
+  shape.moveTo(x0 + rBL, y0);
+  shape.lineTo(x1 - rBR, y0); if (rBR) shape.quadraticCurveTo(x1, y0, x1, y0 + rBR);
+  shape.lineTo(x1, y1 - rTR); if (rTR) shape.quadraticCurveTo(x1, y1, x1 - rTR, y1);
+  shape.lineTo(x0 + rTL, y1); if (rTL) shape.bezierCurveTo(x0 + rTL * 0.35, y1, x0, y1 - rTL * 0.35, x0, y1 - rTL);
+  shape.lineTo(x0, y0 + rBL); if (rBL) shape.quadraticCurveTo(x0, y0, x0 + rBL, y0);
+  return shape;
+}
+// uma peça só, com o canto de cima à esquerda gasto; as duas cores saem de planos de corte em x = 0
+const body = rr(new THREE.Shape(), -W / 2, 0, W / 2, H, WEAR, R * 1.4, R, R);
+const ext = { depth: D - 2 * BEV, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 10, curveSegments: 64 };
+function rubber(color, rough, plane) {
+  return new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, envMapIntensity: +(P.env || 0.55), bumpMap: noise, bumpScale: +(P.bump || 0.8), sheen: 0.35, sheenRoughness: 0.9, sheenColor: new THREE.Color('#ffffff'), clearcoat: 0.05, clearcoatRoughness: 0.7, clippingPlanes: [plane], clipShadows: true });
+}
+const geo = new THREE.ExtrudeGeometry(body, ext);
+const red = new THREE.Mesh(geo, rubber(P.red || '#E8403F', 0.62, new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0)));
+const blue = new THREE.Mesh(geo, rubber(P.blue || '#2C67FC', 0.55, new THREE.Plane(new THREE.Vector3(1, 0, 0), 0)));
+const eraser = new THREE.Group(); eraser.add(red, blue);
+[red, blue].forEach(m => { m.castShadow = true; m.receiveShadow = true; m.position.z = -D / 2 + BEV; });
+eraser.position.set(0, +(P.ey || -0.62), +(P.ez || -0.05));
+eraser.rotation.x = +(P.erx || 0);
+scene.add(eraser);
+
+// ---------- bolso ----------
+// frente do bolso: retângulo largo com recorte em U na boca
+const PW = +(P.pw || 3.2), PH = +(P.ph || 1.25), NW = +(P.nw || 1.15), ND = +(P.nd || 0.42), PB = 0.06;
+const pocket = new THREE.Shape();
+const top = PH;
+pocket.moveTo(-PW / 2, -1.6); pocket.lineTo(PW / 2, -1.6); pocket.lineTo(PW / 2, top);
+// boca em U: entra suave, desce e sobe
+const sh = 0.22;
+pocket.lineTo(NW + sh, top);
+pocket.bezierCurveTo(NW, top, NW - 0.02, top - ND * 0.25, NW * 0.86, top - ND * 0.62);
+pocket.bezierCurveTo(NW * 0.68, top - ND, NW * 0.36, top - ND, 0, top - ND);
+pocket.bezierCurveTo(-NW * 0.36, top - ND, -NW * 0.68, top - ND, -NW * 0.86, top - ND * 0.62);
+pocket.bezierCurveTo(-NW + 0.02, top - ND * 0.25, -NW, top, -NW - sh, top);
+pocket.lineTo(-PW / 2, top); pocket.lineTo(-PW / 2, -1.6);
+const pocketMat = new THREE.MeshPhysicalMaterial({ envMapIntensity: 0.7, color: P.pocket || '#2a2a2e', roughness: 0.5, metalness: 0.0, clearcoat: 0.25, clearcoatRoughness: 0.45 });
+const pg = new THREE.ExtrudeGeometry(pocket, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 12, curveSegments: 64 });
+const pm = new THREE.Mesh(pg, pocketMat); pm.position.set(0, +(P.py || -1.05), +(P.pz || 0.42)); pm.castShadow = true; pm.receiveShadow = true;
+if (!P.solo) scene.add(pm);
+
+// farelos em cima da borda do bolso, do lado gasto
+if (P.crumbs) {
+  const cm = new THREE.MeshPhysicalMaterial({ color: P.red || '#E8403F', roughness: 0.65, envMapIntensity: 0.35, bumpMap: noise, bumpScale: 0.5 });
+  const ledge = +(P.py || -1.05) + +(P.ph || 1.25) + 0.08;
+  const front = +(P.pz || 0.42) + 0.12;
+  [[-1.42, 0.05, 0.075, 0.2, 0.4], [-1.22, 0.12, 0.06, 0.15, -0.6], [-1.58, -0.02, 0.05, 0.12, 1.1], [-1.05, 0.02, 0.045, 0.1, 0.2]].forEach(([x, dz, r, len, rot]) => {
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 16), cm);
+    m.rotation.set(Math.PI / 2, 0, rot); m.position.set(x, ledge + r * 0.2, front + dz); m.castShadow = true; scene.add(m);
+  });
+}
+// parede de trás (mesma cor do fundo, sem moldura): só recebe a sombra
+const back = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: P.bg || '#1d1d20', roughness: 0.9 }));
+back.position.z = +(P.bz || -0.55); back.receiveShadow = true; if (!P.solo) scene.add(back);
+
+renderer.render(scene, cam);
+window.__done = true;
+if (P.save) {
+  fetch('/save/' + P.save, { method: 'POST', body: renderer.domElement.toDataURL('image/png') }).then(() => { document.title = 'saved'; });
+}
+</script></body></html>
