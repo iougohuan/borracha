@@ -5,8 +5,10 @@ Limpador e organizador inteligente para macOS. Ele analisa o conteúdo dos seus 
 ## Rodar
 
 ```bash
-scripts/bundle.sh && open build/Borracha.app
+scripts/install.sh
 ```
+
+Gera o app, assina com o seu certificado Apple Development e instala em `/Applications/Borracha.app`. Como o caminho e a assinatura não mudam, o Acesso Total ao Disco concedido uma vez continua valendo depois de cada atualização. (`scripts/bundle.sh` só gera em `build/`, sem instalar.)
 
 O ícone de borracha aparece na barra de menu, e **⌥⌘B** abre a command bar de qualquer lugar (Tab pergunta ao Assistente). O Assistente usa o Claude Code instalado e logado neste Mac (`claude`, depois `/login`). Para ver todos os arquivos, ative **Acesso Total ao Disco** para o Borracha em Ajustes do Sistema › Privacidade e Segurança.
 

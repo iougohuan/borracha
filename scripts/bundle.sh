@@ -41,9 +41,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Assinatura ad-hoc para rodar localmente. Para distribuir: Developer ID + notarização.
-# Atenção: a cada assinatura ad-hoc nova o macOS pode pedir o Full Disk Access de novo.
-codesign --force --sign - "$APP/Contents/MacOS/borracha-mcp"
-codesign --force --sign - "$APP"
+# Assinatura com identidade fixa: o macOS amarra as permissões (Acesso Total ao Disco)
+# à assinatura, então assinar sempre com o mesmo certificado mantém as permissões entre builds.
+# Usa BORRACHA_SIGN_ID, senão o primeiro certificado "Apple Development" do Keychain,
+# senão ad-hoc (aí as permissões são pedidas de novo a cada build).
+# Para distribuir: Developer ID + notarização.
+SIGN_ID="${BORRACHA_SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null \
+  | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
+SIGN_ID="${SIGN_ID:--}"
+codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/borracha-mcp"
+codesign --force --sign "$SIGN_ID" "$APP"
+echo "Assinado com: $([ "$SIGN_ID" = "-" ] && echo "ad-hoc" || echo "$SIGN_ID")"
 
 echo "Pronto: $APP"
