@@ -15,6 +15,20 @@ public struct AssistantSnapshot: Codable, Sendable {
         public let motivo: String
         public let acao: String
         public let reversivel: Bool
+        public var ultimoUso: Date? = nil
+        /// O que acontece de verdade ao aplicar a ação, e como desfazer.
+        public var oQueAcontece: String? = nil
+    }
+
+    /// Uma ação já feita pelo Borracha (o Histórico do app).
+    public struct HistoryEntry: Codable, Sendable, Equatable {
+        public let quando: Date
+        public let tipo: String
+        public let descricao: String
+        public let bytes: Int64
+        public let podeDesfazer: Bool
+        public let desfeito: Bool
+        public var observacao: String? = nil
     }
 
     public struct FileEntry: Codable, Sendable, Equatable {
@@ -46,10 +60,13 @@ public struct AssistantSnapshot: Codable, Sendable {
     public var arquivosParados: [FileEntry]
     public var prints: [PrintEntry]
     public var espacoPorTipo: [KindEntry]
+    public var historico: [HistoryEntry]
 
     public init(geradoEm: Date = .now, acessoTotalAoDisco: Bool, diasParaParado: Int,
                 dev: [DevEntry] = [], arquivosParados: [FileEntry] = [],
-                prints: [PrintEntry] = [], espacoPorTipo: [KindEntry] = []) {
+                prints: [PrintEntry] = [], espacoPorTipo: [KindEntry] = [],
+                historico: [HistoryEntry] = []) {
+        self.historico = historico
         self.geradoEm = geradoEm
         self.acessoTotalAoDisco = acessoTotalAoDisco
         self.diasParaParado = diasParaParado
@@ -69,7 +86,7 @@ public struct AssistantSnapshot: Codable, Sendable {
     public static let fileLimit = 300
 
     public init(devReport: DevReport?, staleRecords: [FileRecord], screenshots: [ScreenshotSuggestion],
-                scan: ScanReport?, fullDiskAccess: Bool, staleDays: Int) {
+                scan: ScanReport?, journal: [JournalEntry] = [], fullDiskAccess: Bool, staleDays: Int) {
         let home = FileManager.default.homeDirectoryForCurrentUser
         self.init(
             acessoTotalAoDisco: fullDiskAccess,
@@ -78,7 +95,8 @@ public struct AssistantSnapshot: Codable, Sendable {
                 DevEntry(id: item.id, categoria: item.category.label, titulo: item.title, detalhe: item.detail,
                          bytes: item.bytes, memoriaBytes: item.memoryBytes, risco: Self.label(item.safety),
                          motivo: item.reason, acao: Self.label(item.action),
-                         reversivel: item.action.isReversible)
+                         reversivel: item.action.isReversible, ultimoUso: item.lastActivity,
+                         oQueAcontece: Self.explain(item.action))
             },
             arquivosParados: staleRecords.sorted { $0.bytes > $1.bytes }.prefix(Self.fileLimit).map { r in
                 FileEntry(id: r.url.path, nome: r.url.lastPathComponent,
@@ -91,8 +109,54 @@ public struct AssistantSnapshot: Codable, Sendable {
             },
             espacoPorTipo: (scan?.byKind ?? [:]).sorted { $0.value.bytes > $1.value.bytes }.map {
                 KindEntry(tipo: $0.key.label, itens: $0.value.count, bytes: $0.value.bytes)
+            },
+            historico: journal.prefix(50).map { e in
+                let d = Self.describe(e)
+                return HistoryEntry(quando: e.date, tipo: d.tipo, descricao: d.descricao, bytes: e.bytes,
+                                    podeDesfazer: e.isUndoable && !e.isUndone, desfeito: e.isUndone,
+                                    observacao: d.observacao)
             }
         )
+    }
+
+    /// O que a ação faz de verdade, em palavras, para a IA responder "posso desfazer?" com certeza.
+    static func explain(_ action: DevAction) -> String {
+        switch action {
+        case .trash:
+            "Move para o Lixo do macOS. Dá para desfazer pelo Histórico do Borracha (ou restaurar pelo Finder) enquanto o Lixo não for esvaziado."
+        case .removeWorktree:
+            "Roda git worktree remove, sem --force: o git recusa se houver alterações não commitadas. O branch é mantido. O git apaga a pasta inteira, então o Borracha antes copia os arquivos que o git ignora e que não se recriam (ex.: .env) para uma cópia de segurança. Desfazer pelo Histórico recria o worktree no mesmo lugar e devolve essa cópia; node_modules e builds não voltam (é preciso reinstalar ou recompilar). Se esses arquivos forem grandes demais para a cópia, o item aparece como Cuidado e o Borracha não remove."
+        case .command(let tool, let args):
+            "Executa \(([tool] + args).joined(separator: " ")). Não tem desfazer."
+        case .terminate:
+            "Envia um pedido de encerramento (SIGTERM) ao processo; ele pode fechar sem salvar. Não tem desfazer, mas o app ou servidor pode ser aberto de novo."
+        case .none:
+            "O Borracha não faz nada com este item; é só informativo."
+        }
+    }
+
+    static func explainFile(archive: Bool) -> String {
+        archive
+            ? "Move para ~/Arquivo/AAAA/MM Mês/. Dá para desfazer pelo Histórico (volta ao lugar de origem)."
+            : "Move para o Lixo do macOS. Dá para desfazer pelo Histórico (ou restaurar pelo Finder) enquanto o Lixo não for esvaziado."
+    }
+
+    static func describe(_ e: JournalEntry) -> (tipo: String, descricao: String, observacao: String?) {
+        switch e.kind {
+        case .move:
+            return ("mover", "Moveu \(e.source.lastPathComponent) para \(e.destination.deletingLastPathComponent().lastPathComponent)", nil)
+        case .trash:
+            return ("lixo", "Mandou \(e.source.lastPathComponent) para o Lixo", nil)
+        case .rename:
+            return ("renomear", "Renomeou \(e.source.lastPathComponent) para \(e.destination.lastPathComponent)", nil)
+        case .worktreeRemove:
+            return ("worktree", e.detail ?? "Removeu um worktree",
+                    e.backupPath == nil ? nil : "Os arquivos fora do git foram guardados e voltam no desfazer.")
+        case .command:
+            return ("comando", e.detail ?? "Executou um comando", "Sem desfazer.")
+        case .terminate:
+            return ("processo", e.detail ?? "Encerrou um processo", "Sem desfazer.")
+        }
     }
 
     static func label(_ safety: DevSafety) -> String {

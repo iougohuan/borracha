@@ -43,7 +43,8 @@ private func toolText(_ response: [String: Any]) -> String {
 
         let list = object(server.handle(line: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
         let names = ((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
-        #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "propor_plano"])
+        #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "detalhes_item",
+                        "listar_historico", "propor_plano"])
 
         let unknown = object(server.handle(line: #"{"jsonrpc":"2.0","id":3,"method":"resources/list"}"#))
         #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)
@@ -63,6 +64,38 @@ private func toolText(_ response: [String: Any]) -> String {
         let plan = toolText(object(server.handle(line:
             #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"propor_plano","arguments":{"titulo":"x","itens":[{"id":"wt:/a"}]}}}"#)))
         #expect(plan.contains("Nada foi executado"))
+    }
+
+    @Test func detailsExplainWhatTheActionDoes() throws {
+        var snapshot = Self.sample
+        snapshot.dev[0] = .init(id: "wt:/a", categoria: "Git worktrees", titulo: "app · feat", detalhe: "~/app-feat",
+                                bytes: 5_000_000_000, memoriaBytes: nil, risco: "seguro", motivo: "Mergeado",
+                                acao: "remover worktree", reversivel: true,
+                                oQueAcontece: AssistantSnapshot.explain(.removeWorktree(
+                                    repo: URL(filePath: "/r"), path: URL(filePath: "/a"), ref: "feat", isBranch: true)))
+        snapshot.historico = [.init(quando: .now, tipo: "worktree", descricao: "git worktree remove · feat · guardou .env",
+                                    bytes: 1, podeDesfazer: true, desfeito: false,
+                                    observacao: "Os arquivos fora do git foram guardados e voltam no desfazer.")]
+        let (server, sb) = try server(with: snapshot); defer { sb.cleanUp() }
+
+        let details = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"detalhes_item","arguments":{"id":"wt:/a"}}}"#)))
+        #expect(details.contains("git worktree remove") && details.contains(".env") && details.contains("Desfazer pelo Histórico"))
+
+        let missing = object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"detalhes_item","arguments":{"id":"nada"}}}"#))
+        #expect((missing["result"] as? [String: Any])?["isError"] as? Bool == true)
+
+        let history = toolText(object(server.handle(line:
+            #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"listar_historico","arguments":{}}}"#)))
+        #expect(history.contains("guardou .env") && history.contains("\"podeDesfazer\":true"))
+    }
+
+    @Test func systemPromptTeachesTheApp() {
+        let prompt = ClaudeCLI.systemPrompt
+        for needle in ["Lixo", "Histórico", "git worktree remove", ".env", "NÃO têm Desfazer", "detalhes_item", "listar_historico"] {
+            #expect(prompt.contains(needle), "o prompt deveria mencionar \(needle)")
+        }
     }
 
     @Test func withoutScanItAsksForOne() throws {
@@ -169,5 +202,42 @@ struct RealClaude {
         #expect(plan?.1.contains("wt:/a") == true)
         #expect(plan?.1.contains("wt:/b") == false)
         #expect(events.contains { if case .finished(_, false, _) = $0 { true } else { false } })
+    }
+}
+
+
+/// A pergunta do print do usuário: a IA precisa saber se dá para desfazer, sem mandar conferir no app.
+/// swift build && BORRACHA_REAL_CLAUDE=1 swift test --filter RealClaudeKnowsTheApp
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BORRACHA_REAL_CLAUDE"] != nil))
+struct RealClaudeKnowsTheApp {
+    @Test func answersAboutUndoWithConfidence() async throws {
+        let claude = try #require(ClaudeCLI.locate())
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        var snapshot = MCPServerTests.sample
+        snapshot.dev[0] = .init(id: "wt:/a", categoria: "Git worktrees", titulo: "app · feat", detalhe: "~/app-feat",
+                                bytes: 5_000_000_000, memoriaBytes: nil, risco: "seguro", motivo: "Tudo já está em main.",
+                                acao: "remover worktree", reversivel: true,
+                                oQueAcontece: AssistantSnapshot.explain(.removeWorktree(
+                                    repo: URL(filePath: "/r"), path: URL(filePath: "/a"), ref: "feat", isBranch: true)))
+        let state = sb.home.appending(path: "state.json")
+        try snapshot.write(to: state)
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let helper = root.appending(path: ".build/debug/borracha-mcp")
+        let config = sb.home.appending(path: "mcp.json")
+        try ClaudeCLI.mcpConfig(helper: helper, snapshot: state).write(to: config)
+
+        let session = ClaudeSession(options: .init(executable: claude, mcpConfig: config, workingDirectory: sb.home, model: "sonnet"))
+        defer { session.stop() }
+        var iterator = session.events.makeAsyncIterator()
+        try session.send("Tenho certeza que posso apagar o worktree app · feat? E se eu me arrepender, dá para desfazer? Explique em poucas frases.")
+        var answer = ""
+        while let event = await iterator.next() {
+            if case .finished(_, _, let text) = event { answer = text ?? ""; break }
+        }
+        print("RESPOSTA:", answer)
+        let lower = answer.lowercased()
+        #expect(lower.contains("histórico") || lower.contains("historico"))
+        #expect(lower.contains("branch"))
+        #expect(!lower.contains("confira no app") && !lower.contains("não sei como o app"))
     }
 }

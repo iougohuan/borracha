@@ -13,6 +13,7 @@ public actor ActionExecutor {
         case toolNotAllowed(String)
         case commandFailed(String)
         case protectedProcess(Int32)
+        case backupTooLarge(String)
 
         public var errorDescription: String? {
             switch self {
@@ -24,6 +25,7 @@ public actor ActionExecutor {
             case .toolNotAllowed(let t): "O Borracha não executa \(t)."
             case .commandFailed(let msg): "O comando falhou: \(msg)"
             case .protectedProcess(let pid): "O processo \(pid) não pode ser encerrado pelo Borracha."
+            case .backupTooLarge(let files): "O worktree tem arquivos fora do git grandes demais para guardar (\(files)). Nada foi removido."
             }
         }
     }
@@ -34,10 +36,18 @@ public actor ActionExecutor {
 
     public let pathGuard: PathGuard
     public let journal: ActionJournal
+    /// Onde ficam as cópias dos arquivos fora do git de worktrees removidos.
+    public let backupRoot: URL
 
-    public init(pathGuard: PathGuard = PathGuard(), journal: ActionJournal = ActionJournal()) {
+    public static var defaultBackupRoot: URL {
+        URL.applicationSupportDirectory.appending(path: "Borracha/backups", directoryHint: .isDirectory)
+    }
+
+    public init(pathGuard: PathGuard = PathGuard(), journal: ActionJournal = ActionJournal(),
+                backupRoot: URL = ActionExecutor.defaultBackupRoot) {
         self.pathGuard = pathGuard
         self.journal = journal
+        self.backupRoot = backupRoot
     }
 
     /// Move `source` para dentro da pasta `directory`, criando-a se preciso.
@@ -108,12 +118,35 @@ public actor ActionExecutor {
         try pathGuard.check(path)
         let bytes = Self.size(of: path)
         let git = try Shell.require("git")
-        let r = try await Shell.run(git, ["-C", repo.path, "worktree", "remove", path.path])
-        guard r.ok else { throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines)) }
 
-        let entry = JournalEntry(id: UUID(), date: .now, kind: .worktreeRemove, source: path,
+        // `git worktree remove` apaga também o que o git ignora (ex.: .env). Guarda uma cópia
+        // do que não se recria sozinho; se não couber, não remove nada.
+        let id = UUID()
+        let inventory = await WorktreeBackup.inventory(of: path)
+        var backup: URL?
+        if !inventory.isEmpty {
+            guard inventory.fitsBackup else { throw ExecutorError.backupTooLarge(inventory.summary) }
+            let folder = backupRoot.appending(path: id.uuidString, directoryHint: .isDirectory)
+            do {
+                try WorktreeBackup.copy(inventory.entries, from: path, to: folder)
+            } catch {
+                try? FileManager.default.removeItem(at: folder)
+                throw ExecutorError.commandFailed("Não foi possível guardar a cópia de segurança: \(error.localizedDescription)")
+            }
+            backup = folder
+        }
+
+        let r = try await Shell.run(git, ["-C", repo.path, "worktree", "remove", path.path])
+        guard r.ok else {
+            if let backup { try? FileManager.default.removeItem(at: backup) }
+            throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+
+        var detail = "git worktree remove · \(isBranch ? ref : String(ref.prefix(8)))"
+        if !inventory.isEmpty { detail += " · guardou \(inventory.summary)" }
+        let entry = JournalEntry(id: id, date: .now, kind: .worktreeRemove, source: path,
                                  destination: repo, bytes: bytes, gitRef: ref, gitRefIsBranch: isBranch,
-                                 detail: "git worktree remove · \(isBranch ? ref : String(ref.prefix(8)))")
+                                 detail: detail, backupPath: backup)
         try await journal.append(entry)
         return entry
     }
@@ -169,6 +202,12 @@ public actor ActionExecutor {
         args += [entry.source.path, ref]
         let r = try await Shell.run(git, args)
         guard r.ok else { throw ExecutorError.commandFailed(r.stderr.trimmingCharacters(in: .whitespacesAndNewlines)) }
+
+        // Devolve os arquivos fora do git (ex.: .env); a cópia só é apagada depois de tudo voltar.
+        if let backup = entry.backupPath, FileManager.default.fileExists(atPath: backup.path) {
+            try WorktreeBackup.copy(WorktreeBackup.entries(in: backup), from: backup, to: entry.source)
+            try? FileManager.default.removeItem(at: backup)
+        }
         try await journal.markUndone(entry.id)
     }
 

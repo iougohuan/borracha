@@ -90,9 +90,11 @@ enum WorktreeProbe {
             git, ["-C", repo.path, "merge-base", "--is-ancestor", wt.head, main.head]
         ))?.ok ?? false
         let days = DevFormat.daysAgo(lastCommit, now: now) ?? 0
+        // Arquivos que o git ignora e que não se recriam (ex.: .env) somem junto com o worktree.
+        let loose = await WorktreeBackup.inventory(of: wt.path)
 
-        let safety: DevSafety
-        let reason: String
+        var safety: DevSafety
+        var reason: String
         var action = DevAction.removeWorktree(repo: repo, path: wt.path,
                                               ref: wt.branch ?? wt.head, isBranch: wt.branch != nil)
         if wt.isLocked {
@@ -103,6 +105,10 @@ enum WorktreeProbe {
             safety = .care
             reason = "\(changes == 1 ? "1 alteração não commitada" : "\(changes) alterações não commitadas"). Faça commit ou descarte antes de remover."
             action = .none
+        } else if !loose.isEmpty && !loose.fitsBackup {
+            safety = .care
+            reason = "Tem arquivos fora do git grandes demais para guardar (\(loose.summary)). Copie o que importa antes de remover."
+            action = .none
         } else if merged {
             safety = .safe
             reason = "Tudo já está em \(mainName). O branch é mantido."
@@ -112,6 +118,10 @@ enum WorktreeProbe {
         } else {
             safety = .review
             reason = "Branch ativo (último commit há \(days) dias). O branch é mantido."
+        }
+
+        if !loose.isEmpty, action.isActionable {
+            reason += " Guarda uma cópia de \(loose.summary) e devolve no desfazer."
         }
 
         return DevItem(

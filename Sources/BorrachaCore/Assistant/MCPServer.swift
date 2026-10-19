@@ -78,6 +78,21 @@ public struct MCPServer {
             return json(Array(snapshot.arquivosParados.prefix(limit)))
         case "listar_prints":
             return json(Array(snapshot.prints.prefix(limit)))
+        case "listar_historico":
+            return json(Array(snapshot.historico.prefix(limit)))
+        case "detalhes_item":
+            let id = args["id"] as? String ?? ""
+            if let item = snapshot.dev.first(where: { $0.id == id }) { return json(item) }
+            if let file = snapshot.arquivosParados.first(where: { $0.id == id }) {
+                return json([
+                    "nome": file.nome, "pasta": file.pasta, "tipo": file.tipo, "bytes": file.bytes,
+                    "ultimoUso": file.ultimoUso.map { ISO8601DateFormatter().string(from: $0) } ?? "desconhecido",
+                    "arquivar": AssistantSnapshot.explainFile(archive: true),
+                    "lixo": AssistantSnapshot.explainFile(archive: false),
+                ] as [String: Any])
+            }
+            if let print = snapshot.prints.first(where: { $0.id == id }) { return json(print) }
+            return text("Nenhum item com o id \(id) na última varredura.", isError: true)
         default:
             return text("Ferramenta desconhecida: \(name)", isError: true)
         }
@@ -154,6 +169,20 @@ public struct MCPServer {
         [
             "name": "listar_prints",
             "description": "Capturas de tela com o nome e o tema que o Borracha sugere (via OCR local).",
+            "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
+        ],
+        [
+            "name": "detalhes_item",
+            "description": "Detalhes de um item pelo id (de listar_dev, listar_arquivos_parados ou listar_prints): risco, motivo, último uso e, principalmente, o que a ação faz de verdade e como desfazer. Use antes de responder se algo é seguro ou reversível.",
+            "inputSchema": [
+                "type": "object",
+                "required": ["id"],
+                "properties": ["id": ["type": "string"]],
+            ],
+        ],
+        [
+            "name": "listar_historico",
+            "description": "Ações que o Borracha já executou (mais recentes primeiro): o que foi feito, quando, quanto espaço e se ainda dá para desfazer pelo Histórico do app.",
             "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
         ],
         [

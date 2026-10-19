@@ -247,3 +247,102 @@ struct RealScan {
         }
     }
 }
+
+
+@Suite struct WorktreeBackupTests {
+    /// Repositório com um worktree `feat` já criado, e `.env`, `node_modules` e `.big` ignorados.
+    func makeRepo(_ sb: Sandbox) async throws -> (repo: URL, worktree: URL) {
+        let repo = sb.home.appending(path: "code/app")
+        try sb.file("code/app/.gitignore", bytes: 0)
+        try Data(".env\n.env.*\nnode_modules/\n.big\n".utf8).write(to: repo.appending(path: ".gitignore"))
+        try sb.file("code/app/README.md")
+        try await git(["init", "-q", "-b", "main"], in: repo)
+        try await git(["add", "."], in: repo)
+        try await git(["commit", "-q", "-m", "init"], in: repo)
+        let wt = sb.home.appending(path: "code/app-feat")
+        try await git(["worktree", "add", "-q", "-b", "feat", wt.path], in: repo)
+        return (repo, wt)
+    }
+
+    @Test func inventoryKeepsSecretsAndSkipsRegenerableFolders() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let (_, wt) = try await makeRepo(sb)
+        try Data("SEGREDO=1".utf8).write(to: wt.appending(path: ".env"))
+        try Data("A=1".utf8).write(to: wt.appending(path: ".env.local"))
+        try FileManager.default.createDirectory(at: wt.appending(path: "node_modules/x"), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: wt.appending(path: "node_modules/x/a.js"))
+
+        let inventory = await WorktreeBackup.inventory(of: wt)
+        #expect(Set(inventory.entries) == [".env", ".env.local"])
+        #expect(inventory.fitsBackup)
+        #expect(inventory.summary == ".env, .env.local")
+    }
+
+    @Test func removeKeepsADotEnvCopyAndUndoBringsItBack() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let (repo, wt) = try await makeRepo(sb)
+        try Data("SEGREDO=1".utf8).write(to: wt.appending(path: ".env"))
+        try FileManager.default.createDirectory(at: wt.appending(path: "node_modules"), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: wt.appending(path: "node_modules/a.js"))
+
+        let backups = sb.home.appending(path: "backups")
+        let executor = ActionExecutor(pathGuard: PathGuard(home: sb.home),
+                                      journal: ActionJournal(fileURL: sb.home.appending(path: "j.json")),
+                                      backupRoot: backups)
+        let entry = try await executor.removeWorktree(repo: repo, path: wt, ref: "feat", isBranch: true)
+
+        #expect(!FileManager.default.fileExists(atPath: wt.path))
+        let backup = try #require(entry.backupPath)
+        #expect(try String(contentsOf: backup.appending(path: ".env"), encoding: .utf8) == "SEGREDO=1")
+        #expect(!FileManager.default.fileExists(atPath: backup.appending(path: "node_modules").path))
+        #expect(entry.detail?.contains("guardou .env") == true)
+
+        try await executor.undo(entry)
+        #expect(try String(contentsOf: wt.appending(path: ".env"), encoding: .utf8) == "SEGREDO=1")
+        #expect(FileManager.default.fileExists(atPath: wt.appending(path: "README.md").path))
+        #expect(!FileManager.default.fileExists(atPath: wt.appending(path: "node_modules").path)) // reinstala
+        #expect(!FileManager.default.fileExists(atPath: backup.path)) // cópia some depois de devolvida
+    }
+
+    @Test func removeWithoutLooseFilesNeedsNoBackup() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let (repo, wt) = try await makeRepo(sb)
+        let executor = ActionExecutor(pathGuard: PathGuard(home: sb.home),
+                                      journal: ActionJournal(fileURL: sb.home.appending(path: "j.json")),
+                                      backupRoot: sb.home.appending(path: "backups"))
+        let entry = try await executor.removeWorktree(repo: repo, path: wt, ref: "feat", isBranch: true)
+        #expect(entry.backupPath == nil)
+    }
+
+    @Test func tooLargeLooseFilesBlockTheRemovalAndTheProbeSaysCare() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let (repo, wt) = try await makeRepo(sb)
+        try Data(repeating: 0x41, count: Int(WorktreeBackup.maxBytes) + 4_000_000).write(to: wt.appending(path: ".big"))
+
+        let executor = ActionExecutor(pathGuard: PathGuard(home: sb.home),
+                                      journal: ActionJournal(fileURL: sb.home.appending(path: "j.json")),
+                                      backupRoot: sb.home.appending(path: "backups"))
+        await #expect(throws: ActionExecutor.ExecutorError.self) {
+            try await executor.removeWorktree(repo: repo, path: wt, ref: "feat", isBranch: true)
+        }
+        #expect(FileManager.default.fileExists(atPath: wt.appending(path: ".big").path)) // nada foi removido
+
+        let found = ProjectProbe.scan(home: sb.home)
+        let result = await WorktreeProbe.scan(repos: found.repos, home: sb.home)
+        let item = try #require(result.items.first { $0.title == "app · feat" })
+        #expect(item.safety == .care)
+        #expect(item.action == .none)
+        #expect(item.reason.contains("grandes demais"))
+    }
+
+    @Test func probeMentionsWhatItWillKeep() async throws {
+        let sb = try Sandbox(); defer { sb.cleanUp() }
+        let (_, wt) = try await makeRepo(sb)
+        try Data("SEGREDO=1".utf8).write(to: wt.appending(path: ".env"))
+        let found = ProjectProbe.scan(home: sb.home)
+        let result = await WorktreeProbe.scan(repos: found.repos, home: sb.home)
+        let item = try #require(result.items.first { $0.title == "app · feat" })
+        #expect(item.safety == .safe)
+        #expect(item.reason.contains("Guarda uma cópia de .env"))
+    }
+}

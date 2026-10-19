@@ -30,6 +30,8 @@ public struct JournalEntry: Codable, Sendable, Identifiable, Equatable {
     public var gitRefIsBranch: Bool? = nil
     /// Texto para o diário: o comando executado ou o processo encerrado.
     public var detail: String? = nil
+    /// Cópia dos arquivos fora do git de um worktree removido (ex.: `.env`); o desfazer a devolve.
+    public var backupPath: URL? = nil
 
     public var isUndone: Bool { undoneAt != nil }
 

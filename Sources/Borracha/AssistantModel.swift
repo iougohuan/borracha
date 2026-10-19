@@ -215,7 +215,8 @@ final class AssistantModel {
     private func writeSnapshot(_ app: AppModel) throws {
         try AssistantSnapshot(
             devReport: app.dev.report, staleRecords: app.staleRecords, screenshots: app.screenshots,
-            scan: app.report, fullDiskAccess: app.fullDiskAccess == .granted, staleDays: app.staleDays
+            scan: app.report, journal: app.journal, fullDiskAccess: app.fullDiskAccess == .granted,
+            staleDays: app.staleDays
         ).write(to: AssistantSnapshot.defaultURL)
     }
 
@@ -326,6 +327,8 @@ final class AssistantModel {
         case "listar_dev": "Olhando os itens do Dev"
         case "listar_arquivos_parados": "Olhando os arquivos parados"
         case "listar_prints": "Olhando os prints"
+        case "detalhes_item": "Conferindo os detalhes do item"
+        case "listar_historico": "Olhando o histórico de ações"
         case MCPServer.proposePlanTool: "Montando o plano"
         default: "Consultando \(tool)"
         }
