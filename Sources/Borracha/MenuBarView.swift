@@ -20,6 +20,7 @@ struct MenuBarView: View {
             }
         }
         .tint(Theme.accent)
+        .preferredColorScheme(.dark)
         .onAppear {
             model.refreshFullDiskAccess()
             model.assistant.prewarm()
@@ -30,7 +31,7 @@ struct MenuBarView: View {
         let dev = model.dev.report
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: "eraser.fill").foregroundStyle(Theme.accent)
+                Image(nsImage: MenuBarGlyph.image).renderingMode(.template).foregroundStyle(Theme.accentText)
                 Text("Borracha").font(.headline)
                 Spacer()
                 if model.isBusy {
@@ -80,7 +81,7 @@ struct MenuBarView: View {
                 } label: {
                     Text("Abrir janela").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.pill)
                 .controlSize(.large)
             }
 
@@ -195,7 +196,7 @@ struct MenuBarView: View {
                         Image(systemName: "arrow.up.circle.fill").font(.title2)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityLabel("Enviar")
                 }
@@ -233,7 +234,7 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 TextField("Pergunte ao Borracha…", text: $question)
                     .textFieldStyle(.plain)
                     .focused($questionFocused)
@@ -244,14 +245,14 @@ struct MenuBarView: View {
                     Image(systemName: "arrow.up.circle.fill").font(.title2)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityLabel("Enviar pergunta")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 11)
-            .background(Theme.accent.opacity(0.10), in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent.opacity(0.45)))
+            .glass(cornerRadius: 12)
+            .bicolorBorder(cornerRadius: 12, lineWidth: 1.2)
 
             if model.assistant.messages.isEmpty {
                 HStack(spacing: 6) {
@@ -268,7 +269,7 @@ struct MenuBarView: View {
                         Image(systemName: "chevron.right")
                     }
                     .font(.caption)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 }
                 .buttonStyle(.plain)
             }
@@ -284,8 +285,7 @@ struct MenuBarView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
-                .background(Theme.card, in: .capsule)
-                .overlay(Capsule().strokeBorder(Theme.cardStroke))
+                .glass(cornerRadius: 999)
         }
         .buttonStyle(.plain)
     }
@@ -310,8 +310,7 @@ struct MenuBarView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Theme.card, in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+            .glass(cornerRadius: 12)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -326,6 +325,7 @@ struct FullDiskAccessBanner: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Acesso Total ao Disco desligado", systemImage: "lock.shield")
                 .font(.callout.weight(.semibold))
+                .foregroundStyle(Theme.review)
             if !compact {
                 Text("Sem essa permissão o Borracha só vê parte dos arquivos. Ative em Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco e volte aqui.")
                     .font(.callout)
@@ -335,10 +335,11 @@ struct FullDiskAccessBanner: View {
                 Button("Abrir Ajustes", action: model.openFullDiskAccessSettings)
                 Button("Verificar de novo", action: model.refreshFullDiskAccess)
             }
+            .buttonStyle(.pill)
             .controlSize(.small)
         }
-        .padding(10)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.review.opacity(0.12), in: .rect(cornerRadius: 8))
+        .glass(cornerRadius: 14, fill: Theme.review.opacity(0.10))
     }
 }

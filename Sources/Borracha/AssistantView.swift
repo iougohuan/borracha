@@ -63,7 +63,7 @@ struct AssistantView: View {
                 .font(.caption)
             }
             .menuStyle(.button)
-            .buttonStyle(.bordered)
+            .buttonStyle(.pill)
             .fixedSize()
             .help("Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.")
             Button("Nova conversa", systemImage: "square.and.pencil", action: model.assistant.newConversation)
@@ -135,7 +135,7 @@ struct AssistantView: View {
             FlowLayout(spacing: 8) {
                 ForEach(AssistantModel.suggestions, id: \.self) { suggestion in
                     Button(suggestion) { model.assistant.send(suggestion) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.pill)
                         .disabled(model.assistant.isRunning)
                 }
             }
@@ -163,14 +163,14 @@ struct AssistantView: View {
                 Button("Enviar", systemImage: "arrow.up.circle.fill") { model.assistant.send() }
                     .labelStyle(.iconOnly)
                     .font(.title2)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .disabled(model.assistant.draft.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
         .buttonStyle(.plain)
         .padding(12)
-        .background(Theme.card, in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+        .glass(cornerRadius: 14)
+        .bicolorBorder(cornerRadius: 14, lineWidth: 1.2)
         .padding(16)
     }
 
@@ -326,8 +326,7 @@ struct PlanCard: View {
             }
             .padding(12)
         }
-        .background(Theme.card, in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardStroke))
+        .glass(cornerRadius: 12)
     }
 }
 

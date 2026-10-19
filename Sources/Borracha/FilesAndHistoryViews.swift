@@ -22,8 +22,10 @@ struct StaleFilesView: View {
                 Button("Arquivar por data") {
                     Task { await model.archiveByDate(selected); selection.removeAll() }
                 }
+                .buttonStyle(.accent)
                 .disabled(selected.isEmpty)
                 Button("Mover para o Lixo", role: .destructive) { confirmTrash = true }
+                    .buttonStyle(.pill)
                     .disabled(selected.isEmpty)
             }
             .padding()
@@ -42,6 +44,7 @@ struct StaleFilesView: View {
                     Text(r.url.deletingLastPathComponent().lastPathComponent).foregroundStyle(.secondary)
                 }.width(110)
             }
+            .scrollContentBackground(.hidden)
             .contextMenu(forSelectionType: FileRecord.ID.self) { ids in
                 if let first = records.first(where: { ids.contains($0.id) }) {
                     Button("Mostrar no Finder") { model.revealInFinder(first.url) }
@@ -88,7 +91,7 @@ struct JournalView: View {
         List(model.journal) { entry in
             HStack(alignment: .firstTextBaseline) {
                 Image(systemName: icon(for: entry.kind))
-                    .foregroundStyle(entry.kind == .trash ? .red : .blue)
+                    .foregroundStyle(entry.kind == .trash ? Theme.care : Theme.accentText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title(for: entry)).fontWeight(.medium)
                     Text(detail(for: entry))
@@ -98,9 +101,8 @@ struct JournalView: View {
                         .truncationMode(.middle)
                 }
                 Spacer()
-                Text(entry.bytes.formattedBytes).foregroundStyle(.secondary)
-                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption).foregroundStyle(.secondary)
+                MonoLabel(entry.bytes.formattedBytes)
+                MonoLabel(entry.date.formatted(date: .abbreviated, time: .shortened))
                 if entry.isUndone {
                     Text("Desfeito").font(.caption).foregroundStyle(.secondary)
                 } else if !entry.isUndoable {
@@ -108,11 +110,13 @@ struct JournalView: View {
                         .help("Comandos de ferramentas e processos encerrados não podem ser desfeitos.")
                 } else {
                     Button("Desfazer") { Task { await model.undo(entry) } }
+                        .buttonStyle(.pill)
                         .controlSize(.small)
                 }
             }
             .opacity(entry.isUndone ? 0.5 : 1)
         }
+        .scrollContentBackground(.hidden)
         .overlay {
             if model.journal.isEmpty {
                 ContentUnavailableView("Nenhuma ação ainda", systemImage: "book.closed",

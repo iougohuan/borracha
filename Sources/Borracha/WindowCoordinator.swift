@@ -85,6 +85,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             window.toolbar = NSToolbar(identifier: "main")
             window.toolbarStyle = .unified
             window.titlebarAppearsTransparent = true
+            window.appearance = NSAppearance(named: .darkAqua)
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: 1180, height: 760))
             window.contentMinSize = NSSize(width: 900, height: 600)

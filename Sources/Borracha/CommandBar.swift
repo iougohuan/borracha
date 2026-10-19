@@ -42,7 +42,7 @@ final class CommandBarModel {
         let question = query.trimmingCharacters(in: .whitespaces)
         let ask = PaletteCommand(
             id: "ask", group: .ask, title: "“\(question)”", subtitle: "Perguntar ao Assistente · Tab",
-            icon: "bubble.left.and.text.bubble.right", tint: Theme.accent,
+            icon: "bubble.left.and.text.bubble.right", tint: Theme.accentText,
             run: { [app] in Self.ask(question, app: app) }
         )
         return [ask] + all.filter { command in
@@ -124,7 +124,7 @@ final class CommandBarModel {
             list.append(PaletteCommand(
                 id: "scan-dev", group: .suggestions, title: "Escanear modo dev",
                 subtitle: "Worktrees, node_modules, Xcode, Docker e processos",
-                icon: "chevron.left.forwardslash.chevron.right", tint: Theme.accent,
+                icon: "chevron.left.forwardslash.chevron.right", tint: Theme.accentText,
                 run: { app.dev.scan(); open(.dev) }
             ))
         }
@@ -142,13 +142,13 @@ final class CommandBarModel {
             list.append(PaletteCommand(
                 id: "prints", group: .suggestions, title: "Organizar prints",
                 subtitle: "\(app.screenshots.count) com nome sugerido",
-                icon: "camera.viewfinder", tint: Theme.accent, run: { open(.screenshots) }
+                icon: "camera.viewfinder", tint: Theme.accentText, run: { open(.screenshots) }
             ))
         }
 
         list.append(PaletteCommand(id: "scan-all", group: .actions, title: "Varrer tudo",
                                    subtitle: "Arquivos e modo dev", icon: "arrow.clockwise",
-                                   tint: Theme.accent, run: { app.scanAll(); open(.overview) }))
+                                   tint: Theme.accentText, run: { app.scanAll(); open(.overview) }))
         list.append(PaletteCommand(id: "fda", group: .actions, title: "Abrir ajustes de Acesso Total ao Disco",
                                    icon: "lock.shield", run: app.openFullDiskAccessSettings))
         for item in SidebarItem.allCases {
@@ -178,6 +178,7 @@ final class CommandPanel: NSPanel {
         isMovableByWindowBackground = true
         hidesOnDeactivate = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        appearance = NSAppearance(named: .darkAqua)
         contentView = NSHostingView(rootView: CommandBarView(state: state).environment(model))
     }
 
@@ -254,9 +255,7 @@ struct CommandBarView: View {
                         ForEach(PaletteCommand.Group.allCases, id: \.self) { group in
                             let rows = results.enumerated().filter { $0.element.group == group }
                             if !rows.isEmpty {
-                                Text(group.rawValue.uppercased())
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
+                                MonoLabel(group.rawValue)
                                     .padding(.horizontal, 12)
                                     .padding(.top, 10)
                                     .padding(.bottom, 4)
@@ -285,7 +284,10 @@ struct CommandBarView: View {
 
             Divider()
             HStack(spacing: 14) {
-                Label("Borracha", systemImage: "eraser").foregroundStyle(Theme.accent)
+                HStack(spacing: 6) {
+                    Image(nsImage: MenuBarGlyph.image).renderingMode(.template).foregroundStyle(Theme.accentText)
+                    MonoLabel("Borracha")
+                }
                 Spacer()
                 HStack(spacing: 4) { Text("Perguntar"); KeyCap("Tab") }
                 HStack(spacing: 4) { Text("Abrir"); KeyCap("↵") }
@@ -298,8 +300,10 @@ struct CommandBarView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 680, height: 460)
-        .background(.regularMaterial, in: .rect(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.cardStroke))
+        .background(.ultraThinMaterial, in: .rect(cornerRadius: 18))
+        .background(Theme.canvas.opacity(0.75), in: .rect(cornerRadius: 18))
+        .bicolorBorder(cornerRadius: 18)
+        .preferredColorScheme(.dark)
         .tint(Theme.accent)
         .onAppear { focused = true }
         .onChange(of: state.presentation) { focused = true }

@@ -17,7 +17,7 @@ struct BorrachaApp: App {
             MenuBarView()
                 .environment(model)
         } label: {
-            Image(systemName: "eraser")
+            Image(nsImage: MenuBarGlyph.image)
         }
         .menuBarExtraStyle(.window)
     }

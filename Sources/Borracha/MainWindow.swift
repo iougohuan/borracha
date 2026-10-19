@@ -57,8 +57,10 @@ struct MainWindow: View {
                 }
             }
             .navigationTitle(model.section.title)
+            .background(AmbientBackground())
         }
         .tint(Theme.accent)
+        .preferredColorScheme(.dark)
         .alert("Algo deu errado", isPresented: .init(
             get: { model.lastError != nil },
             set: { if !$0 { model.lastError = nil } }
@@ -77,14 +79,16 @@ struct MainWindow: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                    Text("Perguntar ao Borracha").lineLimit(1)
+                        .foregroundStyle(Theme.accentText)
+                    Text("Perguntar").lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.onAccent)
+                .foregroundStyle(.primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(Theme.accent, in: .rect(cornerRadius: 10))
+                .glass(cornerRadius: 12)
+                .bicolorBorder(cornerRadius: 12, lineWidth: 1.2)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)

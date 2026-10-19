@@ -67,8 +67,7 @@ struct DevView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Theme.card, in: .rect(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.cardStroke))
+                .glass(cornerRadius: 8)
                 Button("Escanear de novo", systemImage: "arrow.clockwise", action: dev.scan)
                     .disabled(dev.isScanning)
             }
@@ -130,6 +129,7 @@ struct DevView: View {
             }
         }
         .listStyle(.inset)
+        .scrollContentBackground(.hidden)
         .overlay {
             if items.isEmpty {
                 ContentUnavailableView("Nada aqui", systemImage: "checkmark.seal",

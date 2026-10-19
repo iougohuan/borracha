@@ -20,37 +20,50 @@ struct ScreenshotsView: View {
                     Text("Lendo prints \(model.screenshotsRead)/\(model.screenshotsToRead)…")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("\(model.screenshots.count) prints · \(groups.count) grupos")
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Text("\(model.screenshots.count) prints · \(groups.count) grupos")
+                            .foregroundStyle(.secondary)
+                        HStack(spacing: 5) {
+                            Circle().fill(Theme.safe).frame(width: 6, height: 6)
+                                .shadow(color: Theme.safe, radius: 4)
+                            MonoLabel("lido no seu Mac")
+                        }
+                    }
                 }
                 Spacer()
                 Button("Organizar todos") { pending = model.screenshots }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.accent)
                     .disabled(model.screenshots.isEmpty || model.isReadingScreenshots)
             }
             .padding()
 
-            List {
-                ForEach(groups) { group in
-                    Section {
-                        ForEach(group.items) { item in
-                            ScreenshotRow(item: item,
-                                          apply: { pending = [item] },
-                                          ignore: { model.ignore([item]) })
+            ScrollView {
+                LazyVStack(spacing: 14) {
+                    ForEach(groups) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                Text(group.day.formatted(.dateTime.day().month(.abbreviated)))
+                                    .fontWeight(.semibold)
+                                Text("·").foregroundStyle(.secondary)
+                                Text(group.theme).fontWeight(.semibold)
+                                Spacer()
+                                MonoLabel("\(group.items.count) · \(group.bytes.formattedBytes)")
+                                Button("Organizar grupo") { pending = group.items }
+                                    .buttonStyle(.pill)
+                                    .controlSize(.small)
+                            }
+                            ForEach(group.items) { item in
+                                ScreenshotRow(item: item,
+                                              apply: { pending = [item] },
+                                              ignore: { model.ignore([item]) })
+                            }
                         }
-                    } header: {
-                        HStack {
-                            Text(group.day.formatted(date: .abbreviated, time: .omitted))
-                            Text("·")
-                            Text(group.theme).fontWeight(.semibold)
-                            Text("\(group.items.count) · \(group.bytes.formattedBytes)")
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Button("Organizar grupo") { pending = group.items }
-                                .controlSize(.small)
-                        }
+                        .padding(14)
+                        .glass()
                     }
                 }
+                .padding(.horizontal)
+                .padding(.bottom)
             }
         }
         .confirmationDialog(dialogTitle, isPresented: .init(
@@ -101,16 +114,17 @@ private struct ScreenshotRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.suggestedName).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
                 Text(item.record.url.lastPathComponent)
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary)
                     .lineLimit(1).truncationMode(.middle)
             }
             .help(item.record.url.path)
             Spacer()
-            Text(item.record.bytes.formattedBytes).foregroundStyle(.secondary)
-            Button("Aplicar", action: apply).controlSize(.small)
-            Button("Ignorar", action: ignore).controlSize(.small)
+            MonoLabel(item.record.bytes.formattedBytes)
+            Button("Ignorar", action: ignore).buttonStyle(.pill).controlSize(.small)
+            Button("Aplicar", action: apply).buttonStyle(.pill).controlSize(.small)
         }
-        .padding(.vertical, 2)
+        .padding(7)
+        .glass(cornerRadius: 12, fill: Color.primary.opacity(0.035))
         .contextMenu {
             Button("Mostrar no Finder") { model.revealInFinder(item.record.url) }
         }
