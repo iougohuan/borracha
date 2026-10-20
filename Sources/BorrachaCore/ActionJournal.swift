@@ -35,6 +35,12 @@ public struct JournalEntry: Codable, Sendable, Identifiable, Equatable {
 
     public var isUndone: Bool { undoneAt != nil }
 
+    /// A regra automática que fez isso (`save:pdf`), se foi o Borracha agindo sozinho.
+    public var automaticRuleID: String? {
+        guard let detail, detail.hasPrefix("auto:") else { return nil }
+        return String(detail.dropFirst("auto:".count))
+    }
+
     public var isUndoable: Bool {
         switch kind {
         case .move, .trash, .rename, .worktreeRemove: true

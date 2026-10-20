@@ -21,6 +21,7 @@ struct MemoryView: View {
                         sourcesCard
                         foldersCard
                         rulesCard
+                        autoRulesCard
                         activityCard
                         appsCard
                     }
@@ -183,6 +184,38 @@ struct MemoryView: View {
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     Button("Apagar regra", systemImage: "trash") { memory.deleteRule(rule) }
                         .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// O que o Borracha faz sozinho porque a pessoa pediu ("Sempre fazer isso").
+    private var autoRulesCard: some View {
+        let memory = model.memory
+        return Card(padding: 20) {
+            GroupLabel("Faz sozinho", icon: "bolt")
+            if memory.autoRules.isEmpty && memory.mutedTopics.isEmpty {
+                Text("Nada automático. Quando o Borracha sugerir algo que você sempre faz, o botão \"Sempre fazer isso\" liga uma regra aqui. Tudo que ele fizer sozinho aparece no Histórico, com Desfazer.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            ForEach(memory.autoRules) { rule in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "bolt").frame(width: 22).foregroundStyle(Theme.accentText)
+                    Text(rule.text).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        .opacity(rule.enabled ? 1 : 0.45)
+                    Spacer()
+                    Toggle("Ligada", isOn: .init(get: { rule.enabled }, set: { memory.setAutoRule(rule.id, enabled: $0) }))
+                        .toggleStyle(.switch).labelsHidden().controlSize(.small)
+                    Button("Apagar regra", systemImage: "trash") { memory.deleteAutoRule(rule.id) }
+                        .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                }
+            }
+            ForEach(memory.mutedTopics.sorted(), id: \.self) { topic in
+                HStack(spacing: 12) {
+                    Image(systemName: "eye.slash").frame(width: 22).foregroundStyle(.secondary)
+                    Text("Nunca sugerir: \(topic)").font(.callout)
+                    Spacer()
+                    Button("Voltar a sugerir") { memory.unmute(topic) }.buttonStyle(.pill).controlSize(.small)
                 }
             }
         }

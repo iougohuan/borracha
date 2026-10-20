@@ -275,9 +275,11 @@ public struct AssistantSnapshot: Codable, Sendable {
     static func describe(_ e: JournalEntry) -> (tipo: String, descricao: String, observacao: String?) {
         switch e.kind {
         case .move:
-            return ("mover", "Moveu \(e.source.lastPathComponent) para \(e.destination.deletingLastPathComponent().lastPathComponent)", nil)
+            return ("mover", "Moveu \(e.source.lastPathComponent) para \(e.destination.deletingLastPathComponent().lastPathComponent)",
+                    e.automaticRuleID == nil ? nil : "Feito sozinho por uma regra automática que a pessoa ligou.")
         case .trash:
-            return ("lixo", "Mandou \(e.source.lastPathComponent) para o Lixo", nil)
+            return ("lixo", "Mandou \(e.source.lastPathComponent) para o Lixo",
+                    e.automaticRuleID == nil ? nil : "Feito sozinho por uma regra automática que a pessoa ligou.")
         case .rename:
             return ("renomear", "Renomeou \(e.source.lastPathComponent) para \(e.destination.lastPathComponent)", nil)
         case .worktreeRemove:

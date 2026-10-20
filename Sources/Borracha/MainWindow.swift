@@ -2,12 +2,13 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, mac, assistant, files, screenshots, dev, space, memory, journal
+    case overview, suggestions, mac, assistant, files, screenshots, dev, space, memory, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .suggestions: "Sugestões"
         case .mac: "Mac"
         case .assistant: "Assistente"
         case .files: "Arquivos"
@@ -22,6 +23,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "square.grid.2x2"
+        case .suggestions: "lightbulb"
         case .mac: "laptopcomputer"
         case .assistant: "sparkles"
         case .files: "folder"
@@ -42,6 +44,7 @@ struct MainWindow: View {
         NavigationSplitView {
             List(SidebarItem.allCases, selection: $model.section) { item in
                 Label(item.title, systemImage: item.icon).tag(item)
+                    .badge(item == .suggestions ? model.suggestions.count : 0)
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
             .safeAreaInset(edge: .bottom) { sidebarFooter }
@@ -52,6 +55,7 @@ struct MainWindow: View {
                 }
                 switch model.section {
                 case .overview: OverviewView()
+                case .suggestions: SuggestionsView()
                 case .mac: MacView()
                 case .assistant: AssistantView()
                 case .files: FilesHubView()
@@ -67,6 +71,14 @@ struct MainWindow: View {
         }
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
+        .alert("Borracha", isPresented: .init(
+            get: { model.notice != nil },
+            set: { if !$0 { model.notice = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.notice ?? "")
+        }
         .alert("Algo deu errado", isPresented: .init(
             get: { model.lastError != nil },
             set: { if !$0 { model.lastError = nil } }
@@ -198,7 +210,7 @@ struct OverviewView: View {
                     } else {
                         ForEach(model.journal.prefix(4)) { entry in
                             HStack {
-                                Text(entry.detail ?? entry.source.lastPathComponent).lineLimit(1)
+                                Text((entry.automaticRuleID == nil ? entry.detail : nil) ?? entry.source.lastPathComponent).lineLimit(1)
                                 Spacer()
                                 Text(entry.date.formatted(.relative(presentation: .named)))
                                     .foregroundStyle(.secondary)

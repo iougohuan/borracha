@@ -79,14 +79,14 @@ Com isso: 5 de 5. Um modelo de 3 bilhões é o mínimo; para respostas melhores,
 
 ## 5. Roadmap atualizado
 
-Estado: **fases 0 a 3, 4a, 4b e 4c feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
+Estado: **fases 0 a 3 e 4a a 4d feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
 | **4a · Memória** | `memory.sqlite`, captura passiva de eventos (pastas, Lixo, feedback), tela **Memória** com exportar, pausar e esquecer | sim · **feita** |
 | **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita**. Testada ao vivo com o Ollama (`qwen2.5:3b`): 5 de 5. Apple Intelligence testada ao vivo (20/10/2026): 5 de 5 depois de tornar o nível de risco obrigatório em `listar_dev`; antes errava o filtro e listava itens "cuidado" como seguros |
 | **4c · Conteúdo** | Duplicatas por conteúdo (hash; ignora cópias dentro de projetos), instaladores de apps já instalados, leitura de PDF, texto e imagem (OCR) e classificação por tema, organização `~/Arquivo/<tema>/<ano>/<mês>` | sim · **feita**. Classificação por palavras-chave; refinar com IA local fica para depois |
-| **4d · Proatividade** | Regras derivadas da memória, sugestões no popover e regras automáticas ("sempre fazer isso?") | sim |
+| **4d · Proatividade** | Sugestões a partir da memória (mover como você costuma, Lixo só para tipos descartáveis, instaladores e cópias), tela Sugestões e cartão no popover, "Agora não" e "Nunca sugerir", regras automáticas ("Sempre fazer isso") em Downloads e Desktop com Histórico e Desfazer; desfazer uma ação automática desliga a regra | sim · **feita** |
 | **5 · Localizador** | Busca em linguagem natural com FTS5 e embeddings locais, atalho global e integração com o Finder | sim |
 | **6 · Abertura** | Licença, higiene, i18n, `CONTRIBUTING`, build reproduzível, release notarizado | n/a |
 

@@ -147,8 +147,8 @@ struct JournalView: View {
         let from = entry.source.deletingLastPathComponent()
         let to = entry.destination.deletingLastPathComponent()
         switch entry.kind {
-        case .trash: return "Para o Lixo · de \(from.path)"
-        case .move: return "Para \(to.path)"
+        case .trash: return (entry.automaticRuleID == nil ? "" : "Automático · ") + "Para o Lixo · de \(from.path)"
+        case .move: return (entry.automaticRuleID == nil ? "" : "Automático · ") + "Para \(to.path)"
         case .rename:
             let name = "Renomeado para \(entry.destination.lastPathComponent)"
             return from == to ? name : "\(name) · em \(to.path)"

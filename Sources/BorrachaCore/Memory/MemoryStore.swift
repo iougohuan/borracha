@@ -197,6 +197,28 @@ public actor MemoryStore {
     public func setPaused(_ paused: Bool) throws { try setSetting("paused", paused ? "on" : "off") }
 
     /// A pessoa já viu o aviso da primeira vez.
+    /// Regras automáticas que a pessoa criou ("sempre fazer isso"). Ficam nas configurações, em JSON.
+    public func autoRules() throws -> [AutoRule] {
+        guard let json = try setting("autoRules"), let data = json.data(using: .utf8) else { return [] }
+        return (try? JSONDecoder().decode([AutoRule].self, from: data)) ?? []
+    }
+
+    public func setAutoRules(_ rules: [AutoRule]) throws {
+        let data = try JSONEncoder().encode(rules)
+        try setSetting("autoRules", String(decoding: data, as: UTF8.self))
+    }
+
+    /// Temas que a pessoa pediu para nunca mais sugerir (ex.: "Instaladores").
+    public func mutedTopics() throws -> Set<String> {
+        guard let json = try setting("mutedTopics"), let data = json.data(using: .utf8) else { return [] }
+        return Set((try? JSONDecoder().decode([String].self, from: data)) ?? [])
+    }
+
+    public func setMutedTopics(_ topics: Set<String>) throws {
+        let data = try JSONEncoder().encode(topics.sorted())
+        try setSetting("mutedTopics", String(decoding: data, as: UTF8.self))
+    }
+
     public func noticeAcknowledged() throws -> Bool { try setting("noticeAcknowledged") == "yes" }
     public func acknowledgeNotice() throws { try setSetting("noticeAcknowledged", "yes") }
 
@@ -396,7 +418,7 @@ public actor MemoryStore {
     /// Apaga tudo o que foi aprendido. As preferências (fontes, pausa) ficam.
     public func forgetAll() throws {
         let db = try handle()
-        try Self.exec(db, "DELETE FROM events; DELETE FROM rules; DELETE FROM app_usage;")
+        try Self.exec(db, "DELETE FROM events; DELETE FROM rules; DELETE FROM app_usage; DELETE FROM settings WHERE key IN ('autoRules', 'mutedTopics');")
         try Self.exec(db, "VACUUM")
     }
 

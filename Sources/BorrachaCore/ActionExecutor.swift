@@ -76,7 +76,7 @@ public actor ActionExecutor {
     /// Move `source` para dentro da pasta `directory`, criando-a se preciso.
     /// Se o nome já existir lá, acrescenta " 2", " 3"…
     @discardableResult
-    public func move(_ source: URL, into directory: URL) async throws -> JournalEntry {
+    public func move(_ source: URL, into directory: URL, automaticTag: String? = nil) async throws -> JournalEntry {
         try pathGuard.check(source)
         let target = Self.uniqueURL(for: source.lastPathComponent, in: directory)
         try pathGuard.check(target)
@@ -87,9 +87,9 @@ public actor ActionExecutor {
         try FileManager.default.moveItem(at: source, to: target)
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .move, source: source,
-                                 destination: target, bytes: bytes)
+                                 destination: target, bytes: bytes, detail: automaticTag)
         try await journal.append(entry)
-        await remember("accepted", entry)
+        await remember(automaticTag == nil ? "accepted" : "auto", entry)
         return entry
     }
 
@@ -125,7 +125,7 @@ public actor ActionExecutor {
     }
 
     @discardableResult
-    public func trash(_ source: URL) async throws -> JournalEntry {
+    public func trash(_ source: URL, automaticTag: String? = nil) async throws -> JournalEntry {
         try pathGuard.check(source)
         let bytes = Self.size(of: source)
 
@@ -135,9 +135,9 @@ public actor ActionExecutor {
         if let trashed = resulting as URL? { await memory?.markSelfInflicted([trashed]) }
 
         let entry = JournalEntry(id: UUID(), date: .now, kind: .trash, source: source,
-                                 destination: (resulting as URL?) ?? source, bytes: bytes)
+                                 destination: (resulting as URL?) ?? source, bytes: bytes, detail: automaticTag)
         try await journal.append(entry)
-        await remember("accepted", entry)
+        await remember(automaticTag == nil ? "accepted" : "auto", entry)
         return entry
     }
 

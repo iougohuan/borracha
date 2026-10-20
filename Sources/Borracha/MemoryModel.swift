@@ -12,6 +12,8 @@ final class MemoryModel {
     private(set) var counts: [MemorySource: Int] = [:]
     private(set) var events: [MemoryEvent] = []
     private(set) var rules: [MemoryRule] = []
+    private(set) var autoRules: [AutoRule] = []
+    private(set) var mutedTopics: Set<String> = []
     private(set) var topApps: [AppUsageDay] = []
     private(set) var watched: [URL] = []
     private(set) var databaseBytes: Int64 = 0
@@ -61,6 +63,8 @@ final class MemoryModel {
             counts = try await store.eventCounts()
             events = try await store.events(limit: 14)
             rules = try await store.rules()
+            autoRules = try await store.autoRules()
+            mutedTopics = try await store.mutedTopics()
             topApps = try await store.topApps()
             watched = try await store.watchedFolders()
             databaseBytes = await store.fileSize()
@@ -78,6 +82,34 @@ final class MemoryModel {
     func setRuleEnabled(_ rule: MemoryRule, _ on: Bool) { act { try await $0.setRuleEnabled(rule.id, on) } }
     func deleteRule(_ rule: MemoryRule) { act { try await $0.deleteRule(rule.id) } }
     func forgetAll() { act { try await $0.forgetAll() } }
+
+    func addAutoRule(_ rule: AutoRule) {
+        act { store in
+            var all = try await store.autoRules().filter { $0.id != rule.id }
+            all.append(rule)
+            try await store.setAutoRules(all)
+        }
+    }
+
+    func setAutoRule(_ id: String, enabled: Bool) {
+        act { store in
+            var all = try await store.autoRules()
+            if let i = all.firstIndex(where: { $0.id == id }) { all[i].enabled = enabled }
+            try await store.setAutoRules(all)
+        }
+    }
+
+    func deleteAutoRule(_ id: String) {
+        act { store in try await store.setAutoRules(try await store.autoRules().filter { $0.id != id }) }
+    }
+
+    func mute(_ topic: String) {
+        act { store in try await store.setMutedTopics(try await store.mutedTopics().union([topic])) }
+    }
+
+    func unmute(_ topic: String) {
+        act { store in try await store.setMutedTopics(try await store.mutedTopics().subtracting([topic])) }
+    }
 
     /// "Desligar o aprendizado" do aviso: pausa tudo e fecha o aviso.
     func turnOff() {

@@ -37,6 +37,14 @@ final class AppModel {
     private(set) var isClassifying = false
     private(set) var classified = 0
     private(set) var classifyTotal = 0
+    /// Sugestões vindas do que o Borracha aprendeu (nada roda sem aceitar).
+    private(set) var suggestions: [Suggestion] = []
+    /// Recado curto para a pessoa (ex.: "Desliguei a regra automática").
+    var notice: String?
+    /// Leitura leve de Downloads e Desktop (sem subpastas), para sugerir sem precisar de uma varredura completa.
+    private var looseRecords: [FileRecord] = []
+    private var dismissedSuggestions: Set<String> = []
+    private var autoTask: Task<Void, Never>?
     private var analyzeTask: Task<Void, Never>?
     private var classifyTask: Task<Void, Never>?
 
@@ -62,6 +70,7 @@ final class AppModel {
         refreshFullDiskAccess()
         Task { await reloadJournal() }
         memory.start()
+        startAutoRules()
     }
 
     // MARK: Permissões
@@ -136,6 +145,7 @@ final class AppModel {
             guard !Task.isCancelled else { return }
             duplicates = groups
             installers = InstallerFinder.find(in: records, installedApps: InstallerFinder.installedAppNames())
+            await refreshSuggestions()
         }
     }
 
@@ -176,6 +186,102 @@ final class AppModel {
         dropFromReport(records)
         let gone = Set(records.map(\.id).filter { !FileManager.default.fileExists(atPath: $0) })
         labels = labels.filter { !gone.contains($0.key) }
+    }
+
+    // MARK: Sugestões e regras automáticas
+
+    /// Recalcula as sugestões com o que já foi aprendido e o que está solto nas pastas.
+    func refreshSuggestions() async {
+        guard let store = memoryStore else { suggestions = []; return }
+        await memory.refresh()
+        let autoRules = (try? await store.autoRules()) ?? []
+        let muted = (try? await store.mutedTopics()) ?? []
+        suggestions = SuggestionEngine.make(
+            rules: memory.rules, records: report?.records ?? looseRecords, installers: installers,
+            duplicates: duplicates, autoRules: autoRules, muted: muted
+        ).filter { !dismissedSuggestions.contains($0.id) }
+    }
+
+    func accept(_ suggestion: Suggestion) async {
+        await run(suggestion, tag: nil)
+        await refreshSuggestions()
+    }
+
+    /// "Sempre fazer isso": liga a regra automática e já aplica agora.
+    func alwaysDo(_ suggestion: Suggestion) async {
+        guard let rule = suggestion.autoRule else { return await accept(suggestion) }
+        memory.addAutoRule(rule)
+        await run(suggestion, tag: nil)
+        notice = "Pronto. Daqui para frente, \(rule.text.prefix(1).lowercased() + rule.text.dropFirst()). Dá para desligar na tela Memória e desfazer tudo pelo Diário."
+        await refreshSuggestions()
+    }
+
+    /// "Agora não": some por esta sessão e conta como "ignorou" (depois de 2 vezes o Borracha para de sugerir).
+    func dismiss(_ suggestion: Suggestion) async {
+        dismissedSuggestions.insert(suggestion.id)
+        memory.record(NewMemoryEvent(source: .borracha, kind: "ignored", detail: suggestion.topic))
+        await refreshSuggestions()
+    }
+
+    func neverSuggest(_ suggestion: Suggestion) async {
+        memory.mute(suggestion.topic)
+        try? await Task.sleep(for: .milliseconds(200))
+        await refreshSuggestions()
+    }
+
+    private func run(_ suggestion: Suggestion, tag: String?) async {
+        for record in suggestion.records {
+            switch suggestion.action {
+            case .trash: await perform { try await self.executor.trash(record.url, automaticTag: tag) }
+            case .move(let folder):
+                let directory = URL(filePath: (folder as NSString).expandingTildeInPath, directoryHint: .isDirectory)
+                await perform { try await self.executor.move(record.url, into: directory, automaticTag: tag) }
+            }
+        }
+        dropFromReport(suggestion.records)
+    }
+
+    /// Aplica as regras automáticas ligadas: na abertura e a cada 10 minutos, só nas pastas Downloads e Desktop.
+    private func startAutoRules() {
+        autoTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(20))
+            while !Task.isCancelled {
+                await self?.runAutoRules()
+                try? await Task.sleep(for: .seconds(600))
+            }
+        }
+    }
+
+    func runAutoRules() async {
+        guard let store = memoryStore else { return }
+        let fresh = try? await Scanner.scan(ScanOptions(roots: AutoPolicy.sourceFolders(), maxDepth: 1,
+                                                        readSpotlightMetadata: false))
+        guard let records = fresh?.records else { return }
+        looseRecords = records
+        let rules = (try? await store.autoRules()) ?? []
+        guard rules.contains(where: \.enabled) else { return await refreshSuggestions() }
+        var moved: [FileRecord] = []
+        for rule in rules where rule.enabled {
+            for record in AutoPolicy.matches(rule, in: records) {
+                do {
+                    switch rule.action {
+                    case .trash: try await executor.trash(record.url, automaticTag: rule.journalTag)
+                    case .move(let folder):
+                        let directory = URL(filePath: (folder as NSString).expandingTildeInPath, directoryHint: .isDirectory)
+                        try await executor.move(record.url, into: directory, automaticTag: rule.journalTag)
+                    }
+                    moved.append(record)
+                } catch {
+                    lastError = "Regra automática: \(record.url.lastPathComponent): \(error.localizedDescription)"
+                }
+            }
+        }
+        if !moved.isEmpty {
+            await reloadJournal()
+            dropFromReport(moved)
+            looseRecords.removeAll { record in moved.contains { $0.url == record.url } }
+        }
+        await refreshSuggestions()
     }
 
     // MARK: Prints
@@ -245,6 +351,11 @@ final class AppModel {
 
     func undo(_ entry: JournalEntry) async {
         await perform { try await self.executor.undo(entry) }
+        // Desfazer algo que o Borracha fez sozinho é um "não": desliga a regra para não repetir.
+        if let ruleID = entry.automaticRuleID {
+            memory.setAutoRule(ruleID, enabled: false)
+            notice = "Desfeito. Desliguei essa regra automática para o Borracha não repetir. Dá para religar na tela Memória."
+        }
     }
 
     func revealInFinder(_ url: URL) {

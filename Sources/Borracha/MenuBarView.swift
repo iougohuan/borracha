@@ -77,6 +77,18 @@ struct MenuBarView: View {
 
             askField
 
+            if let first = model.suggestions.first {
+                VStack(alignment: .leading, spacing: 6) {
+                    SuggestionCard(suggestion: first, compact: true)
+                    if model.suggestions.count > 1 {
+                        Button("Ver as \(model.suggestions.count) sugestões") {
+                            WindowCoordinator.shared.showMain(section: .suggestions)
+                        }
+                        .buttonStyle(.plain).font(.caption).foregroundStyle(Theme.accentText)
+                    }
+                }
+            }
+
             macStrip
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
