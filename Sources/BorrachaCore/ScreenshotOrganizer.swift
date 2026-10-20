@@ -4,7 +4,7 @@ import Foundation
 public enum ScreenshotTheme {
     /// Temas conhecidos e as palavras que os denunciam no texto do print.
     /// A ordem desempata: o primeiro com mais acertos vence.
-    static let catalog: [(theme: String, keywords: [String])] = [
+    static var catalog: [(theme: String, keywords: [String])] { [
         ("Figma", ["figma", "auto layout", "prototype", "dev mode", "variants"]),
         ("Xcode", ["xcode", "swiftui", "simulator", "derived data", ".swift"]),
         ("VS Code", ["visual studio code", "vs code", "vscode"]),
@@ -19,13 +19,13 @@ public enum ScreenshotTheme {
         ("Notion", ["notion"]),
         ("Slack", ["slack"]),
         ("WhatsApp", ["whatsapp"]),
-        ("Comprovante", ["comprovante", "pix", "transferência", "transferencia", "recibo",
+        (String(localized: "Comprovante"), ["comprovante", "pix", "transferência", "transferencia", "recibo",
                          "pagamento", "boleto", "r$", "receipt", "invoice"]),
-        ("Erro", ["error", "erro", "exception", "failed", "falhou", "fatal", "traceback"]),
-    ]
+        (String(localized: "Erro"), ["error", "erro", "exception", "failed", "falhou", "fatal", "traceback"]),
+    ] }
 
     /// Tema usado quando nada do catálogo aparece.
-    public static let fallback = "Print"
+    public static var fallback: String { String(localized: "Print") }
 
     public static func detect(in text: String) -> String? {
         let haystack = " " + text.lowercased() + " "
@@ -166,6 +166,7 @@ public enum ScreenshotGrouper {
     public static func group(
         _ suggestions: [ScreenshotSuggestion], calendar: Calendar = .current
     ) -> [ScreenshotGroup] {
+        let fallbackTheme = ScreenshotTheme.fallback
         let buckets = Dictionary(grouping: suggestions) {
             GroupKey(day: calendar.startOfDay(for: $0.date), theme: $0.theme)
         }
@@ -177,8 +178,8 @@ public enum ScreenshotGrouper {
             .sorted { a, b in
                 if a.day != b.day { return a.day > b.day }
                 // O tema genérico vai por último no dia.
-                if (a.theme == ScreenshotTheme.fallback) != (b.theme == ScreenshotTheme.fallback) {
-                    return b.theme == ScreenshotTheme.fallback
+                if (a.theme == fallbackTheme) != (b.theme == fallbackTheme) {
+                    return b.theme == fallbackTheme
                 }
                 return a.theme.localizedStandardCompare(b.theme) == .orderedAscending
             }

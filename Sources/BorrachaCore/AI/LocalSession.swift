@@ -237,7 +237,7 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
                 }
             }
             continuation.yield(.finished(sessionID: sessionID, isError: true,
-                                         message: "A IA local não terminou depois de várias consultas. Tente uma pergunta mais simples."))
+                                         message: String(localized: "A IA local não terminou depois de várias consultas. Tente uma pergunta mais simples.")))
         }
 
         static func clip(_ text: String, to limit: Int) -> String {
@@ -347,9 +347,9 @@ public final class LocalSession: AssistantSession, @unchecked Sendable {
             if let url = error as? URLError {
                 switch url.code {
                 case .cannotConnectToHost, .networkConnectionLost, .cannotFindHost:
-                    return "Não consegui falar com \(config.label) em \(config.baseURL.host ?? "localhost"):\(config.baseURL.port ?? 0). Abra o app e tente de novo."
+                    return String(localized: "Não consegui falar com \(config.label) em \(config.baseURL.host ?? "localhost"):\(config.baseURL.port ?? 0). Abra o app e tente de novo.")
                 case .timedOut:
-                    return "\(config.label) demorou demais para responder. O modelo pode ser pesado demais para este Mac."
+                    return String(localized: "\(config.label) demorou demais para responder. O modelo pode ser pesado demais para este Mac.")
                 default: break
                 }
             }
@@ -366,12 +366,12 @@ enum LocalAIError: Error {
         case .http(let status, let text):
             let lower = text.lowercased()
             if lower.contains("not found") || lower.contains("not_found") {
-                return "O modelo \(config.model) não está instalado em \(config.label). Baixe com `ollama pull \(config.model)` ou escolha outro."
+                return String(localized: "O modelo \(config.model) não está instalado em \(config.label). Baixe com `ollama pull \(config.model)` ou escolha outro.")
             }
             if lower.contains("does not support tools") || lower.contains("tool") && lower.contains("support") {
-                return "O modelo \(config.model) não sabe usar ferramentas, então não consegue consultar o Borracha. Escolha um modelo com suporte a ferramentas (por exemplo qwen2.5 ou llama3.1)."
+                return String(localized: "O modelo \(config.model) não sabe usar ferramentas, então não consegue consultar o Borracha. Escolha um modelo com suporte a ferramentas (por exemplo qwen2.5 ou llama3.1).")
             }
-            return "\(config.label) respondeu com erro \(status): \(text)"
+            return String(localized: "\(config.label) respondeu com erro \(status): \(text)")
         }
     }
 }

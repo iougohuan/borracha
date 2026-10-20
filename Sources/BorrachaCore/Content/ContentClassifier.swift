@@ -12,6 +12,28 @@ public struct ContentLabel: Sendable, Equatable {
         case travel = "Viagens"
         case study = "Estudos"
         case manual = "Manuais"
+
+        /// Nome para mostrar na interface, no idioma atual. O `rawValue` (em português) é o nome da
+        /// pasta no disco e a chave do índice: não use o `rawValue` como rótulo na tela.
+        public var localizedName: String {
+            switch self {
+            case .invoice: String(localized: "Faturas e recibos")
+            case .bank: String(localized: "Extratos")
+            case .tax: String(localized: "Impostos")
+            case .contract: String(localized: "Contratos")
+            case .resume: String(localized: "Currículos")
+            case .identity: String(localized: "Documentos pessoais")
+            case .travel: String(localized: "Viagens")
+            case .study: String(localized: "Estudos")
+            case .manual: String(localized: "Manuais")
+            }
+        }
+
+        /// Rótulo localizado a partir do nome em português guardado (índice, pasta). Se não for
+        /// uma categoria conhecida, devolve o próprio texto.
+        public static func localizedName(forStored name: String) -> String {
+            Category(rawValue: name)?.localizedName ?? name
+        }
     }
 
     public let category: Category
@@ -29,6 +51,9 @@ public struct ContentLabel: Sendable, Equatable {
     }
 
     public var suggestedFolder: String { category.rawValue }
+
+    /// Nome da categoria para mostrar na interface (a pasta continua em português).
+    public var localizedName: String { category.localizedName }
 }
 
 /// Classificação por palavras-chave (português e inglês). Funciona sem IA e sem internet;

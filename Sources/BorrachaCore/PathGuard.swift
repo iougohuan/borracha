@@ -14,10 +14,10 @@ public struct PathGuard: Sendable {
 
         public var errorDescription: String? {
             switch self {
-            case .outsideHome(let p): "Fora da sua pasta pessoal: \(p)"
-            case .homeItself: "Não é possível mexer na pasta pessoal inteira."
-            case .topLevelFolder(let p): "Pastas principais da home não podem ser movidas: \(p)"
-            case .protected(let p): "Caminho protegido pelo macOS ou por apps: \(p)"
+            case .outsideHome(let p): String(localized: "Fora da sua pasta pessoal: \(p)")
+            case .homeItself: String(localized: "Não é possível mexer na pasta pessoal inteira.")
+            case .topLevelFolder(let p): String(localized: "Pastas principais da home não podem ser movidas: \(p)")
+            case .protected(let p): String(localized: "Caminho protegido pelo macOS ou por apps: \(p)")
             }
         }
     }

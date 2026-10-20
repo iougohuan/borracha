@@ -6,13 +6,13 @@ public enum DevCategory: String, CaseIterable, Sendable, Codable {
     public var label: String {
         switch self {
         case .worktrees: "Git worktrees"
-        case .dependencies: "Dependências de projetos"
-        case .buildOutputs: "Saídas de build"
+        case .dependencies: String(localized: "Dependências de projetos")
+        case .buildOutputs: String(localized: "Saídas de build")
         case .xcode: "Xcode"
-        case .simulators: "Simuladores"
+        case .simulators: String(localized: "Simuladores")
         case .docker: "Docker"
-        case .toolCaches: "Caches de ferramentas e apps"
-        case .processes: "Processos rodando"
+        case .toolCaches: String(localized: "Caches de ferramentas e apps")
+        case .processes: String(localized: "Processos rodando")
         }
     }
 

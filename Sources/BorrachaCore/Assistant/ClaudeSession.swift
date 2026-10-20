@@ -85,7 +85,7 @@ public final class ClaudeSession: @unchecked Sendable {
         if wasInTurn {
             let detail = String(decoding: stderr.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             forward(.finished(sessionID: nil, isError: true,
-                              message: detail.isEmpty ? "O Claude Code encerrou sem responder." : detail))
+                              message: detail.isEmpty ? String(localized: "O Claude Code encerrou sem responder.") : detail))
         }
         continuation.finish()
     }

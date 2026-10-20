@@ -227,7 +227,7 @@ public enum ClaudeCLI {
                     if !finished {
                         let stderr = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
                         continuation.yield(.finished(sessionID: nil, isError: true,
-                                                     message: stderr.isEmpty ? "O Claude Code encerrou sem responder." : stderr))
+                                                     message: stderr.isEmpty ? String(localized: "O Claude Code encerrou sem responder.") : stderr))
                     }
                     continuation.finish()
                 } catch {

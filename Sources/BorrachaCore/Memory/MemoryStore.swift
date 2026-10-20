@@ -14,19 +14,19 @@ public enum MemorySource: String, CaseIterable, Codable, Sendable {
 
     public var label: String {
         switch self {
-        case .borracha: "Suas escolhas no Borracha"
-        case .folders: "Pastas observadas"
-        case .trash: "Lixo"
-        case .apps: "Uso de apps"
+        case .borracha: String(localized: "Suas escolhas no Borracha")
+        case .folders: String(localized: "Pastas observadas")
+        case .trash: String(localized: "Lixo")
+        case .apps: String(localized: "Uso de apps")
         }
     }
 
     public var detail: String {
         switch self {
-        case .borracha: "O que você aceita, desfaz ou marca como \"nunca sugerir\"."
-        case .folders: "Onde você salva e move arquivos em Downloads, Desktop e Documentos: extensão, pasta e site de origem, nunca o conteúdo."
-        case .trash: "Quais tipos de arquivo você manda para o Lixo e de que pasta."
-        case .apps: "Quanto tempo cada app fica em primeiro plano, somado por dia."
+        case .borracha: String(localized: "O que você aceita, desfaz ou marca como \"nunca sugerir\".")
+        case .folders: String(localized: "Onde você salva e move arquivos em Downloads, Desktop e Documentos: extensão, pasta e site de origem, nunca o conteúdo.")
+        case .trash: String(localized: "Quais tipos de arquivo você manda para o Lixo e de que pasta.")
+        case .apps: String(localized: "Quanto tempo cada app fica em primeiro plano, somado por dia.")
         }
     }
 
@@ -107,8 +107,8 @@ public enum MemoryError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .sqlite(let message): "Erro no banco da memória: \(message)"
-        case .invalidExport: "O arquivo não é uma exportação da memória do Borracha."
+        case .sqlite(let message): String(localized: "Erro no banco da memória: \(message)")
+        case .invalidExport: String(localized: "O arquivo não é uma exportação da memória do Borracha.")
         }
     }
 }
@@ -144,7 +144,7 @@ public actor MemoryStore {
         var handle: OpaquePointer?
         guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
               let handle else {
-            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "não abriu"
+            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "não abriu")
             sqlite3_close(handle)
             throw MemoryError.sqlite(message)
         }
@@ -442,14 +442,14 @@ public actor MemoryStore {
     }
 
     func handle() throws -> OpaquePointer {
-        guard let db else { throw MemoryError.sqlite("banco fechado") }
+        guard let db else { throw MemoryError.sqlite(String(localized: "banco fechado")) }
         return db
     }
 
     static func exec(_ db: OpaquePointer, _ sql: String) throws {
         var error: UnsafeMutablePointer<CChar>?
         guard sqlite3_exec(db, sql, nil, nil, &error) == SQLITE_OK else {
-            let message = error.map { String(cString: $0) } ?? "erro"
+            let message = error.map { String(cString: $0) } ?? String(localized: "erro")
             sqlite3_free(error)
             throw MemoryError.sqlite(message)
         }

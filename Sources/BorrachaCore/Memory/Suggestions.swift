@@ -23,6 +23,21 @@ public struct Suggestion: Identifiable, Sendable, Equatable {
 
     public var bytes: Int64 { records.reduce(0) { $0 + $1.bytes } }
 
+    /// `topic` no idioma atual. O `topic` em si segue em português: é a chave de "nunca sugerir".
+    public var displayTopic: String { Self.localizedTopic(topic) }
+
+    /// Traduz um tópico guardado ("Arquivos .pdf", "Instaladores", "Repetidos") para mostrar na tela.
+    public static func localizedTopic(_ topic: String) -> String {
+        if topic == "Instaladores" { return String(localized: "Instaladores") }
+        if topic == "Repetidos" { return String(localized: "Repetidos") }
+        let prefix = "Arquivos ."
+        if topic.hasPrefix(prefix) {
+            let ext = String(topic.dropFirst(prefix.count))
+            return String(localized: "Arquivos .\(ext)")
+        }
+        return topic
+    }
+
     /// "Sempre fazer isso" só para o que é seguro automatizar.
     public var canAutomate: Bool {
         guard ruleKey != nil, let ext else { return false }
@@ -50,6 +65,39 @@ extension MemoryRule {
     public var fileExtension: String? {
         guard key.hasPrefix("save:") || key.hasPrefix("trash:") else { return nil }
         return String(key.drop(while: { $0 != ":" }).dropFirst())
+    }
+
+    /// A frase da regra no idioma atual, para a tela de Memória. `text` é o que fica gravado
+    /// (sempre em português, e é de lá que `destination` lê a pasta); use `displayText` para mostrar.
+    public var displayText: String {
+        switch key {
+        case _ where key.hasPrefix("save:"):
+            if let ext = fileExtension, let folder = destination {
+                return String(localized: "Arquivos .\(ext) costumam ir para \(folder)")
+            }
+        case _ where key.hasPrefix("trash:"):
+            if let ext = fileExtension {
+                return String(localized: "Você costuma mandar arquivos .\(ext) para o Lixo")
+            }
+        case _ where key.hasPrefix("ignore:"):
+            let topic = String(key.dropFirst("ignore:".count))
+            let shown = Suggestion.localizedTopic(topic)
+            return String(localized: "Você costuma ignorar sugestões sobre \(shown)")
+        case "habit:weekday":
+            // O dia da semana só existe no texto gravado ("Você costuma limpar na segunda").
+            switch MemoryStore.weekdays.first(where: { text.hasSuffix(" " + $0) }) {
+            case "domingo": return String(localized: "Você costuma limpar no domingo")
+            case "segunda": return String(localized: "Você costuma limpar na segunda")
+            case "terça": return String(localized: "Você costuma limpar na terça")
+            case "quarta": return String(localized: "Você costuma limpar na quarta")
+            case "quinta": return String(localized: "Você costuma limpar na quinta")
+            case "sexta": return String(localized: "Você costuma limpar na sexta")
+            case "sábado": return String(localized: "Você costuma limpar no sábado")
+            default: break
+            }
+        default: break
+        }
+        return text
     }
 }
 
@@ -86,9 +134,11 @@ public enum SuggestionEngine {
                 guard candidates.count >= minimumFiles else { continue }
                 result.append(Suggestion(
                     id: rule.key, topic: topic,
-                    title: "Mover \(candidates.count) \(candidates.count == 1 ? "arquivo" : "arquivos") .\(ext) para \(destination)",
-                    detail: "Estão soltos em Downloads ou Desktop.",
-                    basis: "Você moveu arquivos .\(ext) para lá \(rule.evidence) vezes.",
+                    title: candidates.count == 1
+                        ? String(localized: "Mover 1 arquivo .\(ext) para \(destination)")
+                        : String(localized: "Mover \(candidates.count) arquivos .\(ext) para \(destination)"),
+                    detail: String(localized: "Estão soltos em Downloads ou Desktop."),
+                    basis: String(localized: "Você moveu arquivos .\(ext) para lá \(rule.evidence) vezes."),
                     action: .move(destination), records: candidates, ruleKey: rule.key, ext: ext))
             } else if rule.kind == "apaga", AutoPolicy.canTrash(ext: ext), rule.evidence >= 3 {
                 let candidates = AutoPolicy.matches(AutoRule(id: rule.key, ext: ext, action: .trash),
@@ -96,9 +146,11 @@ public enum SuggestionEngine {
                 guard candidates.count >= minimumFiles else { continue }
                 result.append(Suggestion(
                     id: rule.key, topic: topic,
-                    title: "Mandar \(candidates.count) \(candidates.count == 1 ? "arquivo" : "arquivos") .\(ext) para o Lixo",
-                    detail: "Parados há mais de \(AutoPolicy.trashAgeDays) dias em Downloads ou Desktop.",
-                    basis: "Você já mandou \(rule.evidence) arquivos .\(ext) para o Lixo.",
+                    title: candidates.count == 1
+                        ? String(localized: "Mandar 1 arquivo .\(ext) para o Lixo")
+                        : String(localized: "Mandar \(candidates.count) arquivos .\(ext) para o Lixo"),
+                    detail: String(localized: "Parados há mais de \(AutoPolicy.trashAgeDays) dias em Downloads ou Desktop."),
+                    basis: String(localized: "Você já mandou \(rule.evidence) arquivos .\(ext) para o Lixo."),
                     action: .trash, records: candidates, ruleKey: rule.key, ext: ext))
             }
         }
@@ -106,9 +158,13 @@ public enum SuggestionEngine {
         if !installers.isEmpty {
             result.append(Suggestion(
                 id: "installers", topic: "Instaladores",
-                title: "Mandar \(installers.count) \(installers.count == 1 ? "instalador" : "instaladores") para o Lixo",
-                detail: installers.prefix(3).map { "\($0.record.url.lastPathComponent) (\($0.appName) já está instalado)" }.joined(separator: " · "),
-                basis: "Os apps desses instaladores já estão no seu Mac.",
+                title: installers.count == 1
+                    ? String(localized: "Mandar 1 instalador para o Lixo")
+                    : String(localized: "Mandar \(installers.count) instaladores para o Lixo"),
+                detail: installers.prefix(3).map {
+                    String(localized: "\($0.record.url.lastPathComponent) (\($0.appName) já está instalado)")
+                }.joined(separator: " · "),
+                basis: String(localized: "Os apps desses instaladores já estão no seu Mac."),
                 action: .trash, records: installers.map(\.record), ruleKey: nil, ext: nil))
         }
 
@@ -116,9 +172,9 @@ public enum SuggestionEngine {
         if duplicates.reduce(0, { $0 + $1.reclaimableBytes }) >= minimumDuplicateBytes {
             result.append(Suggestion(
                 id: "duplicates", topic: "Repetidos",
-                title: "Mandar \(extras.count) cópias repetidas para o Lixo",
-                detail: "\(duplicates.count) grupos com conteúdo idêntico; o original de cada grupo fica.",
-                basis: "O Borracha comparou o conteúdo dos arquivos, não só o nome.",
+                title: String(localized: "Mandar \(extras.count) cópias repetidas para o Lixo"),
+                detail: String(localized: "\(duplicates.count) grupos com conteúdo idêntico; o original de cada grupo fica."),
+                basis: String(localized: "O Borracha comparou o conteúdo dos arquivos, não só o nome."),
                 action: .trash, records: extras, ruleKey: nil, ext: nil))
         }
 

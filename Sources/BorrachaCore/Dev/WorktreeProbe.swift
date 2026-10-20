@@ -45,7 +45,7 @@ enum WorktreeProbe {
     }
 
     static func scan(repos: [URL], home: URL, now: Date = .now) async -> ProbeResult {
-        guard let git = Shell.which("git") else { return ProbeResult(notes: ["git não encontrado."]) }
+        guard let git = Shell.which("git") else { return ProbeResult(notes: [String(localized: "git não encontrado.")]) }
         var result = ProbeResult()
         for repo in repos {
             guard let list = try? await Shell.run(git, ["-C", repo.path, "worktree", "list", "--porcelain"]),
@@ -59,9 +59,9 @@ enum WorktreeProbe {
             if orphans > 0 {
                 result.items.append(DevItem(
                     id: "wt-prune:\(repo.path)", category: .worktrees,
-                    title: "\(repo.lastPathComponent) · \(orphans == 1 ? "1 registro órfão" : "\(orphans) registros órfãos")",
-                    detail: "A pasta do worktree sumiu, mas o git ainda lembra dele.",
-                    safety: .safe, reason: "Só limpa a referência; nenhum arquivo é apagado.",
+                    title: "\(repo.lastPathComponent) · \(orphans == 1 ? String(localized: "1 registro órfão") : String(localized: "\(orphans) registros órfãos"))",
+                    detail: String(localized: "A pasta do worktree sumiu, mas o git ainda lembra dele."),
+                    safety: .safe, reason: String(localized: "Só limpa a referência; nenhum arquivo é apagado."),
                     action: .command(tool: "git", arguments: ["-C", repo.path, "worktree", "prune"])
                 ))
             }
@@ -99,29 +99,31 @@ enum WorktreeProbe {
                                               ref: wt.branch ?? wt.head, isBranch: wt.branch != nil)
         if wt.isLocked {
             safety = .care
-            reason = "Worktree travado (git worktree lock)."
+            reason = String(localized: "Worktree travado (git worktree lock).")
             action = .none
         } else if changes > 0 {
             safety = .care
-            reason = "\(changes == 1 ? "1 alteração não commitada" : "\(changes) alterações não commitadas"). Faça commit ou descarte antes de remover."
+            reason = changes == 1
+                ? String(localized: "1 alteração não commitada. Faça commit ou descarte antes de remover.")
+                : String(localized: "\(changes) alterações não commitadas. Faça commit ou descarte antes de remover.")
             action = .none
         } else if !loose.isEmpty && !loose.fitsBackup {
             safety = .care
-            reason = "Tem arquivos fora do git grandes demais para guardar (\(loose.summary)). Copie o que importa antes de remover."
+            reason = String(localized: "Tem arquivos fora do git grandes demais para guardar (\(loose.summary)). Copie o que importa antes de remover.")
             action = .none
         } else if merged {
             safety = .safe
-            reason = "Tudo já está em \(mainName). O branch é mantido."
+            reason = String(localized: "Tudo já está em \(mainName). O branch é mantido.")
         } else if days > staleDays {
             safety = .safe
-            reason = "Sem commits há \(days) dias e sem alterações pendentes. O branch é mantido."
+            reason = String(localized: "Sem commits há \(days) dias e sem alterações pendentes. O branch é mantido.")
         } else {
             safety = .review
-            reason = "Branch ativo (último commit há \(days) dias). O branch é mantido."
+            reason = String(localized: "Branch ativo (último commit há \(days) dias). O branch é mantido.")
         }
 
         if !loose.isEmpty, action.isActionable {
-            reason += " Guarda uma cópia de \(loose.summary) e devolve no desfazer."
+            reason += String(localized: " Guarda uma cópia de \(loose.summary) e devolve no desfazer.")
         }
 
         return DevItem(

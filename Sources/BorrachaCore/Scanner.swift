@@ -7,15 +7,15 @@ public enum FileKind: String, Codable, Sendable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .screenshot: "Prints"
-        case .image: "Imagens"
-        case .video: "Vídeos"
-        case .audio: "Áudio"
-        case .document: "Documentos"
-        case .archive: "Compactados"
-        case .installer: "Instaladores"
-        case .code: "Código"
-        case .other: "Outros"
+        case .screenshot: String(localized: "Prints")
+        case .image: String(localized: "Imagens")
+        case .video: String(localized: "Vídeos")
+        case .audio: String(localized: "Áudio")
+        case .document: String(localized: "Documentos")
+        case .archive: String(localized: "Compactados")
+        case .installer: String(localized: "Instaladores")
+        case .code: String(localized: "Código")
+        case .other: String(localized: "Outros")
         }
     }
 
