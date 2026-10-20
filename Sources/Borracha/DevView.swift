@@ -86,12 +86,12 @@ struct DevView: View {
 
     private var subtitle: String {
         let dev = model.dev
-        var parts = ["\(dev.report?.reclaimableBytes.formattedBytes ?? "—") em worktrees, builds, Xcode, simuladores, Docker e caches"]
-        if let date = dev.scannedAt { parts.append("varrido \(date.formatted(.relative(presentation: .named)))") }
+        var parts = [String(localized: "\(dev.report?.reclaimableBytes.formattedBytes ?? "—") em worktrees, builds, Xcode, simuladores, Docker e caches")]
+        if let date = dev.scannedAt { parts.append(String(localized: "varrido \(date.formatted(.relative(presentation: .named)))")) }
         return parts.joined(separator: " · ")
     }
 
-    private func chip(_ safety: DevSafety?, _ label: String) -> some View {
+    private func chip(_ safety: DevSafety?, _ label: LocalizedStringKey) -> some View {
         let on = model.dev.filter == safety
         return Button {
             model.dev.filter = safety
@@ -145,9 +145,9 @@ struct DevView: View {
             Label("\(category.label) · \(rows.count)", systemImage: category.icon)
             Spacer()
             Text(category == .processes
-                 ? rows.reduce(0) { $0 + ($1.memoryBytes ?? 0) }.formattedBytes + " de memória"
+                 ? String(localized: "\(rows.reduce(0) { $0 + ($1.memoryBytes ?? 0) }.formattedBytes) de memória")
                  : rows.reduce(0) { $0 + $1.bytes }.formattedBytes)
-            Button(allSelected ? "Desmarcar" : "Marcar") {
+            Button(allSelected ? LocalizedStringKey("Desmarcar") : LocalizedStringKey("Marcar")) {
                 let ids = actionable.map(\.id)
                 if allSelected { model.dev.selection.subtract(ids) } else { model.dev.selection.formUnion(ids) }
             }
@@ -178,11 +178,11 @@ struct DevView: View {
                         }
                         infoRow("Categoria", item.category.label)
                         if let date = item.lastActivity {
-                            infoRow(item.category == .processes ? "Iniciado" : "Último uso",
+                            infoRow(item.category == .processes ? LocalizedStringKey("Iniciado") : LocalizedStringKey("Último uso"),
                                     date.formatted(.relative(presentation: .named)))
                         }
-                        infoRow("Desfazer", item.action.isReversible ? "Sim, pelo Histórico"
-                                : item.action.isActionable ? "Não" : "—")
+                        infoRow("Desfazer", item.action.isReversible ? String(localized: "Sim, pelo Histórico")
+                                : item.action.isActionable ? String(localized: "Não") : "—")
                     }
                     .font(.callout)
 
@@ -205,10 +205,10 @@ struct DevView: View {
                                 .keyboardShortcut(.defaultAction)
                         }
                         if let path = item.path {
-                            actionButton("Mostrar no Finder", key: "⌘ ↵") { model.revealInFinder(path) }
+                            actionButton(String(localized: "Mostrar no Finder"), key: "⌘ ↵") { model.revealInFinder(path) }
                                 .keyboardShortcut(.return, modifiers: .command)
                         }
-                        actionButton("Nunca sugerir este item", key: "⌘ ⌫") { model.dev.ignore(item) }
+                        actionButton(String(localized: "Nunca sugerir este item"), key: "⌘ ⌫") { model.dev.ignore(item) }
                             .keyboardShortcut(.delete, modifiers: .command)
                     }
                 }
@@ -221,7 +221,7 @@ struct DevView: View {
         }
     }
 
-    private func infoRow(_ label: String, _ value: String) -> some View {
+    private func infoRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         GridRow {
             Text(label).foregroundStyle(.secondary)
             Text(value)
@@ -248,10 +248,10 @@ struct DevView: View {
 
     private func primaryLabel(_ action: DevAction) -> String {
         switch action {
-        case .trash: "Mandar para o Lixo"
-        case .removeWorktree: "Remover worktree"
-        case .command: "Executar limpeza"
-        case .terminate: "Encerrar processo"
+        case .trash: String(localized: "Mandar para o Lixo")
+        case .removeWorktree: String(localized: "Remover worktree")
+        case .command: String(localized: "Executar limpeza")
+        case .terminate: String(localized: "Encerrar processo")
         case .none: ""
         }
     }
@@ -284,22 +284,22 @@ struct DevView: View {
     // MARK: Confirmação
 
     private var confirmTitle: String {
-        confirm.count == 1 ? "\(primaryLabel(confirm[0].action))?" : "Limpar \(confirm.count) itens?"
+        confirm.count == 1 ? String(localized: "\(primaryLabel(confirm[0].action))?") : String(localized: "Limpar \(confirm.count) itens?")
     }
 
     private var confirmButton: String {
-        confirm.count == 1 ? primaryLabel(confirm[0].action) : "Limpar"
+        confirm.count == 1 ? primaryLabel(confirm[0].action) : String(localized: "Limpar")
     }
 
     private var confirmMessage: String {
         let irreversible = confirm.filter { !$0.action.isReversible }
         var lines: [String] = []
         if confirm.contains(where: \.action.isReversible) {
-            lines.append("Pastas vão para o Lixo e worktrees são removidos mantendo o branch; dá para desfazer pelo Histórico.")
+            lines.append(String(localized: "Pastas vão para o Lixo e worktrees são removidos mantendo o branch; dá para desfazer pelo Histórico."))
         }
         if !irreversible.isEmpty {
-            lines.append("Sem desfazer: " + irreversible.prefix(4).map(\.title).joined(separator: ", ")
-                         + (irreversible.count > 4 ? "…" : "."))
+            let names = irreversible.prefix(4).map(\.title).joined(separator: ", ") + (irreversible.count > 4 ? "…" : ".")
+            lines.append(String(localized: "Sem desfazer: \(names)"))
         }
         return lines.joined(separator: "\n\n")
     }

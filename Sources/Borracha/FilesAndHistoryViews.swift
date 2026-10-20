@@ -147,15 +147,21 @@ struct JournalView: View {
         let from = entry.source.deletingLastPathComponent()
         let to = entry.destination.deletingLastPathComponent()
         switch entry.kind {
-        case .trash: return (entry.automaticRuleID == nil ? "" : "Automático · ") + "Para o Lixo · de \(from.path)"
-        case .move: return (entry.automaticRuleID == nil ? "" : "Automático · ") + "Para \(to.path)"
+        case .trash:
+            return entry.automaticRuleID == nil
+                ? String(localized: "Para o Lixo · de \(from.path)")
+                : String(localized: "Automático · Para o Lixo · de \(from.path)")
+        case .move:
+            return entry.automaticRuleID == nil
+                ? String(localized: "Para \(to.path)")
+                : String(localized: "Automático · Para \(to.path)")
         case .rename:
-            let name = "Renomeado para \(entry.destination.lastPathComponent)"
-            return from == to ? name : "\(name) · em \(to.path)"
+            let name = String(localized: "Renomeado para \(entry.destination.lastPathComponent)")
+            return from == to ? name : String(localized: "\(name) · em \(to.path)")
         case .worktreeRemove:
-            return "Worktree removido · \(entry.gitRef ?? "") continua em \(entry.destination.lastPathComponent)"
-        case .command: return "Comando de ferramenta"
-        case .terminate: return "Processo encerrado"
+            return String(localized: "Worktree removido · \(entry.gitRef ?? "") continua em \(entry.destination.lastPathComponent)")
+        case .command: return String(localized: "Comando de ferramenta")
+        case .terminate: return String(localized: "Processo encerrado")
         }
     }
 }
