@@ -27,7 +27,7 @@ public enum WorktreeBackup {
         public var summary: String {
             let names = entries.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
             let shown = names.prefix(3).joined(separator: ", ")
-            return names.count > 3 ? "\(shown) e mais \(names.count - 3)" : shown
+            return names.count > 3 ? String(localized: "\(shown) e mais \(names.count - 3)") : shown
         }
     }
 

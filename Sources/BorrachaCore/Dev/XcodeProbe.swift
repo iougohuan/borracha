@@ -17,15 +17,15 @@ enum XcodeProbe {
             items += deviceSupport(xcode.appending(path: folder), home: home)
         }
         for (path, title) in [
-            (xcode.appending(path: "UserData/Previews"), "Cache de SwiftUI Previews"),
-            (dev.appending(path: "CoreSimulator/Caches"), "Cache do CoreSimulator"),
+            (xcode.appending(path: "UserData/Previews"), String(localized: "Cache de SwiftUI Previews")),
+            (dev.appending(path: "CoreSimulator/Caches"), String(localized: "Cache do CoreSimulator")),
         ] {
             let bytes = Scanner.directorySize(path)
             guard bytes > 0 else { continue }
             items.append(DevItem(
                 id: "xc:\(path.path)", category: .xcode, title: title,
                 detail: DevFormat.tilde(path, home: home), path: path, bytes: bytes,
-                safety: .safe, reason: "Cache recriado automaticamente pelo Xcode.",
+                safety: .safe, reason: String(localized: "Cache recriado automaticamente pelo Xcode."),
                 action: .trash(path)
             ))
         }
@@ -40,11 +40,13 @@ enum XcodeProbe {
     }
 
     /// Pastas de cache compartilhado dentro do DerivedData (não são projetos).
-    static let derivedDataCaches = [
-        "ModuleCache.noindex": "Cache de módulos (DerivedData)",
-        "SDKExplicitPrecompiledModules": "Módulos pré-compilados do SDK (DerivedData)",
-        "CompilationCache.noindex": "Cache de compilação (DerivedData)",
-    ]
+    static var derivedDataCaches: [String: String] {
+        [
+            "ModuleCache.noindex": String(localized: "Cache de módulos (DerivedData)"),
+            "SDKExplicitPrecompiledModules": String(localized: "Módulos pré-compilados do SDK (DerivedData)"),
+            "CompilationCache.noindex": String(localized: "Cache de compilação (DerivedData)"),
+        ]
+    }
 
     static func derivedData(_ dir: URL, home: URL, now: Date) -> [DevItem] {
         children(dir).compactMap { folder in
@@ -54,7 +56,7 @@ enum XcodeProbe {
                 return DevItem(
                     id: "xc:\(folder.path)", category: .xcode, title: cacheTitle,
                     detail: DevFormat.tilde(folder, home: home), path: folder, bytes: bytes,
-                    safety: .safe, reason: "Recriado no próximo build.", action: .trash(folder)
+                    safety: .safe, reason: String(localized: "Recriado no próximo build."), action: .trash(folder)
                 )
             }
             let info = NSDictionary(contentsOf: folder.appending(path: "info.plist"))
@@ -68,13 +70,13 @@ enum XcodeProbe {
             let reason: String
             if let workspace, !FileManager.default.fileExists(atPath: workspace.path) {
                 safety = .safe
-                reason = "O projeto não existe mais em \(DevFormat.tilde(workspace, home: home))."
+                reason = String(localized: "O projeto não existe mais em \(DevFormat.tilde(workspace, home: home)).")
             } else if days > staleDays {
                 safety = .safe
-                reason = "Sem build há \(days) dias; é recriado no próximo build."
+                reason = String(localized: "Sem build há \(days) dias; é recriado no próximo build.")
             } else {
                 safety = .review
-                reason = "Projeto ativo; o próximo build vai demorar mais."
+                reason = String(localized: "Projeto ativo; o próximo build vai demorar mais.")
             }
             return DevItem(
                 id: "xc:\(folder.path)", category: .xcode, title: "DerivedData · \(name)",
@@ -92,7 +94,7 @@ enum XcodeProbe {
                 detail: DevFormat.tilde(archive, home: home), path: archive,
                 bytes: Scanner.directorySize(archive),
                 lastActivity: DevFormat.modificationDate(archive), safety: .review,
-                reason: "Guarda os símbolos para ler crashes desta versão publicada.",
+                reason: String(localized: "Guarda os símbolos para ler crashes desta versão publicada."),
                 action: .trash(archive)
             )
         }
@@ -113,8 +115,8 @@ enum XcodeProbe {
                 lastActivity: DevFormat.modificationDate(folder),
                 safety: index == 0 ? .review : .safe,
                 reason: index == 0
-                    ? "Versão mais recente; o Xcode baixa de novo ao conectar um aparelho."
-                    : "Versão antiga; o Xcode baixa de novo se você conectar um aparelho com ela.",
+                    ? String(localized: "Versão mais recente; o Xcode baixa de novo ao conectar um aparelho.")
+                    : String(localized: "Versão antiga; o Xcode baixa de novo se você conectar um aparelho com ela."),
                 action: .trash(folder)
             )
         }
@@ -187,7 +189,7 @@ enum SimulatorProbe {
         guard let xcrun = Shell.which("xcrun"),
               let list = try? await Shell.run(xcrun, ["simctl", "list", "devices", "--json"], timeout: 30),
               list.ok else {
-            return ProbeResult(notes: ["Simuladores: o Xcode (simctl) não respondeu."])
+            return ProbeResult(notes: [String(localized: "Simuladores: o Xcode (simctl) não respondeu.")])
         }
         let devices = parseDevices(Data(list.stdout.utf8))
         var items: [DevItem] = []
@@ -201,10 +203,10 @@ enum SimulatorProbe {
         if !unavailable.isEmpty {
             items.append(DevItem(
                 id: "sim:unavailable", category: .simulators,
-                title: "\(unavailable.count) simuladores indisponíveis",
-                detail: "De runtimes que não estão mais instalados.",
+                title: String(localized: "\(unavailable.count) simuladores indisponíveis"),
+                detail: String(localized: "De runtimes que não estão mais instalados."),
                 bytes: unavailable.reduce(0) { $0 + size($1) },
-                safety: .safe, reason: "Não podem mais ser abertos.",
+                safety: .safe, reason: String(localized: "Não podem mais ser abertos."),
                 action: .command(tool: "xcrun", arguments: ["simctl", "delete", "unavailable"])
             ))
         }
@@ -219,8 +221,8 @@ enum SimulatorProbe {
                 title: "\(d.name) · \(runtimeName(d.runtime))",
                 detail: d.udid, path: d.dataPath, bytes: bytes, lastActivity: d.lastBooted,
                 safety: .review,
-                reason: days.map { "Não é aberto há \($0) dias; apaga apps e dados de teste dele." }
-                    ?? "Nunca foi aberto; apaga apps e dados de teste dele.",
+                reason: days.map { String(localized: "Não é aberto há \($0) dias; apaga apps e dados de teste dele.") }
+                    ?? String(localized: "Nunca foi aberto; apaga apps e dados de teste dele."),
                 action: .command(tool: "xcrun", arguments: ["simctl", "delete", d.udid])
             ))
         }
@@ -230,11 +232,11 @@ enum SimulatorProbe {
             for r in parseRuntimes(Data(rt.stdout.utf8)) where r.deletable && r.bytes > 0 {
                 let inUse = usedRuntimes.contains(r.identifier)
                 items.append(DevItem(
-                    id: "sim-rt:\(r.id)", category: .simulators, title: "Runtime \(r.name)",
+                    id: "sim-rt:\(r.id)", category: .simulators, title: String(localized: "Runtime \(r.name)"),
                     detail: r.identifier, bytes: r.bytes, lastActivity: r.lastUsed, safety: .review,
                     reason: inUse
-                        ? "Há simuladores usando este runtime; eles ficam indisponíveis."
-                        : "Nenhum simulador usa este runtime; o Xcode baixa de novo se precisar.",
+                        ? String(localized: "Há simuladores usando este runtime; eles ficam indisponíveis.")
+                        : String(localized: "Nenhum simulador usa este runtime; o Xcode baixa de novo se precisar."),
                     action: .command(tool: "xcrun", arguments: ["simctl", "runtime", "delete", r.id])
                 ))
             }

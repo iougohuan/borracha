@@ -163,12 +163,14 @@ public enum MacStats {
     }
 
     /// Executáveis sem .app que aparecem com nome pouco útil.
-    static let friendlyNames = [
-        "com.apple.Virtualization.VirtualMachine": "Máquina virtual",
-        "claude": "Claude Code",
-        "node": "Node.js",
-        "com.docker.virtualization": "Docker",
-    ]
+    static var friendlyNames: [String: String] {
+        [
+            "com.apple.Virtualization.VirtualMachine": String(localized: "Máquina virtual"),
+            "claude": "Claude Code",
+            "node": "Node.js",
+            "com.docker.virtualization": "Docker",
+        ]
+    }
 
     // MARK: Bateria
 
@@ -291,7 +293,7 @@ public enum MacStats {
         let cores = sysctlInt("hw.ncpu") ?? 0
         let chipName = String(decoding: chip.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
         return [chipName.isEmpty ? nil : chipName,
-                cores > 0 ? "\(cores) núcleos" : nil,
+                cores > 0 ? String(localized: "\(cores) núcleos") : nil,
                 memory > 0 ? ByteCountFormatter.string(fromByteCount: memory, countStyle: .memory) : nil]
             .compactMap { $0 }.joined(separator: " · ")
     }

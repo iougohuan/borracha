@@ -5,7 +5,7 @@ import Foundation
 enum ProjectProbe {
     struct Rule: Sendable {
         let category: DevCategory
-        let label: String
+        let label: @Sendable () -> String
         /// Arquivos que precisam existir na pasta-pai (projeto).
         var parentMarkers: [String] = []
         /// Arquivo que precisa existir dentro da própria pasta.
@@ -13,20 +13,20 @@ enum ProjectProbe {
     }
 
     static let rules: [String: Rule] = [
-        "node_modules": Rule(category: .dependencies, label: "node_modules", parentMarkers: ["package.json"]),
-        ".venv": Rule(category: .dependencies, label: "Ambiente Python", innerMarker: "pyvenv.cfg"),
-        "venv": Rule(category: .dependencies, label: "Ambiente Python", innerMarker: "pyvenv.cfg"),
-        "Pods": Rule(category: .dependencies, label: "CocoaPods", parentMarkers: ["Podfile"]),
-        "target": Rule(category: .buildOutputs, label: "Build Rust", parentMarkers: ["Cargo.toml"]),
-        ".build": Rule(category: .buildOutputs, label: "Build SwiftPM", parentMarkers: ["Package.swift"]),
-        ".next": Rule(category: .buildOutputs, label: "Build Next.js", parentMarkers: ["package.json"]),
-        ".nuxt": Rule(category: .buildOutputs, label: "Build Nuxt", parentMarkers: ["package.json"]),
-        ".turbo": Rule(category: .buildOutputs, label: "Cache Turborepo", parentMarkers: ["package.json"]),
-        ".svelte-kit": Rule(category: .buildOutputs, label: "Build SvelteKit", parentMarkers: ["package.json"]),
-        ".parcel-cache": Rule(category: .buildOutputs, label: "Cache Parcel", parentMarkers: ["package.json"]),
-        "build": Rule(category: .buildOutputs, label: "Build Gradle",
+        "node_modules": Rule(category: .dependencies, label: { "node_modules" }, parentMarkers: ["package.json"]),
+        ".venv": Rule(category: .dependencies, label: { String(localized: "Ambiente Python") }, innerMarker: "pyvenv.cfg"),
+        "venv": Rule(category: .dependencies, label: { String(localized: "Ambiente Python") }, innerMarker: "pyvenv.cfg"),
+        "Pods": Rule(category: .dependencies, label: { "CocoaPods" }, parentMarkers: ["Podfile"]),
+        "target": Rule(category: .buildOutputs, label: { String(localized: "Build Rust") }, parentMarkers: ["Cargo.toml"]),
+        ".build": Rule(category: .buildOutputs, label: { String(localized: "Build SwiftPM") }, parentMarkers: ["Package.swift"]),
+        ".next": Rule(category: .buildOutputs, label: { String(localized: "Build Next.js") }, parentMarkers: ["package.json"]),
+        ".nuxt": Rule(category: .buildOutputs, label: { String(localized: "Build Nuxt") }, parentMarkers: ["package.json"]),
+        ".turbo": Rule(category: .buildOutputs, label: { String(localized: "Cache Turborepo") }, parentMarkers: ["package.json"]),
+        ".svelte-kit": Rule(category: .buildOutputs, label: { String(localized: "Build SvelteKit") }, parentMarkers: ["package.json"]),
+        ".parcel-cache": Rule(category: .buildOutputs, label: { String(localized: "Cache Parcel") }, parentMarkers: ["package.json"]),
+        "build": Rule(category: .buildOutputs, label: { String(localized: "Build Gradle") },
                       parentMarkers: ["build.gradle", "build.gradle.kts"]),
-        ".gradle": Rule(category: .buildOutputs, label: "Cache Gradle do projeto",
+        ".gradle": Rule(category: .buildOutputs, label: { String(localized: "Cache Gradle do projeto") },
                         parentMarkers: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"]),
     ]
 
@@ -85,15 +85,15 @@ enum ProjectProbe {
             return DevItem(
                 id: "proj:\(hit.url.path)",
                 category: hit.rule.category,
-                title: "\(project.lastPathComponent) · \(hit.rule.label)",
+                title: "\(project.lastPathComponent) · \(hit.rule.label())",
                 detail: DevFormat.tilde(hit.url, home: home),
                 path: hit.url,
                 bytes: Scanner.directorySize(hit.url),
                 lastActivity: activity,
                 safety: stale ? .safe : .review,
                 reason: stale
-                    ? "Projeto parado há \(days ?? 0) dias; é recriado ao instalar ou compilar de novo."
-                    : "Projeto em uso; apagar obriga a reinstalar ou recompilar.",
+                    ? String(localized: "Projeto parado há \(days ?? 0) dias; é recriado ao instalar ou compilar de novo.")
+                    : String(localized: "Projeto em uso; apagar obriga a reinstalar ou recompilar."),
                 action: .trash(hit.url)
             )
         }

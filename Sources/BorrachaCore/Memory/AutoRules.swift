@@ -26,8 +26,8 @@ public struct AutoRule: Codable, Sendable, Equatable, Identifiable {
     /// Frase para a tela de regras.
     public var text: String {
         switch action {
-        case .move(let folder): "Arquivos .\(ext) de Downloads e Desktop vão sozinhos para \(folder)"
-        case .trash: "Arquivos .\(ext) velhos de Downloads e Desktop vão sozinhos para o Lixo"
+        case .move(let folder): String(localized: "Arquivos .\(ext) de Downloads e Desktop vão sozinhos para \(folder)")
+        case .trash: String(localized: "Arquivos .\(ext) velhos de Downloads e Desktop vão sozinhos para o Lixo")
         }
     }
 

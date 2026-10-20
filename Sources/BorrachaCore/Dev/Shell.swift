@@ -16,8 +16,8 @@ public enum Shell {
 
         public var errorDescription: String? {
             switch self {
-            case .notFound(let t): "Ferramenta não encontrada: \(t)"
-            case .timedOut(let c): "Demorou demais e foi interrompido: \(c)"
+            case .notFound(let t): String(localized: "Ferramenta não encontrada: \(t)")
+            case .timedOut(let c): String(localized: "Demorou demais e foi interrompido: \(c)")
             }
         }
     }

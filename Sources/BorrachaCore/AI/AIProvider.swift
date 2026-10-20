@@ -11,9 +11,9 @@ public enum AITier: String, Sendable, Codable {
 
     public var label: String {
         switch self {
-        case .none: "Sem IA"
-        case .local: "No seu Mac"
-        case .cloud: "Na nuvem"
+        case .none: String(localized: "Sem IA")
+        case .local: String(localized: "No seu Mac")
+        case .cloud: String(localized: "Na nuvem")
         }
     }
 
@@ -45,7 +45,7 @@ public enum AIProvider: Hashable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .claude(let model): "Claude · \(model == "opus" ? "Forte (Opus)" : "Rápido (Sonnet)")"
+        case .claude(let model): "Claude · \(model == "opus" ? String(localized: "Forte (Opus)") : String(localized: "Rápido (Sonnet)"))"
         case .ollama(let model): "Ollama · \(model)"
         case .lmStudio(let model): "LM Studio · \(model)"
         case .appleIntelligence: "Apple Intelligence"

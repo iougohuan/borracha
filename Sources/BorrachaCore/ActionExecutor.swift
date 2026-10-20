@@ -17,15 +17,15 @@ public actor ActionExecutor {
 
         public var errorDescription: String? {
             switch self {
-            case .missing(let p): "O item não está mais em \(p)."
-            case .alreadyUndone: "Esta ação já foi desfeita."
-            case .originalOccupied(let p): "Já existe outro item no local original: \(p)"
-            case .invalidName(let n): "Nome inválido: \(n)"
-            case .notUndoable: "Esta ação não pode ser desfeita."
-            case .toolNotAllowed(let t): "O Borracha não executa \(t)."
-            case .commandFailed(let msg): "O comando falhou: \(msg)"
-            case .protectedProcess(let pid): "O processo \(pid) não pode ser encerrado pelo Borracha."
-            case .backupTooLarge(let files): "O worktree tem arquivos fora do git grandes demais para guardar (\(files)). Nada foi removido."
+            case .missing(let p): String(localized: "O item não está mais em \(p).")
+            case .alreadyUndone: String(localized: "Esta ação já foi desfeita.")
+            case .originalOccupied(let p): String(localized: "Já existe outro item no local original: \(p)")
+            case .invalidName(let n): String(localized: "Nome inválido: \(n)")
+            case .notUndoable: String(localized: "Esta ação não pode ser desfeita.")
+            case .toolNotAllowed(let t): String(localized: "O Borracha não executa \(t).")
+            case .commandFailed(let msg): String(localized: "O comando falhou: \(msg)")
+            case .protectedProcess(let pid): String(localized: "O processo \(Int(pid)) não pode ser encerrado pelo Borracha.")
+            case .backupTooLarge(let files): String(localized: "O worktree tem arquivos fora do git grandes demais para guardar (\(files)). Nada foi removido.")
             }
         }
     }
@@ -161,7 +161,7 @@ public actor ActionExecutor {
                 try WorktreeBackup.copy(inventory.entries, from: path, to: folder)
             } catch {
                 try? FileManager.default.removeItem(at: folder)
-                throw ExecutorError.commandFailed("Não foi possível guardar a cópia de segurança: \(error.localizedDescription)")
+                throw ExecutorError.commandFailed(String(localized: "Não foi possível guardar a cópia de segurança: \(error.localizedDescription)"))
             }
             backup = folder
         }

@@ -88,11 +88,11 @@ public final class AppleSession: AssistantSession, @unchecked Sendable {
         if let generation = error as? LanguageModelSession.GenerationError {
             switch generation {
             case .exceededContextWindowSize:
-                return "A conversa ficou longa demais para o Apple Intelligence (o modelo tem janela curta). Comece uma nova conversa."
+                return String(localized: "A conversa ficou longa demais para o Apple Intelligence (o modelo tem janela curta). Comece uma nova conversa.")
             case .guardrailViolation:
-                return "O Apple Intelligence recusou essa resposta pelas regras de segurança do sistema. Reformule a pergunta."
+                return String(localized: "O Apple Intelligence recusou essa resposta pelas regras de segurança do sistema. Reformule a pergunta.")
             case .assetsUnavailable:
-                return "O modelo do Apple Intelligence ainda não está pronto. Tente de novo em instantes."
+                return String(localized: "O modelo do Apple Intelligence ainda não está pronto. Tente de novo em instantes.")
             default: break
             }
         }

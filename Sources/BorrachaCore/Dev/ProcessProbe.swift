@@ -58,28 +58,28 @@ enum ProcessProbe {
     static func classify(_ args: String, hasPort: Bool) -> String? {
         let a = args.lowercased()
         let rules: [(String, [String])] = [
-            ("Simulador iOS", ["simulator.app/contents/macos/simulator"]),
-            ("Servidor MCP", ["@modelcontextprotocol", "mcp-server", "-mcp ", "/mcp/", "mcp_server", "server-mcp"]),
-            ("LLM local", ["llama-server", "ollama runner", "ollama serve", "mlx_lm.server", "lm studio"]),
+            (String(localized: "Simulador iOS"), ["simulator.app/contents/macos/simulator"]),
+            (String(localized: "Servidor MCP"), ["@modelcontextprotocol", "mcp-server", "-mcp ", "/mcp/", "mcp_server", "server-mcp"]),
+            (String(localized: "LLM local"), ["llama-server", "ollama runner", "ollama serve", "mlx_lm.server", "lm studio"]),
             ("Next.js dev", ["next-server", "next dev"]),
             ("Vite", ["/vite", "vite dev"]),
             ("Expo / Metro", ["expo start", "metro"]),
             ("Storybook", ["storybook"]),
             ("Webpack", ["webpack"]),
             ("Gradle daemon", ["gradledaemon"]),
-            ("Servidor Python", ["uvicorn", "gunicorn", "flask run", "manage.py runserver", "jupyter", "gradio"]),
-            ("Servidor Ruby", ["rails server", "puma"]),
+            (String(localized: "Servidor Python"), ["uvicorn", "gunicorn", "flask run", "manage.py runserver", "jupyter", "gradio"]),
+            (String(localized: "Servidor Ruby"), ["rails server", "puma"]),
             ("Docker (VM)", ["com.docker.virtualization"]),
         ]
         for (label, needles) in rules where needles.contains(where: a.contains) {
             return label
         }
         // Subcomando "mcp" (ex.: "codex mcp", "maestro … mcp --working-dir").
-        if a.hasSuffix(" mcp") || a.contains(" mcp ") { return "Servidor MCP" }
+        if a.hasSuffix(" mcp") || a.contains(" mcp ") { return String(localized: "Servidor MCP") }
         if hasPort {
             let exe = URL(filePath: String(args.split(separator: " ").first ?? "")).lastPathComponent
-            if ["node", "bun", "deno"].contains(exe) { return "Servidor \(exe.capitalized)" }
-            if a.contains("/users/") { return "Servidor local" }
+            if ["node", "bun", "deno"].contains(exe) { return String(localized: "Servidor \(exe.capitalized)") }
+            if a.contains("/users/") { return String(localized: "Servidor local") }
         }
         return nil
     }
@@ -133,11 +133,11 @@ enum ProcessProbe {
 
             var parts: [String] = []
             if !listening.isEmpty {
-                parts.append((listening.count == 1 ? "porta " : "portas ")
-                             + listening.sorted().map(String.init).joined(separator: ", "))
+                let list = listening.sorted().map(String.init).joined(separator: ", ")
+                parts.append(listening.count == 1 ? String(localized: "porta \(list)") : String(localized: "portas \(list)"))
             }
-            parts.append("rodando há \(humanElapsed(p.elapsed))")
-            if let parent = byPID[p.ppid] { parts.append("iniciado por \(appName(parent.args))") }
+            parts.append(String(localized: "rodando há \(humanElapsed(p.elapsed))"))
+            if let parent = byPID[p.ppid] { parts.append(String(localized: "iniciado por \(appName(parent.args))")) }
 
             let fromAI = byPID[p.ppid].map { ["claude", "cursor", "codex", "windsurf", "code"]
                 .contains(where: appName($0.args).lowercased().contains) } ?? false
@@ -149,8 +149,8 @@ enum ProcessProbe {
                 lastActivity: Date(timeIntervalSinceNow: -p.elapsed),
                 safety: .review,
                 reason: fromAI
-                    ? "Iniciado por um app de IA ou editor aberto; encerrar pode quebrar a sessão dele."
-                    : "Encerrar libera a memória; ele volta quando você rodar de novo.",
+                    ? String(localized: "Iniciado por um app de IA ou editor aberto; encerrar pode quebrar a sessão dele.")
+                    : String(localized: "Encerrar libera a memória; ele volta quando você rodar de novo."),
                 action: .terminate(pid: p.pid)
             )
         }
@@ -167,7 +167,7 @@ enum ProcessProbe {
 
     static func scan() async -> ProbeResult {
         guard let ps = try? await Shell.run(URL(filePath: "/bin/ps"), ["-xo", "pid=,ppid=,rss=,etime=,args="]),
-              ps.ok else { return ProbeResult(notes: ["Não foi possível listar os processos."]) }
+              ps.ok else { return ProbeResult(notes: [String(localized: "Não foi possível listar os processos.")]) }
         let lsof = try? await Shell.run(URL(filePath: "/usr/sbin/lsof"), ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpn"])
         return ProbeResult(items: build(
             ps: parsePS(ps.stdout),

@@ -23,7 +23,21 @@ public struct IndexedDocument: Sendable, Equatable {
 }
 
 public struct SearchHit: Sendable, Equatable, Identifiable {
-    public enum Reason: String, Sendable { case name = "nome", content = "conteúdo", meaning = "parecido" }
+    public enum Reason: String, Sendable {
+        case name = "nome", content = "conteúdo", meaning = "parecido"
+
+        /// Texto para a interface; o `rawValue` (em português) segue para o assistente e o índice.
+        public var label: String {
+            switch self {
+            case .name: String(localized: "nome")
+            case .content: String(localized: "conteúdo")
+            case .meaning: String(localized: "parecido")
+            }
+        }
+    }
+
+    /// `label` (categoria em português guardada no índice) no idioma atual.
+    public var localizedLabel: String? { label.map(ContentLabel.Category.localizedName(forStored:)) }
     public var id: String { path }
     public let path: String
     public let name: String
@@ -59,7 +73,7 @@ public final class SearchIndex: @unchecked Sendable {
         var handle: OpaquePointer?
         guard sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
               let handle else {
-            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "não abriu"
+            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "não abriu")
             sqlite3_close(handle)
             throw MemoryError.sqlite(message)
         }
