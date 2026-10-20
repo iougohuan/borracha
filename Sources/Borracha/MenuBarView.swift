@@ -93,18 +93,18 @@ struct MenuBarView: View {
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    tile(.dev, "Dev", dev?.safeBytes.formattedBytes ?? "—",
-                         dev == nil ? "ainda não varrido" : "seguros para liberar", tint: Theme.safe)
-                    tile(.screenshots, "Prints",
+                    tile(.dev, String(localized: "Dev"), dev?.safeBytes.formattedBytes ?? "—",
+                         dev == nil ? String(localized: "ainda não varrido") : String(localized: "seguros para liberar"), tint: Theme.safe)
+                    tile(.screenshots, String(localized: "Prints"),
                          model.report.map { "\($0.byKind[.screenshot]?.count ?? 0)" } ?? "—",
-                         model.screenshots.isEmpty ? "na sua pasta" : "prontos para organizar")
+                         model.screenshots.isEmpty ? String(localized: "na sua pasta") : String(localized: "prontos para organizar"))
                 }
                 GridRow {
-                    tile(.files, "Arquivos parados",
+                    tile(.files, String(localized: "Arquivos parados"),
                          model.report == nil ? "—" : model.staleRecords.reduce(0) { $0 + $1.bytes }.formattedBytes,
-                         "\(model.staleDays)+ dias, para revisar", tint: Theme.review)
-                    tile(.dev, "Processos", dev.map { "\($0.items(in: .processes).count)" } ?? "—",
-                         "de dev e MCP rodando", icon: "memorychip")
+                         String(localized: "\(model.staleDays)+ dias, para revisar"), tint: Theme.review)
+                    tile(.dev, String(localized: "Processos"), dev.map { "\($0.items(in: .processes).count)" } ?? "—",
+                         String(localized: "de dev e MCP rodando"), icon: "memorychip")
                 }
             }
 
@@ -315,8 +315,8 @@ struct MenuBarView: View {
 
             if model.assistant.messages.isEmpty {
                 HStack(spacing: 6) {
-                    suggestion("O que apagar com segurança?")
-                    suggestion("O que está usando memória?")
+                    suggestion(String(localized: "O que apagar com segurança?"))
+                    suggestion(String(localized: "O que está usando memória?"))
                 }
             } else {
                 Button {

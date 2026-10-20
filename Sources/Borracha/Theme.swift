@@ -51,9 +51,9 @@ enum Theme {
 
     static func label(for safety: DevSafety) -> String {
         switch safety {
-        case .safe: "Seguro"
-        case .review: "Revisar"
-        case .care: "Cuidado"
+        case .safe: String(localized: "Seguro")
+        case .review: String(localized: "Revisar")
+        case .care: String(localized: "Cuidado")
         }
     }
 
@@ -160,7 +160,8 @@ struct MonoLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
+        Text(LocalizedStringKey(text))
+            .textCase(.uppercase)
             .font(.system(size: 10.5, weight: .medium, design: .monospaced))
             .tracking(0.8)
             .foregroundStyle(color)

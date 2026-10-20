@@ -7,17 +7,17 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .overview: "Visão geral"
-        case .search: "Buscar"
-        case .suggestions: "Sugestões"
-        case .mac: "Mac"
-        case .assistant: "Assistente"
-        case .files: "Arquivos"
-        case .screenshots: "Prints"
-        case .dev: "Dev"
-        case .space: "Espaço"
-        case .memory: "Memória"
-        case .journal: "Histórico"
+        case .overview: String(localized: "Visão geral")
+        case .search: String(localized: "Buscar")
+        case .suggestions: String(localized: "Sugestões")
+        case .mac: String(localized: "Mac")
+        case .assistant: String(localized: "Assistente")
+        case .files: String(localized: "Arquivos")
+        case .screenshots: String(localized: "Prints")
+        case .dev: String(localized: "Dev")
+        case .space: String(localized: "Espaço")
+        case .memory: String(localized: "Memória")
+        case .journal: String(localized: "Histórico")
         }
     }
 
@@ -163,9 +163,9 @@ struct OverviewView: View {
                         }
                         RiskBar(safe: safe, review: review, care: care)
                         HStack(spacing: 18) {
-                            legend(.safe, safe.formattedBytes + " · recriável ou abandonado")
-                            legend(.review, review.formattedBytes + " · pode estar em uso")
-                            if care > 0 { legend(.care, care.formattedBytes + " · trabalho não salvo") }
+                            legend(.safe, String(localized: "\(safe.formattedBytes) · recriável ou abandonado"))
+                            legend(.review, String(localized: "\(review.formattedBytes) · pode estar em uso"))
+                            if care > 0 { legend(.care, String(localized: "\(care.formattedBytes) · trabalho não salvo")) }
                         }
                         .font(.callout)
                     }
@@ -176,27 +176,27 @@ struct OverviewView: View {
                 macCard
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
-                    moduleCard(.dev, title: "Dev",
+                    moduleCard(.dev, title: String(localized: "Dev"),
                                value: dev.map { $0.reclaimableBytes.formattedBytes } ?? "—",
-                               detail: dev.map { "\($0.items(in: .worktrees).count) worktrees, Xcode, simuladores e caches" }
-                                   ?? "Worktrees, node_modules, Xcode, Docker",
-                               badge: dev.map { (DevSafety.safe, $0.safeBytes.formattedBytes + " seguros") })
-                    moduleCard(.files, title: "Arquivos parados",
+                               detail: dev.map { String(localized: "\($0.items(in: .worktrees).count) worktrees, Xcode, simuladores e caches") }
+                                   ?? String(localized: "Worktrees, node_modules, Xcode, Docker"),
+                               badge: dev.map { (DevSafety.safe, String(localized: "\($0.safeBytes.formattedBytes) seguros")) })
+                    moduleCard(.files, title: String(localized: "Arquivos parados"),
                                value: model.report == nil ? "—" : staleBytes.formattedBytes,
-                               detail: "\(model.staleRecords.count) itens sem uso há \(model.staleDays)+ dias",
-                               badge: (DevSafety.review, "\(model.staleDays)+ dias"))
-                    moduleCard(.screenshots, title: "Prints",
-                               value: model.report == nil ? "—" : "\(model.report?.byKind[.screenshot]?.count ?? 0) prints",
-                               detail: model.screenshots.isEmpty ? "Renomear e agrupar por tema"
-                                   : "\(model.screenshots.count) com nome sugerido",
+                               detail: String(localized: "\(model.staleRecords.count) itens sem uso há \(model.staleDays)+ dias"),
+                               badge: (DevSafety.review, String(localized: "\(model.staleDays)+ dias")))
+                    moduleCard(.screenshots, title: String(localized: "Prints"),
+                               value: model.report == nil ? "—" : String(localized: "\(model.report?.byKind[.screenshot]?.count ?? 0) prints"),
+                               detail: model.screenshots.isEmpty ? String(localized: "Renomear e agrupar por tema")
+                                   : String(localized: "\(model.screenshots.count) com nome sugerido"),
                                badge: nil)
-                    moduleCard(.dev, title: "Processos", icon: "memorychip",
-                               value: dev.map { "\($0.items(in: .processes).count) rodando" } ?? "—",
-                               detail: "Servidores de dev, MCP e LLMs locais",
+                    moduleCard(.dev, title: String(localized: "Processos"), icon: "memorychip",
+                               value: dev.map { String(localized: "\($0.items(in: .processes).count) rodando") } ?? "—",
+                               detail: String(localized: "Servidores de dev, MCP e LLMs locais"),
                                badge: nil)
-                    moduleCard(.space, title: "Espaço",
+                    moduleCard(.space, title: String(localized: "Espaço"),
                                value: model.report?.totalBytes.formattedBytes ?? "—",
-                               detail: "Desktop, Downloads e Documentos por tipo",
+                               detail: String(localized: "Desktop, Downloads e Documentos por tipo"),
                                badge: nil)
                 }
 
@@ -278,7 +278,7 @@ struct OverviewView: View {
             Spacer()
             if model.isBusy {
                 ProgressView().controlSize(.small)
-                Text(model.dev.isScanning ? "Olhando projetos…" : "\(model.filesSeen) arquivos…")
+                Text(model.dev.isScanning ? LocalizedStringKey("Olhando projetos…") : LocalizedStringKey("\(model.filesSeen) arquivos…"))
                     .foregroundStyle(.secondary)
             }
             Button("Varrer tudo", action: model.scanAll)
@@ -291,9 +291,9 @@ struct OverviewView: View {
     private var statusLine: String {
         var parts: [String] = []
         if let date = model.report?.finishedAt {
-            parts.append("Última varredura \(date.formatted(.relative(presentation: .named)))")
+            parts.append(String(localized: "Última varredura \(date.formatted(.relative(presentation: .named)))"))
         }
-        parts.append(model.fullDiskAccess == .granted ? "Acesso total ao disco ativo" : "Sem acesso total ao disco")
+        parts.append(model.fullDiskAccess == .granted ? String(localized: "Acesso total ao disco ativo") : String(localized: "Sem acesso total ao disco"))
         return parts.joined(separator: " · ")
     }
 

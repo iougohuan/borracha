@@ -20,7 +20,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         // ⌥⌘B ("Borracha") é o padrão; se outro app já usa, cai para ⌃⌥Espaço.
         let candidates: [(UInt32, UInt32, String)] = [
             (UInt32(kVK_ANSI_B), UInt32(optionKey | cmdKey), "⌥⌘ B"),
-            (UInt32(kVK_Space), UInt32(controlKey | optionKey), "⌃⌥ Espaço"),
+            (UInt32(kVK_Space), UInt32(controlKey | optionKey), String(localized: "⌃⌥ Espaço")),
         ]
         for (keyCode, modifiers, label) in candidates {
             if let key = HotKey(keyCode: keyCode, modifiers: modifiers, handler: { [weak self] in

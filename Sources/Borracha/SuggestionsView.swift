@@ -73,7 +73,7 @@ struct SuggestionCard: View {
                         }
                         .buttonStyle(.accent)
                     } else {
-                        Button(suggestion.action == .trash ? "Mover para o Lixo" : "Mover") {
+                        Button(suggestion.action == .trash ? LocalizedStringKey("Mover para o Lixo") : LocalizedStringKey("Mover")) {
                             run { await model.accept(suggestion) }
                         }
                         .buttonStyle(.accent)

@@ -57,7 +57,7 @@ struct SearchView: View {
                                    description: Text("O índice foi apagado. Ligue de novo no rodapé para voltar a buscar."))
         } else if search.results.isEmpty && !text.isEmpty {
             ContentUnavailableView("Nada encontrado", systemImage: "magnifyingglass",
-                                   description: Text(search.isIndexing ? "Ainda estou lendo seus arquivos…" : "Tente outras palavras, ou diga o tipo e a época."))
+                                   description: Text(search.isIndexing ? LocalizedStringKey("Ainda estou lendo seus arquivos…") : LocalizedStringKey("Tente outras palavras, ou diga o tipo e a época.")))
         } else if text.isEmpty && search.results.isEmpty {
             ContentUnavailableView {
                 Label("Ache seus arquivos pelo que eles são", systemImage: "sparkle.magnifyingglass")
@@ -80,7 +80,7 @@ struct SearchView: View {
             }
             Spacer(minLength: 8)
             HStack(spacing: 4) {
-                ForEach(hit.reasons, id: \.self) { Text($0.rawValue).font(.caption2).padding(.horizontal, 6).padding(.vertical, 1)
+                ForEach(hit.reasons, id: \.self) { Text(LocalizedStringKey($0.rawValue)).font(.caption2).padding(.horizontal, 6).padding(.vertical, 1)
                     .background(.white.opacity(0.08), in: .capsule).foregroundStyle(.secondary) }
             }
             MonoLabel(hit.bytes.formattedBytes)
@@ -102,7 +102,7 @@ struct SearchView: View {
         return HStack(spacing: 12) {
             if search.isIndexing {
                 ProgressView().controlSize(.small)
-                Text(search.indexProgress.total > 0 ? "Lendo \(search.indexProgress.done) de \(search.indexProgress.total)…" : "Lendo seus arquivos…")
+                Text(search.indexProgress.total > 0 ? LocalizedStringKey("Lendo \(search.indexProgress.done) de \(search.indexProgress.total)…") : LocalizedStringKey("Lendo seus arquivos…"))
             } else {
                 Image(systemName: "lock.shield").foregroundStyle(.secondary)
                 Text("\(search.indexedCount) arquivos no índice · \(search.indexBytes.formattedBytes) · só neste Mac")
@@ -135,13 +135,13 @@ struct SearchView: View {
     private func filterChips(_ q: ParsedQuery) -> [String] {
         var chips: [String] = []
         if !q.extensions.isEmpty && q.kinds.isEmpty { chips.append(q.extensions.sorted().prefix(2).map { ".\($0)" }.joined(separator: " ")) }
-        if q.kinds.contains(.screenshot) && q.kinds.count == 1 { chips.append("prints") }
-        else if q.kinds.contains(.image) { chips.append("imagens") }
-        else if q.kinds.contains(.video) { chips.append("vídeos") }
-        else if q.kinds.contains(.audio) { chips.append("áudio") }
-        else if q.kinds.contains(.installer) { chips.append("instaladores") }
-        else if q.kinds.contains(.archive) { chips.append("compactados") }
-        else if q.kinds.contains(.document) { chips.append("documentos") }
+        if q.kinds.contains(.screenshot) && q.kinds.count == 1 { chips.append(String(localized: "prints")) }
+        else if q.kinds.contains(.image) { chips.append(String(localized: "imagens")) }
+        else if q.kinds.contains(.video) { chips.append(String(localized: "vídeos")) }
+        else if q.kinds.contains(.audio) { chips.append(String(localized: "áudio")) }
+        else if q.kinds.contains(.installer) { chips.append(String(localized: "instaladores")) }
+        else if q.kinds.contains(.archive) { chips.append(String(localized: "compactados")) }
+        else if q.kinds.contains(.document) { chips.append(String(localized: "documentos")) }
         if let range = q.dateRange {
             let f = Date.FormatStyle(date: .abbreviated, time: .omitted)
             let last = range.upperBound.addingTimeInterval(-1)

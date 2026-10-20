@@ -11,6 +11,17 @@ struct PaletteCommand: Identifiable {
         case suggestions = "Sugestões"
         case actions = "Ações"
         case navigation = "Ir para"
+
+        /// Nome mostrado na tela (o rawValue fica só como identificador).
+        var title: String {
+            switch self {
+            case .ask: String(localized: "Perguntar")
+            case .files: String(localized: "Arquivos")
+            case .suggestions: String(localized: "Sugestões")
+            case .actions: String(localized: "Ações")
+            case .navigation: String(localized: "Ir para")
+            }
+        }
     }
 
     let id: String
@@ -48,12 +59,12 @@ final class CommandBarModel {
         guard !words.isEmpty else { return all }
         let question = query.trimmingCharacters(in: .whitespaces)
         let ask = PaletteCommand(
-            id: "ask", group: .ask, title: "“\(question)”", subtitle: "Perguntar ao Assistente · Tab",
+            id: "ask", group: .ask, title: "“\(question)”", subtitle: String(localized: "Perguntar ao Assistente · Tab"),
             icon: "sparkles", tint: Theme.accentText,
             run: { [app] in Self.ask(question, app: app) }
         )
         return [ask] + fileHits + all.filter { command in
-            let text = Self.fold(command.title + " " + command.subtitle + " " + command.group.rawValue)
+            let text = Self.fold(command.title + " " + command.subtitle + " " + command.group.title)
             return words.allSatisfy(text.contains)
         }
     }
@@ -79,7 +90,7 @@ final class CommandBarModel {
     static func subtitle(_ hit: SearchHit) -> String {
         var parts = [hit.folder]
         if let date = hit.modified { parts.append(date.formatted(date: .abbreviated, time: .omitted)) }
-        if hit.reasons == [.meaning] { parts.append("parecido") }
+        if hit.reasons == [.meaning] { parts.append(String(localized: "parecido")) }
         return parts.joined(separator: " · ")
     }
 
@@ -156,32 +167,32 @@ final class CommandBarModel {
                 let bytes = items.reduce(0) { $0 + $1.bytes }
                 list.append(PaletteCommand(
                     id: id, group: .suggestions, title: title,
-                    subtitle: "\(items.count) itens · \(bytes.formattedBytes) · Seguro",
+                    subtitle: String(localized: "\(items.count) itens · \(bytes.formattedBytes) · Seguro"),
                     icon: icon, tint: Theme.safe,
                     run: { app.dev.reviewSelection(items); open(.dev) }
                 ))
             }
             let safe = dev.items.filter { $0.safety == .safe && $0.action.isReversible }
             review(safe.filter { $0.category == .xcode }, id: "xcode",
-                   title: "Limpar caches seguros do Xcode", icon: "hammer")
+                   title: String(localized: "Limpar caches seguros do Xcode"), icon: "hammer")
             review(safe.filter { $0.category == .worktrees }, id: "worktrees",
-                   title: "Remover worktrees já mergeados", icon: "arrow.triangle.branch")
+                   title: String(localized: "Remover worktrees já mergeados"), icon: "arrow.triangle.branch")
             review(safe.filter { $0.category == .toolCaches }, id: "caches",
-                   title: "Limpar caches de ferramentas", icon: "internaldrive")
+                   title: String(localized: "Limpar caches de ferramentas"), icon: "internaldrive")
             review(safe.filter { $0.category == .dependencies || $0.category == .buildOutputs },
-                   id: "deps", title: "Limpar dependências de projetos parados", icon: "shippingbox")
+                   id: "deps", title: String(localized: "Limpar dependências de projetos parados"), icon: "shippingbox")
 
             for process in dev.items(in: .processes).prefix(6) {
                 list.append(PaletteCommand(
-                    id: "proc-\(process.id)", group: .suggestions, title: "Encerrar \(process.title)",
+                    id: "proc-\(process.id)", group: .suggestions, title: String(localized: "Encerrar \(process.title)"),
                     subtitle: process.detail, icon: "xmark.octagon", tint: Theme.review,
                     run: { app.dev.reviewSelection([process]); open(.dev) }
                 ))
             }
         } else {
             list.append(PaletteCommand(
-                id: "scan-dev", group: .suggestions, title: "Escanear modo dev",
-                subtitle: "Worktrees, node_modules, Xcode, Docker e processos",
+                id: "scan-dev", group: .suggestions, title: String(localized: "Escanear modo dev"),
+                subtitle: String(localized: "Worktrees, node_modules, Xcode, Docker e processos"),
                 icon: "chevron.left.forwardslash.chevron.right", tint: Theme.accentText,
                 run: { app.dev.scan(); open(.dev) }
             ))
@@ -191,23 +202,23 @@ final class CommandBarModel {
             let bytes = app.staleRecords.reduce(0) { $0 + $1.bytes }
             list.append(PaletteCommand(
                 id: "stale", group: .suggestions,
-                title: "Revisar arquivos parados há \(app.staleDays)+ dias",
-                subtitle: "\(app.staleRecords.count) itens · \(bytes.formattedBytes)",
+                title: String(localized: "Revisar arquivos parados há \(app.staleDays)+ dias"),
+                subtitle: String(localized: "\(app.staleRecords.count) itens · \(bytes.formattedBytes)"),
                 icon: "clock", tint: Theme.review, run: { open(.files) }
             ))
         }
         if !app.screenshots.isEmpty {
             list.append(PaletteCommand(
-                id: "prints", group: .suggestions, title: "Organizar prints",
-                subtitle: "\(app.screenshots.count) com nome sugerido",
+                id: "prints", group: .suggestions, title: String(localized: "Organizar prints"),
+                subtitle: String(localized: "\(app.screenshots.count) com nome sugerido"),
                 icon: "camera.viewfinder", tint: Theme.accentText, run: { open(.screenshots) }
             ))
         }
 
-        list.append(PaletteCommand(id: "scan-all", group: .actions, title: "Varrer tudo",
-                                   subtitle: "Arquivos e modo dev", icon: "arrow.clockwise",
+        list.append(PaletteCommand(id: "scan-all", group: .actions, title: String(localized: "Varrer tudo"),
+                                   subtitle: String(localized: "Arquivos e modo dev"), icon: "arrow.clockwise",
                                    tint: Theme.accentText, run: { app.scanAll(); open(.overview) }))
-        list.append(PaletteCommand(id: "fda", group: .actions, title: "Abrir ajustes de Acesso Total ao Disco",
+        list.append(PaletteCommand(id: "fda", group: .actions, title: String(localized: "Abrir ajustes de Acesso Total ao Disco"),
                                    icon: "lock.shield", run: app.openFullDiskAccessSettings))
         for item in SidebarItem.allCases {
             list.append(PaletteCommand(id: "nav-\(item.rawValue)", group: .navigation, title: item.title,
@@ -315,7 +326,7 @@ struct CommandBarView: View {
                         ForEach(PaletteCommand.Group.allCases, id: \.self) { group in
                             let rows = results.enumerated().filter { $0.element.group == group }
                             if !rows.isEmpty {
-                                MonoLabel(group.rawValue)
+                                MonoLabel(group.title)
                                     .padding(.horizontal, 12)
                                     .padding(.top, 10)
                                     .padding(.bottom, 4)

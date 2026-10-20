@@ -17,7 +17,8 @@ struct PlanLine: Identifiable {
         switch target {
         case .dev(let item): item.title
         case .file(let record, let archive):
-            (archive ? "Arquivar " : "Mandar para o Lixo: ") + record.url.lastPathComponent
+            archive ? String(localized: "Arquivar \(record.url.lastPathComponent)")
+                    : String(localized: "Mandar para o Lixo: \(record.url.lastPathComponent)")
         }
     }
 
@@ -128,7 +129,7 @@ final class AssistantModel {
             default: .appleIntelligence
             }
             let hint = localStatuses.first { $0.runtime == runtime }?.hint
-                ?? "Esta IA local não está disponível agora."
+                ?? String(localized: "Esta IA local não está disponível agora.")
             return .localUnavailable(hint)
         }
     }
@@ -170,12 +171,14 @@ final class AssistantModel {
         Task { await refreshLocal() }
     }
 
-    static let suggestions = [
-        "O que dá para apagar com segurança?",
-        "Quais worktrees posso remover?",
-        "O que está usando memória agora?",
-        "Quais arquivos parados são maiores?",
-    ]
+    static var suggestions: [String] {
+        [
+            String(localized: "O que dá para apagar com segurança?"),
+            String(localized: "Quais worktrees posso remover?"),
+            String(localized: "O que está usando memória agora?"),
+            String(localized: "Quais arquivos parados são maiores?"),
+        ]
+    }
 
     // MARK: Sessão
 
@@ -191,7 +194,7 @@ final class AssistantModel {
         case .claude:
             guard let claude = ClaudeCLI.locate() else {
                 status = .notInstalled
-                throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey: "O Claude Code não está instalado."])
+                throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey: String(localized: "O Claude Code não está instalado.")])
             }
             return ClaudeSession(options: try options(claude: claude))
         case .ollama(let model):
@@ -200,8 +203,8 @@ final class AssistantModel {
             return LocalSession(.init(baseURL: LocalAIDetector.lmStudioURL, model: model, label: "LM Studio"))
         case .appleIntelligence:
             guard let session = AppleIntelligence.makeSession() else {
-                status = .localUnavailable("O Apple Intelligence não está disponível. Ligue em Ajustes do Sistema.")
-                throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "O Apple Intelligence não está disponível."])
+                status = .localUnavailable(String(localized: "O Apple Intelligence não está disponível. Ligue em Ajustes do Sistema."))
+                throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: String(localized: "O Apple Intelligence não está disponível.")])
             }
             return session
         }
@@ -295,7 +298,7 @@ final class AssistantModel {
         let newest = [app.report?.finishedAt, app.dev.scannedAt].compactMap { $0 }.max()
         let stale = newest.map { Date.now.timeIntervalSince($0) > Self.maxScanAge } ?? true
         guard stale || app.isBusy else { return }
-        addStep(app.isBusy ? "Esperando a varredura terminar" : "Varrendo o Mac (arquivos e projetos)")
+        addStep(app.isBusy ? String(localized: "Esperando a varredura terminar") : String(localized: "Varrendo o Mac (arquivos e projetos)"))
         if !app.isBusy { app.scanAll() }
         while app.isBusy { try? await Task.sleep(for: .milliseconds(400)) }
         finishSteps()
@@ -325,7 +328,7 @@ final class AssistantModel {
         let helper = Bundle.main.executableURL!.deletingLastPathComponent().appending(path: "borracha-mcp")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey:
-                "O servidor de ferramentas do Borracha (borracha-mcp) não está junto do app. Gere o app de novo com scripts/bundle.sh."])
+                String(localized: "O servidor de ferramentas do Borracha (borracha-mcp) não está junto do app. Gere o app de novo com scripts/bundle.sh.")])
         }
         let config = support.appending(path: "mcp.json")
         try ClaudeCLI.mcpConfig(helper: helper, snapshot: AssistantSnapshot.defaultURL).write(to: config, options: .atomic)
@@ -343,7 +346,7 @@ final class AssistantModel {
             if !toolsReady && isRunning {
                 // Sem as ferramentas a IA só poderia inventar: interrompe a resposta.
                 messages.append(ChatMessage(role: .error,
-                    text: "As ferramentas do Borracha não conectaram, então a resposta foi interrompida para a IA não inventar dados. Tente de novo; se continuar, reabra o Borracha."))
+                    text: String(localized: "As ferramentas do Borracha não conectaram, então a resposta foi interrompida para a IA não inventar dados. Tente de novo; se continuar, reabra o Borracha.")))
                 cancel()
             }
         case .textDelta(let text):
@@ -392,7 +395,7 @@ final class AssistantModel {
             pendingToolStarts = 0
             finishSteps()
             if isError {
-                let detail = text ?? "Erro desconhecido"
+                let detail = text ?? String(localized: "Erro desconhecido")
                 if provider.tier == .cloud, Self.looksLikeLoginProblem(detail) {
                     status = .needsLogin(detail)
                     session?.stop()
@@ -426,19 +429,19 @@ final class AssistantModel {
 
     static func stepLabel(_ tool: String) -> String {
         switch tool {
-        case "resumo": "Lendo o resumo da varredura"
-        case "listar_dev": "Olhando os itens do Dev"
-        case "listar_arquivos_parados": "Olhando os arquivos parados"
-        case "listar_prints": "Olhando os prints"
-        case "buscar_arquivos": "Procurando nos seus arquivos"
-        case "listar_duplicatas": "Procurando arquivos repetidos"
-        case "listar_instaladores": "Olhando instaladores de apps que você já tem"
-        case "detalhes_item": "Conferindo os detalhes do item"
-        case "listar_historico": "Olhando o histórico de ações"
-        case "estado_do_mac": "Lendo disco, memória e iCloud do Mac"
-        case "memoria": "Consultando o que aprendi sobre os seus hábitos"
-        case MCPServer.proposePlanTool: "Montando o plano"
-        default: "Consultando \(tool)"
+        case "resumo": String(localized: "Lendo o resumo da varredura")
+        case "listar_dev": String(localized: "Olhando os itens do Dev")
+        case "listar_arquivos_parados": String(localized: "Olhando os arquivos parados")
+        case "listar_prints": String(localized: "Olhando os prints")
+        case "buscar_arquivos": String(localized: "Procurando nos seus arquivos")
+        case "listar_duplicatas": String(localized: "Procurando arquivos repetidos")
+        case "listar_instaladores": String(localized: "Olhando instaladores de apps que você já tem")
+        case "detalhes_item": String(localized: "Conferindo os detalhes do item")
+        case "listar_historico": String(localized: "Olhando o histórico de ações")
+        case "estado_do_mac": String(localized: "Lendo disco, memória e iCloud do Mac")
+        case "memoria": String(localized: "Consultando o que aprendi sobre os seus hábitos")
+        case MCPServer.proposePlanTool: String(localized: "Montando o plano")
+        default: String(localized: "Consultando \(tool)")
         }
     }
 

@@ -32,9 +32,12 @@ struct FilesHubView: View {
 
     private func label(_ tab: Tab) -> String {
         switch tab {
-        case .duplicates where !model.duplicates.isEmpty: "Repetidos · \(model.duplicateBytes.formattedBytes)"
-        case .installers where !model.installers.isEmpty: "Instaladores · \(model.installerBytes.formattedBytes)"
-        default: tab.rawValue
+        case .duplicates where !model.duplicates.isEmpty: String(localized: "Repetidos · \(model.duplicateBytes.formattedBytes)")
+        case .installers where !model.installers.isEmpty: String(localized: "Instaladores · \(model.installerBytes.formattedBytes)")
+        case .stale: String(localized: "Parados")
+        case .duplicates: String(localized: "Repetidos")
+        case .installers: String(localized: "Instaladores")
+        case .content: String(localized: "Por conteúdo")
         }
     }
 }
@@ -202,7 +205,7 @@ struct ContentView: View {
                 TableColumn("Parece ser") { r in
                     if let label = model.labels[r.id] {
                         HStack(spacing: 4) {
-                            Text(label.category.rawValue)
+                            Text(LocalizedStringKey(label.category.rawValue))
                             if label.isSensitive { Image(systemName: "lock.fill").foregroundStyle(.secondary).help("Documento sensível: só organizar, nunca apagar") }
                         }
                     }

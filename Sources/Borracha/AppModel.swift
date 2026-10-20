@@ -214,7 +214,8 @@ final class AppModel {
         guard let rule = suggestion.autoRule else { return await accept(suggestion) }
         memory.addAutoRule(rule)
         await run(suggestion, tag: nil)
-        notice = "Pronto. Daqui para frente, \(rule.text.prefix(1).lowercased() + rule.text.dropFirst()). Dá para desligar na tela Memória e desfazer tudo pelo Diário."
+        let sentence = rule.text.prefix(1).lowercased() + rule.text.dropFirst()
+        notice = String(localized: "Pronto. Daqui para frente, \(sentence). Dá para desligar na tela Memória e desfazer tudo pelo Diário.")
         await refreshSuggestions()
     }
 
@@ -275,7 +276,7 @@ final class AppModel {
                     }
                     moved.append(record)
                 } catch {
-                    lastError = "Regra automática: \(record.url.lastPathComponent): \(error.localizedDescription)"
+                    lastError = String(localized: "Regra automática: \(record.url.lastPathComponent): \(error.localizedDescription)")
                 }
             }
         }
@@ -357,7 +358,7 @@ final class AppModel {
         // Desfazer algo que o Borracha fez sozinho é um "não": desliga a regra para não repetir.
         if let ruleID = entry.automaticRuleID {
             memory.setAutoRule(ruleID, enabled: false)
-            notice = "Desfeito. Desliguei essa regra automática para o Borracha não repetir. Dá para religar na tela Memória."
+            notice = String(localized: "Desfeito. Desliguei essa regra automática para o Borracha não repetir. Dá para religar na tela Memória.")
         }
     }
 

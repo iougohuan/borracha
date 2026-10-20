@@ -14,12 +14,12 @@ struct AssistantView: View {
             Divider()
             switch assistant.status {
             case .notInstalled:
-                setup(title: "Instale o Claude Code para conversar",
-                      text: "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha. Se preferir, escolha uma IA que roda no seu Mac pelo menu no alto.",
+                setup(title: String(localized: "Instale o Claude Code para conversar"),
+                      text: String(localized: "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha. Se preferir, escolha uma IA que roda no seu Mac pelo menu no alto."),
                       command: "curl -fsSL https://claude.ai/install.sh | bash")
             case .localUnavailable(let hint):
-                setup(title: "Esta IA local ainda não está pronta",
-                      text: hint + " Dá para escolher outra pelo menu no alto, ou usar o Claude.",
+                setup(title: String(localized: "Esta IA local ainda não está pronta"),
+                      text: String(localized: "\(hint) Dá para escolher outra pelo menu no alto, ou usar o Claude."),
                       command: AssistantModel.command(in: hint))
             default:
                 conversation
@@ -51,15 +51,15 @@ struct AssistantView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Assistente").font(.title2.weight(.bold))
                 Text(assistant.provider.tier == .local
-                     ? "A IA roda no seu Mac: nada do que ela vê sai dele."
-                     : "A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.")
+                     ? LocalizedStringKey("A IA roda no seu Mac: nada do que ela vê sai dele.")
+                     : LocalizedStringKey("A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             providerMenu
             .help(assistant.provider.tier == .local
-                  ? "Modelo rodando neste Mac, sem internet."
-                  : "Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.")
+                  ? LocalizedStringKey("Modelo rodando neste Mac, sem internet.")
+                  : LocalizedStringKey("Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura."))
             Button("Nova conversa", systemImage: "square.and.pencil", action: model.assistant.newConversation)
                 .disabled(model.assistant.messages.isEmpty)
         }
@@ -134,8 +134,8 @@ struct AssistantView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if case .needsLogin = model.assistant.status {
-                        setupCard(title: "Entre no Claude Code",
-                                  text: "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo.",
+                        setupCard(title: String(localized: "Entre no Claude Code"),
+                                  text: String(localized: "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo."),
                                   command: "claude")
                     }
                     if model.assistant.messages.isEmpty {
@@ -317,7 +317,7 @@ struct PlanCard: View {
             HStack {
                 Text(title).font(.callout.weight(.semibold))
                 Spacer()
-                Text(message.plan.allSatisfy(\.isReversible) ? "tudo reversível" : "tem itens sem desfazer")
+                Text(message.plan.allSatisfy(\.isReversible) ? LocalizedStringKey("tudo reversível") : LocalizedStringKey("tem itens sem desfazer"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .padding(12)
@@ -353,7 +353,7 @@ struct PlanCard: View {
             // No popover não cabe tudo numa linha: o aviso vai para cima dos botões.
             let layout = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
             layout {
-                Text(message.planApplied ? "Aplicado. Veja o Histórico para desfazer." : "Nada acontece até você aplicar.")
+                Text(message.planApplied ? LocalizedStringKey("Aplicado. Veja o Histórico para desfazer.") : LocalizedStringKey("Nada acontece até você aplicar."))
                     .font(.caption).foregroundStyle(.secondary)
                 if !compact { Spacer() }
                 if !message.planApplied {

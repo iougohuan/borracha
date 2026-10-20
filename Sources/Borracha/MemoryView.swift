@@ -67,19 +67,23 @@ struct MemoryView: View {
 
     private var statusCard: some View {
         let memory = model.memory
+        let eventsText = memory.totalEvents == 1 ? String(localized: "1 evento") : String(localized: "\(memory.totalEvents) eventos")
+        let rulesText = memory.rules.count == 1 ? String(localized: "1 regra") : String(localized: "\(memory.rules.count) regras")
         return Card(padding: 20) {
             HStack(alignment: .center, spacing: 14) {
                 Image(systemName: memory.isLearning ? "brain.head.profile" : "pause.circle")
                     .font(.system(size: 28))
                     .foregroundStyle(memory.isLearning ? Theme.safe : Theme.review)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(memory.isPaused ? "Aprendizado pausado" : memory.isLearning ? "Aprendendo com você" : "Todas as fontes estão desligadas")
+                    Text(memory.isPaused ? LocalizedStringKey("Aprendizado pausado")
+                         : memory.isLearning ? LocalizedStringKey("Aprendendo com você")
+                         : LocalizedStringKey("Todas as fontes estão desligadas"))
                         .font(.title3.weight(.semibold))
-                    Text("\(memory.totalEvents) \(memory.totalEvents == 1 ? "evento" : "eventos") · \(memory.rules.count) \(memory.rules.count == 1 ? "regra" : "regras") · \(memory.databaseBytes.formattedBytes) no disco")
+                    Text("\(eventsText) · \(rulesText) · \(memory.databaseBytes.formattedBytes) no disco")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button(memory.isPaused ? "Retomar" : "Pausar tudo") { memory.setPaused(!memory.isPaused) }
+                Button(memory.isPaused ? LocalizedStringKey("Retomar") : LocalizedStringKey("Pausar tudo")) { memory.setPaused(!memory.isPaused) }
                     .buttonStyle(.pill)
             }
             HStack(spacing: 6) {
@@ -105,9 +109,7 @@ struct MemoryView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(source.label).font(.callout.weight(.semibold))
                         Text(source.detail).font(.caption).foregroundStyle(.secondary)
-                        Text(source == .apps
-                             ? "\(memory.topApps.count) \(memory.topApps.count == 1 ? "app registrado" : "apps registrados")"
-                             : "\(memory.counts[source] ?? 0) \(memory.counts[source] == 1 ? "evento" : "eventos")")
+                        Text(Self.countText(for: source, memory: memory))
                             .font(.caption2).foregroundStyle(.tertiary)
                     }
                     Spacer()
@@ -151,12 +153,21 @@ struct MemoryView: View {
         }
     }
 
+    private static func countText(for source: MemorySource, memory: MemoryModel) -> String {
+        if source == .apps {
+            let count = memory.topApps.count
+            return count == 1 ? String(localized: "1 app registrado") : String(localized: "\(count) apps registrados")
+        }
+        let count = memory.counts[source] ?? 0
+        return count == 1 ? String(localized: "1 evento") : String(localized: "\(count) eventos")
+    }
+
     private func addFolder() {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Observar"
-        panel.message = "Escolha uma pasta para o Borracha observar"
+        panel.prompt = String(localized: "Observar")
+        panel.message = String(localized: "Escolha uma pasta para o Borracha observar")
         if panel.runModal() == .OK, let url = panel.url { model.memory.addWatchedFolder(url) }
     }
 
@@ -232,7 +243,7 @@ struct MemoryView: View {
     }
 
     static func confidence(_ value: Double) -> String {
-        value >= 0.7 ? "alta" : value >= 0.4 ? "média" : "baixa"
+        value >= 0.7 ? String(localized: "alta") : value >= 0.4 ? String(localized: "média") : String(localized: "baixa")
     }
 
     // MARK: Atividade
@@ -291,7 +302,7 @@ struct MemoryView: View {
 
     static func duration(_ seconds: Double) -> String {
         let minutes = Int(seconds / 60)
-        return minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(max(minutes, 1)) min"
+        return minutes >= 60 ? String(localized: "\(minutes / 60) h \(minutes % 60) min") : String(localized: "\(max(minutes, 1)) min")
     }
 
     // MARK: Exportar, importar, esquecer
@@ -319,7 +330,7 @@ struct MemoryView: View {
     private func importFile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
-        panel.message = "Escolha uma exportação da memória do Borracha"
+        panel.message = String(localized: "Escolha uma exportação da memória do Borracha")
         if panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) {
             model.memory.importData(data)
         }
@@ -351,23 +362,25 @@ struct MemoryNotice: View {
 extension MemoryEvent {
     /// Uma frase curta e legível do que aconteceu, sem nomes de arquivo.
     var summary: String {
-        let type = ext.isEmpty ? "arquivo" : "arquivo .\(ext)"
-        let from = folder.isEmpty ? "" : " de \(folder)"
+        let type = ext.isEmpty ? String(localized: "arquivo") : String(localized: "arquivo .\(ext)")
+        let from = folder.isEmpty ? "" : String(localized: " de \(folder)")
         switch kind {
         case "created":
-            return "Novo \(type) em \(folder)" + (origin.isEmpty ? "" : ", baixado de \(origin)") + (sizeBand.isEmpty ? "" : " (\(sizeBand))")
+            return String(localized: "Novo \(type) em \(folder)")
+                + (origin.isEmpty ? "" : String(localized: ", baixado de \(origin)"))
+                + (sizeBand.isEmpty ? "" : " (\(sizeBand))")
         case "moved":
-            return "\(type.capitalizedFirst) movido\(from) para \(toFolder)"
+            return String(localized: "\(type.capitalizedFirst) movido\(from) para \(toFolder)")
         case "trashed":
-            return "\(type.capitalizedFirst) foi para o Lixo\(from)"
+            return String(localized: "\(type.capitalizedFirst) foi para o Lixo\(from)")
         case "left":
-            return "\(type.capitalizedFirst) saiu de \(folder)"
+            return String(localized: "\(type.capitalizedFirst) saiu de \(folder)")
         case "accepted":
-            return "Você aceitou: \(detail)" + (ext.isEmpty ? "" : " (.\(ext))")
+            return String(localized: "Você aceitou: \(detail)") + (ext.isEmpty ? "" : " (.\(ext))")
         case "undone":
-            return "Você desfez: \(detail)" + (ext.isEmpty ? "" : " (.\(ext))")
+            return String(localized: "Você desfez: \(detail)") + (ext.isEmpty ? "" : " (.\(ext))")
         case "ignored":
-            return "Você ignorou uma sugestão sobre \(detail)"
+            return String(localized: "Você ignorou uma sugestão sobre \(detail)")
         default:
             return kind
         }
