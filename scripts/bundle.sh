@@ -23,6 +23,26 @@ for bundle in "$(dirname "$BIN")"/*.bundle; do
   [ -e "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
 done
 
+# Textos traduzidos: o catálogo (pt-BR é a chave, inglês é a tradução) vira .lproj dentro do app.
+# O português não precisa de tabela (a chave já é o texto), mas a pasta pt-BR.lproj existe
+# para o macOS entender que o app fala português.
+L10N="$ROOT/Resources/Localizable.xcstrings"
+if [ -f "$L10N" ]; then
+  L10N_OUT="$(mktemp -d)"
+  xcrun xcstringstool compile --output-directory "$L10N_OUT" "$L10N"
+  for lproj in "$L10N_OUT"/*.lproj; do cp -R "$lproj" "$APP/Contents/Resources/"; done
+  rm -rf "$L10N_OUT"
+  mkdir -p "$APP/Contents/Resources/pt-BR.lproj"
+  : > "$APP/Contents/Resources/pt-BR.lproj/Localizable.strings"
+  # Descrições de permissão (aparecem nos pedidos do macOS) em cada idioma.
+  mkdir -p "$APP/Contents/Resources/en.lproj"
+  cat > "$APP/Contents/Resources/en.lproj/InfoPlist.strings" <<'STRINGS'
+"NSDesktopFolderUsageDescription" = "Borracha organizes and cleans files on your Desktop.";
+"NSDocumentsFolderUsageDescription" = "Borracha finds idle files in Documents.";
+"NSDownloadsFolderUsageDescription" = "Borracha organizes old and duplicate downloads.";
+STRINGS
+fi
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -37,6 +57,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
+  <key>CFBundleLocalizations</key><array><string>pt-BR</string><string>en</string></array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <!-- App só de barra de menu: sem ícone no Dock -->
   <key>LSUIElement</key><true/>

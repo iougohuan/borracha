@@ -1,5 +1,7 @@
 # Borracha
 
+**Português** · [English](README.en.md)
+
 Limpador e organizador inteligente para macOS. Ele analisa o conteúdo dos seus arquivos, organiza prints e downloads, encontra arquivos em linguagem natural e controla o espaço e a memória que ferramentas de dev e IA consomem (worktrees, Docker, Xcode, simuladores). O raciocínio vem da IA que você já assina.
 
 ## Rodar
@@ -37,7 +39,18 @@ Desenvolvimento: `--open <seção>` abre a janela ao iniciar, e `--snapshots <pa
 | `Sources/BorrachaCore/AI/` | IA local: detecção (Ollama, LM Studio, Apple Intelligence), sessão com ferramentas dentro do app, escolha do provedor e nível de privacidade |
 | `Sources/BorrachaCore/Assistant/` | Assistente: snapshot que a IA lê, servidor MCP e o provedor Claude Code |
 | `Sources/borracha-mcp/` | Executável do servidor MCP (só leitura), iniciado pelo Claude Code |
-| `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Mac, Assistente, Arquivos, Prints, Dev, Espaço, Histórico) |
+| `Sources/BorrachaCore/Content/` | Duplicatas por conteúdo, instaladores de apps já instalados, leitura de PDF/texto/imagem e classificação por tema |
+| `Sources/BorrachaCore/Search/` | Localizador: interpretação da pergunta, índice SQLite com FTS5, vetores de sentido (NaturalLanguage) e indexador |
+| `Sources/Borracha/` | App SwiftUI: menu bar e janela (Visão geral, Buscar, Sugestões, Mac, Assistente, Arquivos, Prints, Dev, Espaço, Memória, Histórico) |
+| `Resources/Localizable.xcstrings` | Traduções: o texto em português é a chave, o inglês é a tradução |
+
+## Privacidade em uma frase
+
+Tudo roda no seu Mac: sem conta, sem telemetria, sem chamadas de rede (só `127.0.0.1` para a IA local), e a IA nunca executa nada, ela propõe e você aplica. Detalhes em [PRIVACY.md](PRIVACY.md).
+
+## Contribuir
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md) · [como lançar uma versão](docs/RELEASING.md)
 
 ## Docs
 
