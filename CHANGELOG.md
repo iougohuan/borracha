@@ -2,7 +2,7 @@
 
 ## 0.1.0 (em preparação)
 
-Primeira versão pública.
+Primeira versão pública. Instalador em `.dmg` (e `.zip`) gerado por `scripts/release.sh`.
 
 - Varredura de Desktop, Downloads e Documentos; arquivos parados; prints com nome e tema por OCR; duplicatas por conteúdo; instaladores de apps já instalados.
 - Modo dev: worktrees, node_modules e builds, Xcode, simuladores, Docker, caches e processos, com risco em três níveis e Desfazer.
