@@ -1,0 +1,17 @@
+name: Ideia · Feature
+description: Sugira algo novo · Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: O que você quer fazer? · What do you want to do?
+      description: Conte o problema primeiro, depois a ideia · Describe the problem first, then the idea
+    validations: { required: true }
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Respeita as regras do projeto? · Fits the project rules?
+      options:
+        - label: Funciona sem IA e sem internet · Works without AI and without internet
+        - label: A IA só propõe, a pessoa aplica · AI only proposes, the person applies

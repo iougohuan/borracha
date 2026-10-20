@@ -1,0 +1,24 @@
+name: Bug
+description: Algo não funciona como deveria · Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu · What happened
+      description: Passos para reproduzir e o que você esperava · Steps to reproduce and what you expected
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Borracha e do macOS · Borracha and macOS version
+      placeholder: "0.1.0 · macOS 26.1"
+    validations: { required: true }
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Qual IA estava em uso? · Which AI?
+      options: [Nenhuma · None, Claude Code, Ollama, LM Studio, Apple Intelligence]
+  - type: markdown
+    attributes:
+      value: "**Não cole** nomes de arquivos privados nem o conteúdo da sua memória. Se o problema envolve perda de arquivos, veja o Histórico: tudo vai para o Lixo e dá para desfazer. · Don't paste private file names or memory contents."

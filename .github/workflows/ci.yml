@@ -1,0 +1,17 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versões
+        run: swift --version && xcodebuild -version
+      - name: Compilar
+        run: swift build
+      - name: Testes
+        run: swift test
+      - name: App (assinatura ad-hoc)
+        run: BORRACHA_SIGN_ID=- scripts/bundle.sh

@@ -56,11 +56,14 @@ PLIST
 SIGN_ID="${BORRACHA_SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null \
   | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
 SIGN_ID="${SIGN_ID:--}"
-codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/borracha-mcp"
+# BORRACHA_RELEASE=1 liga o runtime reforçado e o carimbo de tempo, exigidos pela notarização da Apple.
+SIGN_FLAGS=()
+[ "${BORRACHA_RELEASE:-}" = "1" ] && SIGN_FLAGS=(--options runtime --timestamp)
+codesign --force ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} --sign "$SIGN_ID" "$APP/Contents/MacOS/borracha-mcp"
 for bundle in "$APP/Contents/Resources/"*.bundle; do
-  [ -e "$bundle" ] && codesign --force --sign "$SIGN_ID" "$bundle"
+  [ -e "$bundle" ] && codesign --force ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} --sign "$SIGN_ID" "$bundle"
 done
-codesign --force --sign "$SIGN_ID" "$APP"
+codesign --force ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} --sign "$SIGN_ID" "$APP"
 echo "Assinado com: $([ "$SIGN_ID" = "-" ] && echo "ad-hoc" || echo "$SIGN_ID")"
 
 echo "Pronto: $APP"
