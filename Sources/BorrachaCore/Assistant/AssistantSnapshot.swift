@@ -117,6 +117,24 @@ public struct AssistantSnapshot: Codable, Sendable {
         public let tema: String
     }
 
+    /// Uma cópia repetida: `igualA` é o arquivo que o Borracha sugere manter. Só a cópia extra entra em planos.
+    public struct DuplicateEntry: Codable, Sendable, Equatable {
+        public let id: String
+        public let nome: String
+        public let pasta: String
+        public let bytes: Int64
+        public let igualA: String
+    }
+
+    /// Instalador (.dmg, .pkg) de um app que já está instalado.
+    public struct InstallerEntry: Codable, Sendable, Equatable {
+        public let id: String
+        public let nome: String
+        public let pasta: String
+        public let bytes: Int64
+        public let appInstalado: String
+    }
+
     public struct KindEntry: Codable, Sendable, Equatable {
         public let tipo: String
         public let itens: Int
@@ -133,11 +151,17 @@ public struct AssistantSnapshot: Codable, Sendable {
     public var historico: [HistoryEntry]
     public var mac: MacEntry?
     public var memoria: [MemoryEntry]
+    /// Opcionais: snapshots gravados antes da fase 4c não têm estes campos.
+    public var duplicatas: [DuplicateEntry]?
+    public var instaladores: [InstallerEntry]?
 
     public init(geradoEm: Date = .now, acessoTotalAoDisco: Bool, diasParaParado: Int,
                 dev: [DevEntry] = [], arquivosParados: [FileEntry] = [],
                 prints: [PrintEntry] = [], espacoPorTipo: [KindEntry] = [],
-                historico: [HistoryEntry] = [], mac: MacEntry? = nil, memoria: [MemoryEntry] = []) {
+                historico: [HistoryEntry] = [], mac: MacEntry? = nil, memoria: [MemoryEntry] = [],
+                duplicatas: [DuplicateEntry]? = nil, instaladores: [InstallerEntry]? = nil) {
+        self.duplicatas = duplicatas
+        self.instaladores = instaladores
         self.historico = historico
         self.mac = mac
         self.memoria = memoria
@@ -178,6 +202,7 @@ public struct AssistantSnapshot: Codable, Sendable {
 
     public init(devReport: DevReport?, staleRecords: [FileRecord], screenshots: [ScreenshotSuggestion],
                 scan: ScanReport?, journal: [JournalEntry] = [], mac: MacEntry? = nil, memory: [MemoryRule] = [],
+                duplicates: [DuplicateGroup] = [], installers: [InstalledInstaller] = [],
                 fullDiskAccess: Bool, staleDays: Int) {
         let home = FileManager.default.homeDirectoryForCurrentUser
         self.init(
@@ -209,7 +234,19 @@ public struct AssistantSnapshot: Codable, Sendable {
                                     observacao: d.observacao)
             },
             mac: mac,
-            memoria: memory.filter(\.enabled).prefix(30).map(MemoryEntry.init(rule:))
+            memoria: memory.filter(\.enabled).prefix(30).map(MemoryEntry.init(rule:)),
+            duplicatas: duplicates.flatMap { group in
+                group.extras.map { r in
+                    DuplicateEntry(id: r.url.path, nome: r.url.lastPathComponent,
+                                   pasta: DevFormat.tilde(r.url.deletingLastPathComponent(), home: home),
+                                   bytes: r.bytes, igualA: DevFormat.tilde(group.keep.url, home: home))
+                }
+            }.prefix(Self.fileLimit).map { $0 },
+            instaladores: installers.prefix(Self.fileLimit).map { i in
+                InstallerEntry(id: i.record.url.path, nome: i.record.url.lastPathComponent,
+                               pasta: DevFormat.tilde(i.record.url.deletingLastPathComponent(), home: home),
+                               bytes: i.record.bytes, appInstalado: i.appName)
+            }
         )
     }
 

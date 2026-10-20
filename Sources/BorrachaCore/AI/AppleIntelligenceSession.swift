@@ -109,7 +109,8 @@ enum AppleTools {
     static func all(server: MCPServer, report: @escaping @Sendable (String, String) -> Void) -> [any Tool] {
         [
             Summary(server: server, report: report), DevList(server: server, report: report),
-            StaleFiles(server: server, report: report), Screenshots(server: server, report: report),
+            StaleFiles(server: server, report: report), Duplicates(server: server, report: report),
+            Installers(server: server, report: report), Screenshots(server: server, report: report),
             ItemDetails(server: server, report: report), MacState(server: server, report: report),
             Memory(server: server, report: report), History(server: server, report: report),
             ProposePlan(server: server, report: report),
@@ -162,6 +163,26 @@ enum AppleTools {
         let report: @Sendable (String, String) -> Void
         let name = "listar_arquivos_parados"
         let description = "Arquivos de Desktop, Downloads e Documentos sem uso há muitos dias."
+        func call(arguments: Limit) async throws -> String {
+            AppleTools.run(name, ["limite": arguments.limite ?? 15], server: server, report: report)
+        }
+    }
+
+    struct Duplicates: Tool {
+        let server: MCPServer
+        let report: @Sendable (String, String) -> Void
+        let name = "listar_duplicatas"
+        let description = "Cópias idênticas de arquivos; cada item é a cópia extra que pode ir para o Lixo."
+        func call(arguments: Limit) async throws -> String {
+            AppleTools.run(name, ["limite": arguments.limite ?? 15], server: server, report: report)
+        }
+    }
+
+    struct Installers: Tool {
+        let server: MCPServer
+        let report: @Sendable (String, String) -> Void
+        let name = "listar_instaladores"
+        let description = "Instaladores .dmg e .pkg de apps que já estão instalados."
         func call(arguments: Limit) async throws -> String {
             AppleTools.run(name, ["limite": arguments.limite ?? 15], server: server, report: report)
         }

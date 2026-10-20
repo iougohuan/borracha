@@ -430,6 +430,8 @@ final class AssistantModel {
         case "listar_dev": "Olhando os itens do Dev"
         case "listar_arquivos_parados": "Olhando os arquivos parados"
         case "listar_prints": "Olhando os prints"
+        case "listar_duplicatas": "Procurando arquivos repetidos"
+        case "listar_instaladores": "Olhando instaladores de apps que você já tem"
         case "detalhes_item": "Conferindo os detalhes do item"
         case "listar_historico": "Olhando o histórico de ações"
         case "estado_do_mac": "Lendo disco, memória e iCloud do Mac"
@@ -444,7 +446,7 @@ final class AssistantModel {
               let obj = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any],
               let plan = AssistantPlan(toolInput: obj) else { return }
         let devItems = Dictionary(app.dev.allItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let files = Dictionary(app.staleRecords.map { ($0.url.path, $0) }, uniquingKeysWith: { first, _ in first })
+        let files = Dictionary(app.planFileRecords.map { ($0.url.path, $0) }, uniquingKeysWith: { first, _ in first })
         var lines: [PlanLine] = []
         var skipped = 0
         for step in plan.passos {

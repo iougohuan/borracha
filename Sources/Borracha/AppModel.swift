@@ -28,6 +28,18 @@ final class AppModel {
     private var ignoredScreenshots: Set<String> =
         Set(UserDefaults.standard.stringArray(forKey: "ignoredScreenshots") ?? [])
 
+    /// Cópias idênticas e instaladores de apps já instalados, achados depois de cada varredura.
+    private(set) var duplicates: [DuplicateGroup] = []
+    private(set) var installers: [InstalledInstaller] = []
+    private(set) var isAnalyzing = false
+    /// O que cada arquivo parece ser (só quando a pessoa pede "Analisar conteúdo"). Fica na memória do app.
+    private(set) var labels: [FileRecord.ID: ContentLabel] = [:]
+    private(set) var isClassifying = false
+    private(set) var classified = 0
+    private(set) var classifyTotal = 0
+    private var analyzeTask: Task<Void, Never>?
+    private var classifyTask: Task<Void, Never>?
+
     let memoryStore: MemoryStore?
     let executor: ActionExecutor
     let archive = TimeArchive()
@@ -80,6 +92,7 @@ final class AppModel {
                     Task { @MainActor in self.filesSeen = count }
                 }
                 readScreenshots()
+                analyzeFiles()
             } catch is CancellationError {
                 // usuário cancelou
             } catch {
@@ -99,6 +112,70 @@ final class AppModel {
     func cancelScan() {
         scanTask?.cancel()
         ocrTask?.cancel()
+        analyzeTask?.cancel()
+        classifyTask?.cancel()
+    }
+
+    // MARK: Duplicatas, instaladores e conteúdo
+
+    var duplicateBytes: Int64 { duplicates.reduce(0) { $0 + $1.reclaimableBytes } }
+    var installerBytes: Int64 { installers.reduce(0) { $0 + $1.record.bytes } }
+
+    /// Registros que um plano do Assistente pode usar: parados, cópias extras e instaladores.
+    var planFileRecords: [FileRecord] {
+        staleRecords + duplicates.flatMap(\.extras) + installers.map(\.record)
+    }
+
+    func analyzeFiles() {
+        analyzeTask?.cancel()
+        let records = report?.records ?? []
+        isAnalyzing = true
+        analyzeTask = Task {
+            defer { isAnalyzing = false }
+            let groups = await DuplicateFinder.find(in: records)
+            guard !Task.isCancelled else { return }
+            duplicates = groups
+            installers = InstallerFinder.find(in: records, installedApps: InstallerFinder.installedAppNames())
+        }
+    }
+
+    /// Lê o começo de PDFs, textos e imagens (no Mac, sem enviar nada) e diz o que cada um parece ser.
+    func classifyContent() {
+        classifyTask?.cancel()
+        let candidates = (report?.records ?? [])
+            .filter { [.document, .image, .other].contains($0.kind) }
+            .sorted { ($0.lastTouched ?? .distantPast) > ($1.lastTouched ?? .distantPast) }
+            .prefix(400)
+        let records = Array(candidates)
+        classified = 0
+        classifyTotal = records.count
+        isClassifying = true
+        let reader = ContentReader()
+        classifyTask = Task {
+            defer { isClassifying = false }
+            var found: [FileRecord.ID: ContentLabel] = [:]
+            for record in records {
+                if Task.isCancelled { break }
+                let label = await Task.detached(priority: .utility) {
+                    ContentClassifier.classify(name: record.url.lastPathComponent,
+                                               snippet: reader.read(record)?.text)
+                }.value
+                if let label { found[record.id] = label }
+                classified += 1
+            }
+            labels = found
+        }
+    }
+
+    /// Move os arquivos para `~/Arquivo/<tema>/<ano>/<mês>/`.
+    func organizeByContent(_ records: [FileRecord]) async {
+        for record in records {
+            guard let label = labels[record.id] else { continue }
+            await perform { try await self.executor.move(record.url, into: self.archive.folder(for: record, label: label)) }
+        }
+        dropFromReport(records)
+        let gone = Set(records.map(\.id).filter { !FileManager.default.fileExists(atPath: $0) })
+        labels = labels.filter { !gone.contains($0.key) }
     }
 
     // MARK: Prints
@@ -191,6 +268,12 @@ final class AppModel {
         // Só tira do relatório o que de fato saiu do lugar (uma ação pode ter falhado).
         let gone = records.map(\.url).filter { !FileManager.default.fileExists(atPath: $0.path) }
         report = report?.removing(Set(gone))
+        let goneSet = Set(gone)
+        duplicates = duplicates.compactMap { group in
+            let extras = group.extras.filter { !goneSet.contains($0.url) }
+            return extras.isEmpty || goneSet.contains(group.keep.url) ? nil : DuplicateGroup(keep: group.keep, extras: extras)
+        }
+        installers.removeAll { goneSet.contains($0.record.url) }
     }
 }
 

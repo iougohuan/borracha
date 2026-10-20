@@ -56,7 +56,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         showMain(section: .overview)
         if CommandLine.arguments.contains("--seed-memory") { await model.memory.seedForSnapshot() }
         model.scanAll()
-        while model.isBusy { try? await Task.sleep(for: .seconds(1)) }
+        while model.isBusy || model.isAnalyzing { try? await Task.sleep(for: .seconds(1)) }
         try? await Task.sleep(for: .seconds(2))
         for section in SidebarItem.allCases {
             showMain(section: section)
@@ -65,13 +65,15 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             if let view = mainWindow?.contentView { Self.write(view, to: folder.appending(path: "\(section.rawValue).png")) }
         }
         // A tela Mac é mais alta que a janela: fotografa inteira numa janela alta fora da tela.
-        for (name, content) in [("mac-tall", AnyView(MacView())), ("memory-tall", AnyView(MemoryView()))] {
+        for (name, content) in [("mac-tall", AnyView(MacView())), ("memory-tall", AnyView(MemoryView())),
+                                ("files-duplicates", AnyView(FilesHubView(tab: .duplicates))),
+                                ("files-installers", AnyView(FilesHubView(tab: .installers)))] {
             let tall = NSWindow(contentRect: NSRect(x: 6000, y: 0, width: 1180, height: 1700),
                                 styleMask: [.borderless], backing: .buffered, defer: false)
             tall.contentView = NSHostingView(rootView: ZStack { AmbientBackground(); content }
                 .environment(model).preferredColorScheme(.dark))
             tall.orderFrontRegardless()
-            try? await Task.sleep(for: .seconds(name == "mac-tall" ? 7 : 5))
+            try? await Task.sleep(for: .seconds(name == "mac-tall" ? 7 : 3))
             if let view = tall.contentView { Self.write(view, to: folder.appending(path: "\(name).png")) }
             tall.orderOut(nil)
         }

@@ -43,8 +43,8 @@ private func toolText(_ response: [String: Any]) -> String {
 
         let list = object(server.handle(line: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
         let names = ((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String }
-        #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_prints", "detalhes_item",
-                        "estado_do_mac", "memoria", "listar_historico", "propor_plano"])
+        #expect(names == ["resumo", "listar_dev", "listar_arquivos_parados", "listar_duplicatas", "listar_instaladores",
+                        "listar_prints", "detalhes_item", "estado_do_mac", "memoria", "listar_historico", "propor_plano"])
 
         let unknown = object(server.handle(line: #"{"jsonrpc":"2.0","id":3,"method":"resources/list"}"#))
         #expect((unknown["error"] as? [String: Any])?["code"] as? Int == -32601)

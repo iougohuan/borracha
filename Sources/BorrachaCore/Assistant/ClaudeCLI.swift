@@ -67,9 +67,11 @@ public enum ClaudeCLI {
     Datas e horas: as ferramentas devolvem datas já no fuso do Mac, com o deslocamento no fim (ex.: \
     2026-10-19T15:53:00-03:00 é 15:53 no horário local). Fale sempre no horário local, nunca em UTC, e use o \
     campo "agora" do resumo para dizer "hoje", "ontem" ou "há 2 horas".
+    Duplicatas: listar_duplicatas devolve cópias idênticas (conferidas por conteúdo); cada item é a cópia extra e "igualA" \
+    é o arquivo que fica, então mandá-la para o Lixo não perde nada. listar_instaladores traz .dmg e .pkg de apps já instalados.
     Para saber exatamente o que um item faz e se desfaz, chame detalhes_item. Para saber o que já foi feito, \
     chame listar_historico. Se a ferramenta não disser, diga que não sabe; nunca chute. Para sugerir ações, chame propor_plano com ids que vieram \
-    de listar_dev ou listar_arquivos_parados e explique o plano em uma ou duas frases; a pessoa revisa e aplica no app.
+    de listar_dev, listar_arquivos_parados, listar_duplicatas ou listar_instaladores e explique o plano em uma ou duas frases; a pessoa revisa e aplica no app.
     Se as ferramentas do Borracha não estiverem disponíveis ou falharem, diga isso e pare: nunca invente números, \
     itens ou resultados de ferramentas, e nunca escreva chamadas de ferramenta como texto.
     Antes de propor_plano, chame listar_dev ou listar_arquivos_parados e use SÓ os ids que elas devolveram, copiados \

@@ -54,7 +54,7 @@ struct MainWindow: View {
                 case .overview: OverviewView()
                 case .mac: MacView()
                 case .assistant: AssistantView()
-                case .files: StaleFilesView()
+                case .files: FilesHubView()
                 case .screenshots: ScreenshotsView()
                 case .dev: DevView()
                 case .space: SpaceView()

@@ -20,6 +20,12 @@ public struct TimeArchive: Sendable {
                        directoryHint: .isDirectory)
     }
 
+    /// `~/Arquivo/Faturas e recibos/2026/10 Outubro/`: tema primeiro, depois o tempo.
+    public func folder(for record: FileRecord, label: ContentLabel) -> URL {
+        let themed = TimeArchive(root: root.appending(path: label.suggestedFolder, directoryHint: .isDirectory))
+        return themed.folder(for: record)
+    }
+
     public func folder(for record: FileRecord) -> URL {
         folder(for: record.created ?? record.modified ?? .now)
     }

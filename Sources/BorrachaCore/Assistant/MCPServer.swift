@@ -95,6 +95,12 @@ public struct MCPServer: Sendable {
             return json(Array(snapshot.arquivosParados.prefix(limit)))
         case "listar_prints":
             return json(Array(snapshot.prints.prefix(limit)))
+        case "listar_duplicatas":
+            guard let list = snapshot.duplicatas else { return text("Sem leitura de duplicatas ainda. Peça uma nova varredura.", isError: true) }
+            return list.isEmpty ? text("Nenhuma duplicata encontrada.") : json(Array(list.prefix(limit)))
+        case "listar_instaladores":
+            guard let list = snapshot.instaladores else { return text("Sem leitura de instaladores ainda. Peça uma nova varredura.", isError: true) }
+            return list.isEmpty ? text("Nenhum instalador de app já instalado.") : json(Array(list.prefix(limit)))
         case "memoria":
             guard !snapshot.memoria.isEmpty else {
                 return text("O Borracha ainda não aprendeu nenhum hábito da pessoa (ou o aprendizado está pausado). Não invente hábitos.")
@@ -117,6 +123,15 @@ public struct MCPServer: Sendable {
                 ] as [String: Any])
             }
             if let print = snapshot.prints.first(where: { $0.id == id }) { return json(print) }
+            if let copy = snapshot.duplicatas?.first(where: { $0.id == id }) {
+                return json(["copia": copy.nome, "pasta": copy.pasta, "bytes": copy.bytes, "igualA": copy.igualA,
+                             "lixo": AssistantSnapshot.explainFile(archive: false)] as [String: Any])
+            }
+            if let installer = snapshot.instaladores?.first(where: { $0.id == id }) {
+                return json(["instalador": installer.nome, "pasta": installer.pasta, "bytes": installer.bytes,
+                             "appInstalado": installer.appInstalado,
+                             "lixo": AssistantSnapshot.explainFile(archive: false)] as [String: Any])
+            }
             return text("Nenhum item com o id \(id) na última varredura.", isError: true)
         default:
             return text("Ferramenta desconhecida: \(name)", isError: true)
@@ -185,7 +200,8 @@ public struct MCPServer: Sendable {
             return text("O plano está vazio. Chame listar_dev (ou listar_arquivos_parados) e inclua ids que ela devolver.", isError: true)
         }
         let dev = Dictionary(snapshot.dev.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let files = Set(snapshot.arquivosParados.map(\.id))
+        let files = Set(snapshot.arquivosParados.map(\.id)
+            + (snapshot.duplicatas ?? []).map(\.id) + (snapshot.instaladores ?? []).map(\.id))
         var unknown: [String] = [], blocked: [String] = []
         for item in items {
             let id = item["id"] as? String ?? ""
@@ -211,7 +227,7 @@ public struct MCPServer: Sendable {
 
     /// Ferramentas que a IA local pode ter mencionado em texto sem chamar, e que dá para executar sem argumentos.
     public static let argumentFreeTools = ["resumo", "estado_do_mac", "memoria", "listar_dev", "listar_arquivos_parados",
-                                           "listar_prints", "listar_historico"]
+                                           "listar_prints", "listar_historico", "listar_duplicatas", "listar_instaladores"]
 
     func summary(_ s: AssistantSnapshot) -> [String: Any] {
         func total(_ risco: String) -> Int64 {
@@ -227,6 +243,8 @@ public struct MCPServer: Sendable {
             "acessoTotalAoDisco": s.acessoTotalAoDisco,
             "dev": ["seguroBytes": total("seguro"), "revisarBytes": total("revisar"),
                     "cuidadoBytes": total("cuidado"), "porCategoria": byCategory],
+            "duplicatas": ["copias": s.duplicatas?.count ?? 0, "bytes": (s.duplicatas ?? []).reduce(0) { $0 + $1.bytes }],
+            "instaladoresJaInstalados": ["itens": s.instaladores?.count ?? 0, "bytes": (s.instaladores ?? []).reduce(0) { $0 + $1.bytes }],
             "arquivosParados": ["dias": s.diasParaParado, "itens": s.arquivosParados.count,
                                 "bytes": s.arquivosParados.reduce(0) { $0 + $1.bytes }],
             "prints": s.prints.count,
@@ -284,6 +302,16 @@ public struct MCPServer: Sendable {
             "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
         ],
         [
+            "name": "listar_duplicatas",
+            "description": "Cópias idênticas (mesmo conteúdo, conferido por hash) de arquivos em Desktop, Downloads e Documentos. Cada item é a cópia EXTRA; `igualA` é o arquivo que fica. Mandar a cópia extra para o Lixo libera o espaço sem perder nada. O id é o caminho.",
+            "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
+        ],
+        [
+            "name": "listar_instaladores",
+            "description": "Instaladores (.dmg, .pkg) de apps que já estão instalados no Mac; costumam poder ir para o Lixo. O id é o caminho.",
+            "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
+        ],
+        [
             "name": "listar_prints",
             "description": "Capturas de tela com o nome e o tema que o Borracha sugere (via OCR local).",
             "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
@@ -314,7 +342,7 @@ public struct MCPServer: Sendable {
         ],
         [
             "name": proposePlanTool,
-            "description": "Propõe um plano de limpeza para a pessoa revisar e aplicar no app. NÃO executa nada. Use só ids que vieram de listar_dev ou listar_arquivos_parados. Nunca inclua itens de risco cuidado.",
+            "description": "Propõe um plano de limpeza para a pessoa revisar e aplicar no app. NÃO executa nada. Use só ids que vieram de listar_dev, listar_arquivos_parados, listar_duplicatas ou listar_instaladores. Nunca inclua itens de risco cuidado.",
             "inputSchema": [
                 "type": "object",
                 "required": ["titulo", "itens"],
