@@ -62,17 +62,17 @@ struct MacRings: View {
         let disk = monitor.disk?.available.compactParts
         let memory = monitor.memory?.used.compactParts
         HStack(spacing: 4) {
-            MiniRing(icon: "internaldrive", title: "Disco", fraction: monitor.disk?.usedFraction,
-                     value: disk?.value ?? "—", unit: disk.map { "\($0.unit) livres" } ?? "",
-                     detail: monitor.disk.map { "de \($0.total.formattedBytes)" } ?? "",
+            MiniRing(icon: "internaldrive", title: String(localized: "Disco"), fraction: monitor.disk?.usedFraction,
+                     value: disk?.value ?? "—", unit: disk.map { String(localized: "\($0.unit) livres") } ?? "",
+                     detail: monitor.disk.map { String(localized: "de \($0.total.formattedBytes)") } ?? "",
                      tint: MacPalette.level(monitor.disk?.usedFraction ?? 0))
-            MiniRing(icon: "memorychip", title: "Memória", fraction: monitor.memory?.usedFraction,
-                     value: memory?.value ?? "—", unit: memory.map { "\($0.unit) em uso" } ?? "",
-                     detail: monitor.memory.map { "de \($0.total.formattedBytes)" } ?? "",
+            MiniRing(icon: "memorychip", title: String(localized: "Memória"), fraction: monitor.memory?.usedFraction,
+                     value: memory?.value ?? "—", unit: memory.map { String(localized: "\($0.unit) em uso") } ?? "",
+                     detail: monitor.memory.map { String(localized: "de \($0.total.formattedBytes)") } ?? "",
                      tint: monitor.memory.map { MacPalette.color(for: $0.pressure) } ?? Theme.accent)
             MiniRing(icon: "cpu", title: "CPU", fraction: monitor.cpu,
                      value: monitor.busyCores.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—",
-                     unit: "núcleos", detail: "de \(monitor.cores)",
+                     unit: String(localized: "núcleos"), detail: String(localized: "de \(monitor.cores)"),
                      tint: MacPalette.level(monitor.cpu ?? 0))
         }
     }
@@ -94,8 +94,8 @@ struct GroupLabel: View {
     let icon: String
     let text: String
 
-    init(_ text: String, icon: String) {
-        self.text = text
+    init(_ text: LocalizedStringResource, icon: String) {
+        self.text = String(localized: text)
         self.icon = icon
     }
 
@@ -196,7 +196,7 @@ struct SegmentedBar: View {
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(segment.color == MacPalette.free ? Color.secondary : segment.color)
                                 .frame(width: 14)
-                            Text(segment.label).foregroundStyle(.secondary)
+                            Text(LocalizedStringKey(segment.label)).foregroundStyle(.secondary)
                             Text(segment.bytes.formattedBytes).monospacedDigit()
                         }
                         .font(.caption)
@@ -205,7 +205,7 @@ struct SegmentedBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(segments.map { "\($0.label) \($0.bytes.formattedBytes)" }.joined(separator: ", "))
+        .accessibilityLabel(segments.map { "\(String(localized: String.LocalizationValue($0.label))) \($0.bytes.formattedBytes)" }.joined(separator: ", "))
     }
 }
 
@@ -271,9 +271,9 @@ enum MacPalette {
 
     static func label(for pressure: MemoryStats.Pressure) -> String {
         switch pressure {
-        case .normal: "Pressão normal"
-        case .warning: "Pressão de atenção"
-        case .critical: "Pressão crítica"
+        case .normal: String(localized: "Pressão normal")
+        case .warning: String(localized: "Pressão de atenção")
+        case .critical: String(localized: "Pressão crítica")
         }
     }
 }
@@ -449,7 +449,7 @@ struct MacView: View {
             HStack {
                 GroupLabel("Bateria", icon: Self.batterySymbol(battery))
                 Spacer()
-                Label(battery.isCharging ? "Carregando" : battery.isPluggedIn ? "Na tomada" : "Na bateria",
+                Label(battery.isCharging ? LocalizedStringKey("Carregando") : battery.isPluggedIn ? LocalizedStringKey("Na tomada") : LocalizedStringKey("Na bateria"),
                       systemImage: battery.isCharging ? "bolt.fill" : battery.isPluggedIn ? "powerplug.fill" : "battery.50")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -467,10 +467,10 @@ struct MacView: View {
             FlowLayout(spacing: 18) {
                 if let minutes = battery.minutesRemaining {
                     batteryFact(icon: "clock", value: Self.duration(minutes),
-                                label: battery.isCharging ? "para carregar" : "restantes")
+                                label: battery.isCharging ? LocalizedStringKey("para carregar") : LocalizedStringKey("restantes"))
                 }
                 if let max = battery.maxMah, let design = battery.designMah {
-                    batteryFact(icon: "heart.fill", value: "\(max.formatted()) de \(design.formatted()) mAh",
+                    batteryFact(icon: "heart.fill", value: String(localized: "\(max.formatted()) de \(design.formatted()) mAh"),
                                 label: "capacidade máxima hoje, e a de fábrica")
                 }
                 if let cycles = battery.cycleCount {
@@ -480,7 +480,7 @@ struct MacView: View {
         }
     }
 
-    private func batteryFact(icon: String, value: String, label: String) -> some View {
+    private func batteryFact(icon: String, value: String, label: LocalizedStringKey) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon).foregroundStyle(Theme.accentText).frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
@@ -602,7 +602,7 @@ struct MacView: View {
 
     // MARK: Auxiliares
 
-    private func statRow(_ label: String, _ value: String, _ color: Color, icon: String) -> some View {
+    private func statRow(_ label: LocalizedStringKey, _ value: String, _ color: Color, icon: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon).font(.system(size: 12, weight: .semibold)).foregroundStyle(color).frame(width: 16)
             Text(label).foregroundStyle(.secondary)

@@ -26,7 +26,7 @@ struct ScreenshotsView: View {
                         HStack(spacing: 5) {
                             Circle().fill(Theme.safe).frame(width: 6, height: 6)
                                 .shadow(color: Theme.safe, radius: 4)
-                            MonoLabel("lido no seu Mac")
+                            MonoLabel(String(localized: "lido no seu Mac"))
                         }
                     }
                 }
@@ -89,15 +89,15 @@ struct ScreenshotsView: View {
     }
 
     private var dialogTitle: String {
-        pending.count == 1 ? "Organizar este print?" : "Organizar \(pending.count) prints?"
+        pending.count == 1 ? String(localized: "Organizar este print?") : String(localized: "Organizar \(pending.count) prints?")
     }
 
     private var dialogMessage: String {
         let where_ = pending.first.map { model.archive.folder(for: $0.record).path } ?? ""
         let detail = pending.count == 1
-            ? "Vai virar “\(pending[0].suggestedName)” em \(where_)."
-            : "Cada um ganha o nome sugerido e vai para ~/Arquivo, na pasta do mês em que foi tirado."
-        return detail + " Dá para desfazer pelo Diário."
+            ? String(localized: "Vai virar “\(pending[0].suggestedName)” em \(where_).")
+            : String(localized: "Cada um ganha o nome sugerido e vai para ~/Arquivo, na pasta do mês em que foi tirado.")
+        return detail + " " + String(localized: "Dá para desfazer pelo Diário.")
     }
 }
 
