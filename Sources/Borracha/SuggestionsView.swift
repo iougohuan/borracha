@@ -86,7 +86,7 @@ struct SuggestionCard: View {
                     Spacer()
                     Menu {
                         Button("Agora não") { run { await model.dismiss(suggestion) } }
-                        Button("Nunca sugerir \"\(suggestion.topic)\"") { run { await model.neverSuggest(suggestion) } }
+                        Button("Nunca sugerir \"\(suggestion.displayTopic)\"") { run { await model.neverSuggest(suggestion) } }
                     } label: { Image(systemName: "ellipsis") }
                         .menuStyle(.borderlessButton).fixedSize()
                 }

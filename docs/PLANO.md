@@ -79,7 +79,7 @@ Com isso: 5 de 5. Um modelo de 3 bilhões é o mínimo; para respostas melhores,
 
 ## 5. Roadmap atualizado
 
-Estado: **fases 0 a 3, 4a a 4d e 5 feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
+Estado: **fases 0 a 5 e 6 (abertura) preparadas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
@@ -88,7 +88,7 @@ Estado: **fases 0 a 3, 4a a 4d e 5 feitas** (base, prints, modo dev, Assistente 
 | **4c · Conteúdo** | Duplicatas por conteúdo (hash; ignora cópias dentro de projetos), instaladores de apps já instalados, leitura de PDF, texto e imagem (OCR) e classificação por tema, organização `~/Arquivo/<tema>/<ano>/<mês>` | sim · **feita**. Classificação por palavras-chave; refinar com IA local fica para depois |
 | **4d · Proatividade** | Sugestões a partir da memória (mover como você costuma, Lixo só para tipos descartáveis, instaladores e cópias), tela Sugestões e cartão no popover, "Agora não" e "Nunca sugerir", regras automáticas ("Sempre fazer isso") em Downloads e Desktop com Histórico e Desfazer; desfazer uma ação automática desliga a regra | sim · **feita** |
 | **5 · Localizador** | Busca em linguagem natural (nome, texto de PDFs e prints, sentido), entende tipo e época, FTS5 + embeddings locais do macOS, tela Buscar, busca na command bar (⌘↵ mostra no Finder) e ferramenta `buscar_arquivos` do Assistente | sim · **feita**. Índice em `index.sqlite` (separado da memória), que a pessoa apaga e desliga na tela Buscar; documentos pessoais e financeiros entram só pelo nome |
-| **6 · Abertura** | Licença, higiene, i18n, `CONTRIBUTING`, build reproduzível, release notarizado | n/a |
+| **6 · Abertura** | Licença, higiene, i18n pt-BR/inglês, `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT`, `PRIVACY`, CI, build reproduzível, script de release notarizado | n/a · **preparada**. Falta: release notarizado (exige Developer ID), histórico novo ou não, e publicar o repositório |
 
 Trabalho que **atravessa as fases**, sem esperar a 6: higiene do repositório (nada novo com dado pessoal) e testes de privacidade (nada vai para a rede sem o nível 2 ligado).
 

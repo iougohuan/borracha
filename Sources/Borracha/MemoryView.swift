@@ -185,7 +185,7 @@ struct MemoryView: View {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: Self.icon(forRule: rule.kind)).frame(width: 22).foregroundStyle(Theme.accentText)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(rule.text).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Text(rule.displayText).font(.callout).fixedSize(horizontal: false, vertical: true)
                             .opacity(rule.enabled ? 1 : 0.45)
                         Text("visto \(rule.evidence) vezes · confiança \(Self.confidence(rule.confidence))")
                             .font(.caption2).foregroundStyle(.secondary)

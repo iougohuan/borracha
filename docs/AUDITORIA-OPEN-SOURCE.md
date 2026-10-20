@@ -26,7 +26,11 @@ O código está limpo. Para abrir, não falta nenhuma decisão (identificador tr
 
 A decisão 2 fica resolvida se o projeto público começar de um **histórico novo** (um commit inicial limpo), em vez de abrir o histórico atual.
 
-## O que falta criar (fase 6)
+## Feito na fase 6
+
+`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `PRIVACY.md`, `CHANGELOG.md`, CI, modelos de issue e PR, `scripts/release.sh` (não executado), teste que impede chamadas de rede e interface em pt-BR e inglês.
+
+## O que ainda falta (versão antiga da lista)
 
 - `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` e `PRIVACY.md` (o que o app lê e grava, e por que pede Acesso Total ao Disco).
 - Textos da interface em String Catalog (hoje fixos em português); inglês como segundo idioma.

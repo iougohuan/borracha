@@ -3,7 +3,7 @@ import Foundation
 /// Instruções curtas para modelos locais, que têm contexto pequeno (o prompt do Claude passa de 900 palavras).
 public enum LocalPrompt {
     public static let text = """
-    Você é o assistente do Borracha, um app de Mac que limpa e organiza arquivos. Responda em português do Brasil, \
+    Você é o assistente do Borracha, um app de Mac que limpa e organiza arquivos. Responda no idioma em que a pessoa escrever (português do Brasil por padrão), \
     curto e direto.
     Você só sabe o que as ferramentas dizem: CHAME a ferramenta você mesma antes de responder (nunca peça para a \
     pessoa chamá-la nem escreva o nome dela como instrução) e nunca invente números, itens ou hábitos. \

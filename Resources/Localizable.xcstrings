@@ -1,0 +1,6346 @@
+{
+  "sourceLanguage": "pt-BR",
+  "strings": {
+    " Guarda uma cópia de %@ e devolve no desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Keeps a copy of %@ and restores it on undo."
+          }
+        }
+      }
+    },
+    " de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " from %@"
+          }
+        }
+      }
+    },
+    "%@ (%@ já está instalado)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@ is already installed)"
+          }
+        }
+      }
+    },
+    "%@ Dá para escolher outra pelo menu no alto, ou usar o Claude.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ You can pick another one from the menu at the top, or use Claude."
+          }
+        }
+      }
+    },
+    "%@ de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@"
+          }
+        }
+      }
+    },
+    "%@ de %@ mAh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ mAh"
+          }
+        }
+      }
+    },
+    "%@ de memória": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of memory"
+          }
+        }
+      }
+    },
+    "%@ de memória livre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of free memory"
+          }
+        }
+      }
+    },
+    "%@ demorou demais para responder. O modelo pode ser pesado demais para este Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ took too long to respond. The model may be too heavy for this Mac."
+          }
+        }
+      }
+    },
+    "%@ e mais %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ and %2$lld more"
+          }
+        }
+      }
+    },
+    "%@ em Desktop, Downloads e Documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in Desktop, Downloads and Documents"
+          }
+        }
+      }
+    },
+    "%@ em uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in use"
+          }
+        }
+      }
+    },
+    "%@ em worktrees, builds, Xcode, simuladores, Docker e caches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in worktrees, builds, Xcode, simulators, Docker and caches"
+          }
+        }
+      }
+    },
+    "%@ foi para o Lixo%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ went to the Trash%2$@"
+          }
+        }
+      }
+    },
+    "%@ já está instalado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is already installed"
+          }
+        }
+      }
+    },
+    "%@ livres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ free"
+          }
+        }
+      }
+    },
+    "%@ mAh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mAh"
+          }
+        }
+      }
+    },
+    "%@ movido%@ para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ moved%2$@ to %3$@"
+          }
+        }
+      }
+    },
+    "%@ purgáveis no disco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ purgeable on disk"
+          }
+        }
+      }
+    },
+    "%@ respondeu com erro %lld: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ responded with error %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "%@ saiu de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ left %2$@"
+          }
+        }
+      }
+    },
+    "%@ seguros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ safe"
+          }
+        }
+      }
+    },
+    "%@ são seguros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ are safe"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@ no disco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · %@ on disk"
+          }
+        }
+      }
+    },
+    "%@ · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld"
+          }
+        }
+      }
+    },
+    "%@ · em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · in %2$@"
+          }
+        }
+      }
+    },
+    "%@ · indisponível": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · unavailable"
+          }
+        }
+      }
+    },
+    "%@ · pode estar em uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · may be in use"
+          }
+        }
+      }
+    },
+    "%@ · recriável ou abandonado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · recreatable or abandoned"
+          }
+        }
+      }
+    },
+    "%@ · trabalho não salvo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · unsaved work"
+          }
+        }
+      }
+    },
+    "%@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@?"
+          }
+        }
+      }
+    },
+    "%lld alterações não commitadas. Faça commit ou descarte antes de remover.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld uncommitted changes. Commit or discard them before removing."
+          }
+        }
+      }
+    },
+    "%lld apps registrados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld apps recorded"
+          }
+        }
+      }
+    },
+    "%lld arquivos iguais · %@ a liberar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld identical files · %@ to free up"
+          }
+        }
+      }
+    },
+    "%lld arquivos no disco · %lld só na nuvem (não ocupam espaço)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files on disk · %lld cloud-only (they take no space)"
+          }
+        }
+      }
+    },
+    "%lld arquivos no índice · %@ · só neste Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files in the index · %@ · only on this Mac"
+          }
+        }
+      }
+    },
+    "%lld arquivos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files…"
+          }
+        }
+      }
+    },
+    "%lld com nome sugerido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld with a suggested name"
+          }
+        }
+      }
+    },
+    "%lld de %lld imagens sem container; são baixadas de novo se precisar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld images have no container; they are downloaded again if needed."
+          }
+        }
+      }
+    },
+    "%lld eventos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld events"
+          }
+        }
+      }
+    },
+    "%lld grupos com conteúdo idêntico; o original de cada grupo fica.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld groups with identical content; the original of each group stays."
+          }
+        }
+      }
+    },
+    "%lld grupos · %@ para liberar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld groups · %@ to free up"
+          }
+        }
+      }
+    },
+    "%lld h %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min"
+          }
+        }
+      }
+    },
+    "%lld itens citados pela IA ficaram de fora (não encontrados ou marcados como Cuidado).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items the AI mentioned were left out (not found or marked as Careful)."
+          }
+        }
+      }
+    },
+    "%lld itens ignorados (iCloud sem download, sem permissão) · varredura de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items skipped (iCloud not downloaded, no permission) · scan took %@"
+          }
+        }
+      }
+    },
+    "%lld itens ignorados (iCloud sem download, sem permissão) · varredura de %@ s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items skipped (iCloud not downloaded, no permission) · scan took %@ s"
+          }
+        }
+      }
+    },
+    "%lld itens sem uso há %lld+ dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items unused for %lld+ days"
+          }
+        }
+      }
+    },
+    "%lld itens · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items · %@"
+          }
+        }
+      }
+    },
+    "%lld itens · %@ · Seguro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items · %@ · Safe"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld núcleos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cores"
+          }
+        }
+      }
+    },
+    "%lld prints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld screenshots"
+          }
+        }
+      }
+    },
+    "%lld prints · %lld grupos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld screenshots · %lld groups"
+          }
+        }
+      }
+    },
+    "%lld processos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld processes"
+          }
+        }
+      }
+    },
+    "%lld registros órfãos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld orphaned records"
+          }
+        }
+      }
+    },
+    "%lld regras": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld rules"
+          }
+        }
+      }
+    },
+    "%lld rodando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld running"
+          }
+        }
+      }
+    },
+    "%lld selecionadas · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected · %@"
+          }
+        }
+      }
+    },
+    "%lld selecionados · ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected · "
+          }
+        }
+      }
+    },
+    "%lld selecionados · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected · %@"
+          }
+        }
+      }
+    },
+    "%lld sem desfazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld can't be undone"
+          }
+        }
+      }
+    },
+    "%lld simuladores indisponíveis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld unavailable simulators"
+          }
+        }
+      }
+    },
+    "%lld worktrees, Xcode, simuladores e caches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld worktrees, Xcode, simulators and caches"
+          }
+        }
+      }
+    },
+    "%lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld · %@"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld+ dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld+ days"
+          }
+        }
+      }
+    },
+    "%lld+ dias, para revisar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld+ days, to review"
+          }
+        }
+      }
+    },
+    ", baixado de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", downloaded from %@"
+          }
+        }
+      }
+    },
+    "1 alteração não commitada. Faça commit ou descarte antes de remover.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 uncommitted change. Commit or discard it before removing."
+          }
+        }
+      }
+    },
+    "1 app registrado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 app recorded"
+          }
+        }
+      }
+    },
+    "1 evento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 event"
+          }
+        }
+      }
+    },
+    "1 registro órfão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 orphaned record"
+          }
+        }
+      }
+    },
+    "1 regra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 rule"
+          }
+        }
+      }
+    },
+    "A IA local não terminou depois de várias consultas. Tente uma pergunta mais simples.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The local AI didn't finish after several lookups. Try a simpler question."
+          }
+        }
+      }
+    },
+    "A IA roda no seu Mac: nada do que ela vê sai dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI runs on your Mac: nothing it sees leaves it."
+          }
+        }
+      }
+    },
+    "A IA vê nomes, caminhos e tamanhos da última varredura, nunca o conteúdo dos arquivos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI sees names, paths and sizes from the last scan, never file contents."
+          }
+        }
+      }
+    },
+    "A conversa ficou longa demais para o Apple Intelligence (o modelo tem janela curta). Comece uma nova conversa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation got too long for Apple Intelligence (the model has a short context window). Start a new conversation."
+          }
+        }
+      }
+    },
+    "A pasta do worktree sumiu, mas o git ainda lembra dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The worktree folder is gone, but git still remembers it."
+          }
+        }
+      }
+    },
+    "Abra o LM Studio e ligue o servidor local (aba Developer).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open LM Studio and turn on the local server (Developer tab)."
+          }
+        }
+      }
+    },
+    "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Terminal, run the command below and do /login with your account. Then come back and send the message again."
+          }
+        }
+      }
+    },
+    "Abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Abrir Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Abrir ajustes de Acesso Total ao Disco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Full Disk Access settings"
+          }
+        }
+      }
+    },
+    "Abrir ajustes do iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open iCloud settings"
+          }
+        }
+      }
+    },
+    "Abrir histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open history"
+          }
+        }
+      }
+    },
+    "Abrir janela": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open window"
+          }
+        }
+      }
+    },
+    "Abrir na janela": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in window"
+          }
+        }
+      }
+    },
+    "Acesso Total ao Disco desligado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Disk Access is off"
+          }
+        }
+      }
+    },
+    "Acesso total ao disco ativo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Disk Access is on"
+          }
+        }
+      }
+    },
+    "Ache seus arquivos pelo que eles são": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find your files by what they are"
+          }
+        }
+      }
+    },
+    "Adicionar pasta…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add folder…"
+          }
+        }
+      }
+    },
+    "Agora não": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "Ainda estou lendo seus arquivos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still reading your files…"
+          }
+        }
+      }
+    },
+    "Ainda nada. Uma regra aparece depois que um padrão se repete %lld vezes, o que costuma levar alguns dias de uso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing yet. A rule shows up after a pattern repeats %lld times, which usually takes a few days of use."
+          }
+        }
+      }
+    },
+    "Ainda sem dados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data yet."
+          }
+        }
+      }
+    },
+    "Algo deu errado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong"
+          }
+        }
+      }
+    },
+    "Ambiente Python": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python environment"
+          }
+        }
+      }
+    },
+    "Analisar conteúdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze content"
+          }
+        }
+      }
+    },
+    "Apaga eventos, regras e o uso de apps. As preferências (fontes e pastas) ficam. Não dá para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes events, rules and app usage. Preferences (sources and folders) stay. This can't be undone."
+          }
+        }
+      }
+    },
+    "Apagar regra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete rule"
+          }
+        }
+      }
+    },
+    "Apagar índice e desligar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase index and turn off"
+          }
+        }
+      }
+    },
+    "Aplicado. Veja o Histórico para desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied. See History to undo."
+          }
+        }
+      }
+    },
+    "Aplicar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        }
+      }
+    },
+    "Aplicar o plano?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply the plan?"
+          }
+        }
+      }
+    },
+    "Aplicar · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply · %@"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        }
+      }
+    },
+    "Apps que você mais usa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps you use most"
+          }
+        }
+      }
+    },
+    "Aprendendo com você": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learning from you"
+          }
+        }
+      }
+    },
+    "Aprendizado pausado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learning paused"
+          }
+        }
+      }
+    },
+    "Arquivar %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive %@"
+          }
+        }
+      }
+    },
+    "Arquivar por data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive by date"
+          }
+        }
+      }
+    },
+    "Arquivos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        }
+      }
+    },
+    "Arquivos .%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files .%@"
+          }
+        }
+      }
+    },
+    "Arquivos .%@ costumam ir para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files .%1$@ usually go to %2$@"
+          }
+        }
+      }
+    },
+    "Arquivos .%@ de Downloads e Desktop vão sozinhos para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files .%1$@ in Downloads and Desktop go to %2$@ on their own"
+          }
+        }
+      }
+    },
+    "Arquivos .%@ velhos de Downloads e Desktop vão sozinhos para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Old .%@ files in Downloads and Desktop go to the Trash on their own"
+          }
+        }
+      }
+    },
+    "Arquivos e modo dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files and dev mode"
+          }
+        }
+      }
+    },
+    "Arquivos parados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle files"
+          }
+        }
+      }
+    },
+    "As ferramentas do Borracha não conectaram, então a resposta foi interrompida para a IA não inventar dados. Tente de novo; se continuar, reabra o Borracha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha's tools didn't connect, so the reply was stopped to keep the AI from making up data. Try again; if it keeps happening, reopen Borracha."
+          }
+        }
+      }
+    },
+    "Assistente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant"
+          }
+        }
+      }
+    },
+    "Ative o Acesso Total ao Disco para o Borracha medir o iCloud Drive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Full Disk Access so Borracha can measure iCloud Drive."
+          }
+        }
+      }
+    },
+    "Atividade recente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent activity"
+          }
+        }
+      }
+    },
+    "Atualizar agora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update now"
+          }
+        }
+      }
+    },
+    "Automático · Para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic · To %@"
+          }
+        }
+      }
+    },
+    "Automático · Para o Lixo · de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic · To the Trash · from %@"
+          }
+        }
+      }
+    },
+    "Ações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        }
+      }
+    },
+    "Baixado neste Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded on this Mac"
+          }
+        }
+      }
+    },
+    "Bateria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        }
+      }
+    },
+    "Biblioteca de Fotos neste Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos library on this Mac"
+          }
+        }
+      }
+    },
+    "Borracha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha"
+          }
+        }
+      }
+    },
+    "Branch ativo (último commit há %lld dias). O branch é mantido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active branch (last commit %lld days ago). The branch is kept."
+          }
+        }
+      }
+    },
+    "Build Gradle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle build"
+          }
+        }
+      }
+    },
+    "Build Next.js": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next.js build"
+          }
+        }
+      }
+    },
+    "Build Nuxt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt build"
+          }
+        }
+      }
+    },
+    "Build Rust": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rust build"
+          }
+        }
+      }
+    },
+    "Build SvelteKit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SvelteKit build"
+          }
+        }
+      }
+    },
+    "Build SwiftPM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SwiftPM build"
+          }
+        }
+      }
+    },
+    "Busca desligada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search is off"
+          }
+        }
+      }
+    },
+    "Buscar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Buscar arquivos e comandos, ou perguntar ao Assistente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search files and commands, or ask the Assistant"
+          }
+        }
+      }
+    },
+    "CPU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        }
+      }
+    },
+    "Cache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache"
+          }
+        }
+      }
+    },
+    "Cache Gradle do projeto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project Gradle cache"
+          }
+        }
+      }
+    },
+    "Cache Parcel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcel cache"
+          }
+        }
+      }
+    },
+    "Cache Turborepo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turborepo cache"
+          }
+        }
+      }
+    },
+    "Cache de SwiftUI Previews": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SwiftUI Previews cache"
+          }
+        }
+      }
+    },
+    "Cache de build": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build cache"
+          }
+        }
+      }
+    },
+    "Cache de compilação (DerivedData)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation cache (DerivedData)"
+          }
+        }
+      }
+    },
+    "Cache de módulos (DerivedData)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Module cache (DerivedData)"
+          }
+        }
+      }
+    },
+    "Cache do CoreSimulator": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreSimulator cache"
+          }
+        }
+      }
+    },
+    "Cache interno do app. Feche o app antes de limpar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app's internal cache. Quit the app before cleaning."
+          }
+        }
+      }
+    },
+    "Cache recriado automaticamente pelo Xcode.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache is recreated automatically by Xcode."
+          }
+        }
+      }
+    },
+    "Cache recriado automaticamente quando a ferramenta precisa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache is recreated automatically when the tool needs it."
+          }
+        }
+      }
+    },
+    "Caches de ferramentas e apps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool and app caches"
+          }
+        }
+      }
+    },
+    "Cada um ganha o nome sugerido e vai para ~/Arquivo, na pasta do mês em que foi tirado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each one gets the suggested name and goes to ~/Arquivo, in the folder of the month it was taken."
+          }
+        }
+      }
+    },
+    "Caminho protegido pelo macOS ou por apps: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Path protected by macOS or by apps: %@"
+          }
+        }
+      }
+    },
+    "Cancelar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Carregando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charging"
+          }
+        }
+      }
+    },
+    "Categoria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "Claude (app) · cache de código": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude (app) · code cache"
+          }
+        }
+      }
+    },
+    "Clique em Analisar conteúdo. Os arquivos vão para ~/Arquivo/<tema>/<ano>/<mês>, com desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Analyze content. Files go to ~/Arquivo/<topic>/<year>/<month>, with undo."
+          }
+        }
+      }
+    },
+    "Com base no que o Borracha viu você fazer, e no que está sobrando nas suas pastas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on what Borracha has seen you do, and what's piling up in your folders."
+          }
+        }
+      }
+    },
+    "Comando de ferramenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool command"
+          }
+        }
+      }
+    },
+    "Comandos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commands"
+          }
+        }
+      }
+    },
+    "Comandos de ferramentas e processos encerrados não podem ser desfeitos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool commands and terminated processes can't be undone."
+          }
+        }
+      }
+    },
+    "Comece com uma varredura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with a scan"
+          }
+        }
+      }
+    },
+    "Compactados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archives"
+          }
+        }
+      }
+    },
+    "Comparando o conteúdo dos arquivos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing file contents…"
+          }
+        }
+      }
+    },
+    "Comprimida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compressed"
+          }
+        }
+      }
+    },
+    "Comprovante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt"
+          }
+        }
+      }
+    },
+    "Conferindo os detalhes do item": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the item's details"
+          }
+        }
+      }
+    },
+    "Conforme você usa o Mac, o Borracha aprende e sugere. Em Memória você vê o que ele já aprendeu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As you use your Mac, Borracha learns and suggests. In Memory you can see what it has learned."
+          }
+        }
+      }
+    },
+    "Consultando %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking %@"
+          }
+        }
+      }
+    },
+    "Consultando o que aprendi sobre os seus hábitos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking what I've learned about your habits"
+          }
+        }
+      }
+    },
+    "Containers parados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped containers"
+          }
+        }
+      }
+    },
+    "Containers parados perdem o que não está em volume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped containers lose anything that is not in a volume."
+          }
+        }
+      }
+    },
+    "Continuar conversa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue conversation"
+          }
+        }
+      }
+    },
+    "Contratos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contracts"
+          }
+        }
+      }
+    },
+    "Copiar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "Copiar caminho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy path"
+          }
+        }
+      }
+    },
+    "Cuidado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Careful"
+          }
+        }
+      }
+    },
+    "Cuidado · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Careful · %lld"
+          }
+        }
+      }
+    },
+    "Cuidado: volumes guardam dados, como bancos de dados locais.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Careful: volumes hold data, such as local databases."
+          }
+        }
+      }
+    },
+    "Currículos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumés"
+          }
+        }
+      }
+    },
+    "Cursor · dados em cache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor · cached data"
+          }
+        }
+      }
+    },
+    "Cursor · downloads de extensões": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursor · extension downloads"
+          }
+        }
+      }
+    },
+    "Código": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        }
+      }
+    },
+    "De runtimes que não estão mais instalados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From runtimes that are no longer installed."
+          }
+        }
+      }
+    },
+    "Demorou demais e foi interrompido: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Took too long and was stopped: %@"
+          }
+        }
+      }
+    },
+    "Dependências de projetos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project dependencies"
+          }
+        }
+      }
+    },
+    "Desfazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "Desfeito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone"
+          }
+        }
+      }
+    },
+    "Desfeito. Desliguei essa regra automática para o Borracha não repetir. Dá para religar na tela Memória.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone. I turned that automatic rule off so Borracha won't repeat it. You can turn it back on in the Memory screen."
+          }
+        }
+      }
+    },
+    "Desktop, Downloads e Documentos por tipo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop, Downloads and Documents by type"
+          }
+        }
+      }
+    },
+    "Desligar o aprendizado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn learning off"
+          }
+        }
+      }
+    },
+    "Desmarcar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deselect all"
+          }
+        }
+      }
+    },
+    "Dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev"
+          }
+        }
+      }
+    },
+    "Dica: rode \"Varrer tudo\" antes, para a IA ter o que olhar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: run \"Scan all\" first so the AI has something to look at."
+          }
+        }
+      }
+    },
+    "Disco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk"
+          }
+        }
+      }
+    },
+    "Docker está instalado mas parado. Abra o Docker para ver o que dá para limpar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker is installed but not running. Open Docker to see what can be cleaned up."
+          }
+        }
+      }
+    },
+    "Documento sensível: só organizar, nunca apagar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitive document: only organize, never delete"
+          }
+        }
+      }
+    },
+    "Documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
+          }
+        }
+      }
+    },
+    "Documentos pessoais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal documents"
+          }
+        }
+      }
+    },
+    "Dá para desfazer pelo Diário enquanto o Lixo não for esvaziado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can undo from History until the Trash is emptied."
+          }
+        }
+      }
+    },
+    "Dá para desfazer pelo Diário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can undo from History."
+          }
+        }
+      }
+    },
+    "Encerrar %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit %@"
+          }
+        }
+      }
+    },
+    "Encerrar libera a memória; ele volta quando você rodar de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitting frees the memory; it comes back when you run it again."
+          }
+        }
+      }
+    },
+    "Encerrar processo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit process"
+          }
+        }
+      }
+    },
+    "Encontra worktrees prontos para sair, node_modules e builds de projetos parados, DerivedData, simuladores, Docker, caches de ferramentas e servidores esquecidos rodando.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds worktrees ready to go, node_modules and builds from idle projects, DerivedData, simulators, Docker, tool caches and forgotten servers still running."
+          }
+        }
+      }
+    },
+    "Entendi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        }
+      }
+    },
+    "Entendi:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Understood:"
+          }
+        }
+      }
+    },
+    "Entre com o seu Apple ID nos Ajustes do Sistema para sincronizar arquivos e fotos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with your Apple ID in System Settings to sync files and photos."
+          }
+        }
+      }
+    },
+    "Entre no Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to Claude Code"
+          }
+        }
+      }
+    },
+    "Entre no Claude Code: no Terminal, rode claude e faça /login.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to Claude Code: in Terminal, run claude and then /login."
+          }
+        }
+      }
+    },
+    "Enviar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Enviar pergunta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send question"
+          }
+        }
+      }
+    },
+    "Erro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error"
+          }
+        }
+      }
+    },
+    "Erro desconhecido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown error"
+          }
+        }
+      }
+    },
+    "Erro no banco da memória: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory database error: %@"
+          }
+        }
+      }
+    },
+    "Escanear de novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan again"
+          }
+        }
+      }
+    },
+    "Escanear modo dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan dev mode"
+          }
+        }
+      }
+    },
+    "Escaneie primeiro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan first"
+          }
+        }
+      }
+    },
+    "Escolha uma exportação da memória do Borracha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a Borracha memory export"
+          }
+        }
+      }
+    },
+    "Escolha uma pasta para o Borracha observar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder for Borracha to watch"
+          }
+        }
+      }
+    },
+    "Espaço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space"
+          }
+        }
+      }
+    },
+    "Esperando a varredura terminar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the scan to finish"
+          }
+        }
+      }
+    },
+    "Esquecer tudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget everything"
+          }
+        }
+      }
+    },
+    "Esquecer tudo o que o Borracha aprendeu?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget everything Borracha learned?"
+          }
+        }
+      }
+    },
+    "Esta IA local ainda não está pronta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This local AI isn't ready yet"
+          }
+        }
+      }
+    },
+    "Esta IA local não está disponível agora.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This local AI isn't available right now."
+          }
+        }
+      }
+    },
+    "Esta ação já foi desfeita.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action has already been undone."
+          }
+        }
+      }
+    },
+    "Esta ação não pode ser desfeita.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action can't be undone."
+          }
+        }
+      }
+    },
+    "Este Mac não é compatível com o Apple Intelligence.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac isn't compatible with Apple Intelligence."
+          }
+        }
+      }
+    },
+    "Estudos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studies"
+          }
+        }
+      }
+    },
+    "Estão soltos em Downloads ou Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They're loose in Downloads or Desktop."
+          }
+        }
+      }
+    },
+    "Ex.: planilha de gastos da semana passada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. expenses spreadsheet from last week"
+          }
+        }
+      }
+    },
+    "Executar limpeza": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run cleanup"
+          }
+        }
+      }
+    },
+    "Exportar…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export…"
+          }
+        }
+      }
+    },
+    "Extratos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statements"
+          }
+        }
+      }
+    },
+    "Faturas e recibos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices and receipts"
+          }
+        }
+      }
+    },
+    "Faz sozinho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does on its own"
+          }
+        }
+      }
+    },
+    "Fechar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Ferramenta não encontrada: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool not found: %@"
+          }
+        }
+      }
+    },
+    "Fica": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps"
+          }
+        }
+      }
+    },
+    "Filtrar por projeto ou branch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter by project or branch"
+          }
+        }
+      }
+    },
+    "Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder"
+          }
+        }
+      }
+    },
+    "Fixa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired"
+          }
+        }
+      }
+    },
+    "Fontes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources"
+          }
+        }
+      }
+    },
+    "Fora da sua pasta pessoal: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outside your home folder: %@"
+          }
+        }
+      }
+    },
+    "Forte (Opus)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong (Opus)"
+          }
+        }
+      }
+    },
+    "Guarda os símbolos para ler crashes desta versão publicada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps the symbols needed to read crashes from this published version."
+          }
+        }
+      }
+    },
+    "Histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "Há simuladores usando este runtime; eles ficam indisponíveis.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulators are using this runtime; they become unavailable."
+          }
+        }
+      }
+    },
+    "Ignorar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore"
+          }
+        }
+      }
+    },
+    "Imagens": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images"
+          }
+        }
+      }
+    },
+    "Imagens sem uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unused images"
+          }
+        }
+      }
+    },
+    "Importar…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import…"
+          }
+        }
+      }
+    },
+    "Impostos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxes"
+          }
+        }
+      }
+    },
+    "Iniciado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started"
+          }
+        }
+      }
+    },
+    "Iniciado por um app de IA ou editor aberto; encerrar pode quebrar a sessão dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started by an AI app or an open editor; quitting it may break its session."
+          }
+        }
+      }
+    },
+    "Instaladores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installers"
+          }
+        }
+      }
+    },
+    "Instaladores de apps que você já tem · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installers for apps you already have · %@"
+          }
+        }
+      }
+    },
+    "Instaladores · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installers · %@"
+          }
+        }
+      }
+    },
+    "Instale o Claude Code para conversar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Claude Code to chat"
+          }
+        }
+      }
+    },
+    "Instale o LM Studio (lmstudio.ai) para usar modelos no seu Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install LM Studio (lmstudio.ai) to use models on your Mac."
+          }
+        }
+      }
+    },
+    "Instale o Ollama (ollama.com) para usar modelos no seu Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Ollama (ollama.com) to use models on your Mac."
+          }
+        }
+      }
+    },
+    "Ir para": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to"
+          }
+        }
+      }
+    },
+    "Já existe outro item no local original: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another item already exists in the original location: %@"
+          }
+        }
+      }
+    },
+    "LLM local": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local LLM"
+          }
+        }
+      }
+    },
+    "Lendo %lld de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading %lld of %lld"
+          }
+        }
+      }
+    },
+    "Lendo %lld de %lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading %lld of %lld…"
+          }
+        }
+      }
+    },
+    "Lendo disco, memória e iCloud do Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading your Mac's disk, memory and iCloud"
+          }
+        }
+      }
+    },
+    "Lendo o resumo da varredura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the scan summary"
+          }
+        }
+      }
+    },
+    "Lendo prints %lld/%lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading screenshots %lld/%lld…"
+          }
+        }
+      }
+    },
+    "Lendo seus arquivos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading your files…"
+          }
+        }
+      }
+    },
+    "Lendo…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading…"
+          }
+        }
+      }
+    },
+    "Ligada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "Ligar a busca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn search on"
+          }
+        }
+      }
+    },
+    "Ligue o Apple Intelligence em Ajustes do Sistema.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence in System Settings."
+          }
+        }
+      }
+    },
+    "Limpar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "Limpar %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean %@"
+          }
+        }
+      }
+    },
+    "Limpar %lld itens?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up %lld items?"
+          }
+        }
+      }
+    },
+    "Limpar caches de ferramentas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean tool caches"
+          }
+        }
+      }
+    },
+    "Limpar caches seguros do Xcode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean safe Xcode caches"
+          }
+        }
+      }
+    },
+    "Limpar dependências de projetos parados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean dependencies of idle projects"
+          }
+        }
+      }
+    },
+    "Livre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        }
+      }
+    },
+    "Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trash"
+          }
+        }
+      }
+    },
+    "Lê o começo de PDFs, textos e imagens aqui no Mac. Nada sai do computador.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads the start of PDFs, text files and images right here on your Mac. Nothing leaves the computer."
+          }
+        }
+      }
+    },
+    "Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        }
+      }
+    },
+    "Mandar %lld arquivos .%@ para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send %1$lld .%2$@ files to the Trash"
+          }
+        }
+      }
+    },
+    "Mandar %lld cópias repetidas para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send %lld duplicate copies to the Trash"
+          }
+        }
+      }
+    },
+    "Mandar %lld instaladores para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send %lld installers to the Trash"
+          }
+        }
+      }
+    },
+    "Mandar 1 arquivo .%@ para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send 1 .%@ file to the Trash"
+          }
+        }
+      }
+    },
+    "Mandar 1 instalador para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send 1 installer to the Trash"
+          }
+        }
+      }
+    },
+    "Mandar para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Trash"
+          }
+        }
+      }
+    },
+    "Mandar para o Lixo: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Trash: %@"
+          }
+        }
+      }
+    },
+    "Manuais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuals"
+          }
+        }
+      }
+    },
+    "Marcar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all"
+          }
+        }
+      }
+    },
+    "Medir de novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure again"
+          }
+        }
+      }
+    },
+    "Memória": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        }
+      }
+    },
+    "Modelo rodando neste Mac, sem internet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model running on this Mac, no internet."
+          }
+        }
+      }
+    },
+    "Modo dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev mode"
+          }
+        }
+      }
+    },
+    "Montando o plano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Building the plan"
+          }
+        }
+      }
+    },
+    "Mostrar no Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        }
+      }
+    },
+    "Mover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        }
+      }
+    },
+    "Mover %lld arquivos .%@ para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lld .%2$@ files to %3$@"
+          }
+        }
+      }
+    },
+    "Mover %lld cópias para o Lixo?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %lld copies to the Trash?"
+          }
+        }
+      }
+    },
+    "Mover %lld instaladores para o Lixo?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %lld installers to the Trash?"
+          }
+        }
+      }
+    },
+    "Mover %lld itens para o Lixo?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %lld items to the Trash?"
+          }
+        }
+      }
+    },
+    "Mover 1 arquivo .%@ para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move 1 .%1$@ file to %2$@"
+          }
+        }
+      }
+    },
+    "Mover para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Trash"
+          }
+        }
+      }
+    },
+    "Máquina virtual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine"
+          }
+        }
+      }
+    },
+    "Módulos pré-compilados do SDK (DerivedData)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precompiled SDK modules (DerivedData)"
+          }
+        }
+      }
+    },
+    "Na bateria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On battery"
+          }
+        }
+      }
+    },
+    "Na nuvem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the cloud"
+          }
+        }
+      }
+    },
+    "Na nuvem · sua assinatura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the cloud · your subscription"
+          }
+        }
+      }
+    },
+    "Na tomada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugged in"
+          }
+        }
+      }
+    },
+    "Nada acontece até você aplicar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing happens until you apply."
+          }
+        }
+      }
+    },
+    "Nada aqui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing here"
+          }
+        }
+      }
+    },
+    "Nada automático. Quando o Borracha sugerir algo que você sempre faz, o botão \"Sempre fazer isso\" liga uma regra aqui. Tudo que ele fizer sozinho aparece no Histórico, com Desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing automatic. When Borracha suggests something you always do, the \"Always do this\" button turns on a rule here. Anything it does on its own shows up in History, with Undo."
+          }
+        }
+      }
+    },
+    "Nada classificado ainda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing classified yet"
+          }
+        }
+      }
+    },
+    "Nada encontrado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found"
+          }
+        }
+      }
+    },
+    "Nada encontrado para “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found for “%@”."
+          }
+        }
+      }
+    },
+    "Nada escaneado ainda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing scanned yet"
+          }
+        }
+      }
+    },
+    "Nada feito ainda. Tudo que o Borracha mover, renomear ou mandar para o Lixo aparece aqui, com desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing done yet. Anything Borracha moves, renames or sends to the Trash shows up here, with undo."
+          }
+        }
+      }
+    },
+    "Nada parado há %lld+ dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing idle for %lld+ days"
+          }
+        }
+      }
+    },
+    "Nada registrado ainda. Salve, mova ou apague um arquivo nas pastas observadas e ele aparece aqui, só com o tipo e a pasta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recorded yet. Save, move or delete a file in the watched folders and it shows up here, with just the type and folder."
+          }
+        }
+      }
+    },
+    "Nada sai do Mac. Os eventos expiram em %lld dias; o que foi aprendido fica até você apagar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing leaves the Mac. Events expire after %lld days; what was learned stays until you delete it."
+          }
+        }
+      }
+    },
+    "Navegar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate"
+          }
+        }
+      }
+    },
+    "Nenhum arquivo desta pasta pessoal é sincronizado pelo iCloud Drive, então ele não ocupa nem libera espaço aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No file in this home folder is synced by iCloud Drive, so it neither uses nor frees space here."
+          }
+        }
+      }
+    },
+    "Nenhum instalador sobrando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No leftover installers"
+          }
+        }
+      }
+    },
+    "Nenhum item com esse filtro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No items match this filter."
+          }
+        }
+      }
+    },
+    "Nenhum print para organizar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No screenshots to organize"
+          }
+        }
+      }
+    },
+    "Nenhum simulador usa este runtime; o Xcode baixa de novo se precisar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No simulator uses this runtime; Xcode downloads it again if needed."
+          }
+        }
+      }
+    },
+    "Nenhuma ação ainda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No actions yet"
+          }
+        }
+      }
+    },
+    "Nenhuma conta iCloud conectada neste Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iCloud account connected on this Mac"
+          }
+        }
+      }
+    },
+    "Nenhuma cópia repetida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No duplicate copies"
+          }
+        }
+      }
+    },
+    "Nenhuma pasta. Sem pastas, só o Lixo e as suas escolhas no Borracha são aprendidos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No folders. Without folders, only the Trash and your choices in Borracha are learned."
+          }
+        }
+      }
+    },
+    "Nenhuma sugestão agora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No suggestions right now"
+          }
+        }
+      }
+    },
+    "No seu Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your Mac"
+          }
+        }
+      }
+    },
+    "No seu Mac · offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your Mac · offline"
+          }
+        }
+      }
+    },
+    "Nome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nome inválido: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid name: %@"
+          }
+        }
+      }
+    },
+    "Nova conversa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New conversation"
+          }
+        }
+      }
+    },
+    "Novo %@ em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New %@ in %@"
+          }
+        }
+      }
+    },
+    "Nunca foi aberto; apaga apps e dados de teste dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never opened; deleting it removes its apps and test data."
+          }
+        }
+      }
+    },
+    "Nunca sugerir \"%@\"": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never suggest \"%@\""
+          }
+        }
+      }
+    },
+    "Nunca sugerir este item": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never suggest this item"
+          }
+        }
+      }
+    },
+    "Nunca sugerir: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never suggest: %@"
+          }
+        }
+      }
+    },
+    "Não": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        }
+      }
+    },
+    "Não consegui falar com %@ em %@:%lld. Abra o app e tente de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't reach %1$@ at %2$@:%3$lld. Open the app and try again."
+          }
+        }
+      }
+    },
+    "Não foi possível abrir o banco da memória": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open the memory database"
+          }
+        }
+      }
+    },
+    "Não foi possível guardar a cópia de segurança: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the backup copy: %@"
+          }
+        }
+      }
+    },
+    "Não foi possível listar os processos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't list the processes."
+          }
+        }
+      }
+    },
+    "Não podem mais ser abertos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They can't be opened anymore."
+          }
+        }
+      }
+    },
+    "Não é aberto há %lld dias; apaga apps e dados de teste dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not opened for %lld days; deleting it removes its apps and test data."
+          }
+        }
+      }
+    },
+    "Não é possível mexer na pasta pessoal inteira.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole home folder can't be touched."
+          }
+        }
+      }
+    },
+    "Núcleos ocupados nos últimos 2 minutos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busy cores over the last 2 minutes"
+          }
+        }
+      }
+    },
+    "O Apple Intelligence não está disponível agora.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't available right now."
+          }
+        }
+      }
+    },
+    "O Apple Intelligence não está disponível.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't available."
+          }
+        }
+      }
+    },
+    "O Apple Intelligence não está disponível. Ligue em Ajustes do Sistema.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't available. Turn it on in System Settings."
+          }
+        }
+      }
+    },
+    "O Apple Intelligence precisa do macOS 26 ou mais novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence needs macOS 26 or later."
+          }
+        }
+      }
+    },
+    "O Apple Intelligence recusou essa resposta pelas regras de segurança do sistema. Reformule a pergunta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence declined this answer because of the system's safety rules. Rephrase the question."
+          }
+        }
+      }
+    },
+    "O Borracha aprende com o que você faz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha learns from what you do"
+          }
+        }
+      }
+    },
+    "O Borracha compara o conteúdo, não só o nome.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha compares contents, not just names."
+          }
+        }
+      }
+    },
+    "O Borracha comparou o conteúdo dos arquivos, não só o nome.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha compared the contents of the files, not just the names."
+          }
+        }
+      }
+    },
+    "O Borracha não executa %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha doesn't run %@."
+          }
+        }
+      }
+    },
+    "O Borracha olha Desktop, Downloads, Documentos e seus projetos de desenvolvimento. Nada sai do lugar sem você revisar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha looks at Desktop, Downloads, Documents and your development projects. Nothing moves without your review."
+          }
+        }
+      }
+    },
+    "O Borracha passa a fazer isso sozinho, e tudo aparece no Histórico com Desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha will do this on its own, and everything shows up in History with Undo."
+          }
+        }
+      }
+    },
+    "O Borracha pode liberar até %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha can free up to %@"
+          }
+        }
+      }
+    },
+    "O Borracha segue funcionando, só não aprende. Veja se a pasta ~/Library/Application Support/Borracha pode ser gravada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha keeps working, it just doesn't learn. Check that ~/Library/Application Support/Borracha is writable."
+          }
+        }
+      }
+    },
+    "O Borracha usa o Claude Code que você instala e no qual você entra com a sua conta. Assim a conversa usa a sua assinatura e o Borracha nunca vê a sua senha. Se preferir, escolha uma IA que roda no seu Mac pelo menu no alto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha uses the Claude Code you install and sign in to with your own account. That way the chat uses your subscription and Borracha never sees your password. If you prefer, pick an AI that runs on your Mac from the menu at the top."
+          }
+        }
+      }
+    },
+    "O Borracha vê onde você salva e para onde move arquivos nestas pastas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha sees where you save and where you move files in these folders."
+          }
+        }
+      }
+    },
+    "O Claude Code encerrou sem responder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code quit without responding."
+          }
+        }
+      }
+    },
+    "O Claude Code não está instalado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code isn't installed."
+          }
+        }
+      }
+    },
+    "O Mac está apertado de memória e usando o disco como apoio. Feche os apps mais pesados abaixo para voltar a ficar fluido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac is short on memory and leaning on the disk. Close the heaviest apps below to get smooth again."
+          }
+        }
+      }
+    },
+    "O Ollama está instalado, mas parado. Abra o app Ollama ou rode `ollama serve`.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama is installed but not running. Open the Ollama app or run `ollama serve`."
+          }
+        }
+      }
+    },
+    "O Ollama está rodando, mas sem modelo. Baixe um: `ollama pull qwen2.5:3b`.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama is running but has no model. Download one: `ollama pull qwen2.5:3b`."
+          }
+        }
+      }
+    },
+    "O arquivo não é uma exportação da memória do Borracha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file isn't a Borracha memory export."
+          }
+        }
+      }
+    },
+    "O arquivo original de cada grupo fica onde está. Dá para desfazer pelo Diário enquanto o Lixo não for esvaziado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original file of each group stays where it is. You can undo from History until the Trash is emptied."
+          }
+        }
+      }
+    },
+    "O comando falhou: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The command failed: %@"
+          }
+        }
+      }
+    },
+    "O disco virtual do Docker só encolhe depois que o próprio Docker compacta a imagem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker's virtual disk only shrinks after Docker itself compacts the image."
+          }
+        }
+      }
+    },
+    "O item não está mais em %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The item is no longer at %@."
+          }
+        }
+      }
+    },
+    "O modelo %@ não está instalado em %@. Baixe com `ollama pull %@` ou escolha outro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model %1$@ isn't installed in %2$@. Download it with `ollama pull %3$@` or pick another."
+          }
+        }
+      }
+    },
+    "O modelo %@ não sabe usar ferramentas, então não consegue consultar o Borracha. Escolha um modelo com suporte a ferramentas (por exemplo qwen2.5 ou llama3.1).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model %@ can't use tools, so it can't query Borracha. Choose a model with tool support (for example qwen2.5 or llama3.1)."
+          }
+        }
+      }
+    },
+    "O modelo do Apple Intelligence ainda está sendo baixado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple Intelligence model is still downloading."
+          }
+        }
+      }
+    },
+    "O modelo do Apple Intelligence ainda não está pronto. Tente de novo em instantes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple Intelligence model isn't ready yet. Try again in a moment."
+          }
+        }
+      }
+    },
+    "O processo %lld não pode ser encerrado pelo Borracha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha can't quit process %lld."
+          }
+        }
+      }
+    },
+    "O projeto não existe mais em %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project no longer exists at %@."
+          }
+        }
+      }
+    },
+    "O próximo build Android baixa as dependências de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next Android build downloads the dependencies again."
+          }
+        }
+      }
+    },
+    "O que apagar com segurança?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What can I safely delete?"
+          }
+        }
+      }
+    },
+    "O que aprendi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I learned"
+          }
+        }
+      }
+    },
+    "O que dá para apagar com segurança?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What can I safely delete?"
+          }
+        }
+      }
+    },
+    "O que está usando memória agora?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's using memory right now?"
+          }
+        }
+      }
+    },
+    "O que está usando memória?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's using memory?"
+          }
+        }
+      }
+    },
+    "O que o Borracha aprendeu com você. Fica só neste Mac, em metadados: nunca o conteúdo nem o nome dos arquivos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Borracha learned from you. It stays on this Mac, as metadata only: never file contents or names."
+          }
+        }
+      }
+    },
+    "O que você aceita, desfaz ou marca como \"nunca sugerir\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you accept, undo or mark as \"never suggest\"."
+          }
+        }
+      }
+    },
+    "O servidor de ferramentas do Borracha (borracha-mcp) não está junto do app. Gere o app de novo com scripts/bundle.sh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borracha's tool server (borracha-mcp) isn't bundled with the app. Rebuild the app with scripts/bundle.sh."
+          }
+        }
+      }
+    },
+    "O servidor do LM Studio está ligado, mas sem modelo carregado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The LM Studio server is on, but no model is loaded."
+          }
+        }
+      }
+    },
+    "O texto dos prints é lido no seu Mac e não sai dele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot text is read on your Mac and never leaves it."
+          }
+        }
+      }
+    },
+    "O total do seu plano (5 GB, 200 GB…) só aparece nos Ajustes do Sistema: a Apple não deixa outros apps lerem isso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan's total (5 GB, 200 GB…) only appears in System Settings: Apple doesn't let other apps read it."
+          }
+        }
+      }
+    },
+    "O worktree tem arquivos fora do git grandes demais para guardar (%@). Nada foi removido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The worktree has files outside git that are too large to back up (%@). Nothing was removed."
+          }
+        }
+      }
+    },
+    "O índice foi apagado. Ligue de novo no rodapé para voltar a buscar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The index was erased. Turn it on again in the footer to search."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Observar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch"
+          }
+        }
+      }
+    },
+    "Olhando instaladores de apps que você já tem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at installers for apps you already have"
+          }
+        }
+      }
+    },
+    "Olhando o histórico de ações": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at the action history"
+          }
+        }
+      }
+    },
+    "Olhando os arquivos parados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at idle files"
+          }
+        }
+      }
+    },
+    "Olhando os itens do Dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at the Dev items"
+          }
+        }
+      }
+    },
+    "Olhando os prints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at screenshots"
+          }
+        }
+      }
+    },
+    "Olhando projetos, worktrees, Xcode, Docker e processos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at projects, worktrees, Xcode, Docker and processes…"
+          }
+        }
+      }
+    },
+    "Olhando projetos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at projects…"
+          }
+        }
+      }
+    },
+    "Onde você salva e move arquivos em Downloads, Desktop e Documentos: extensão, pasta e site de origem, nunca o conteúdo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you save and move files in Downloads, Desktop and Documents: extension, folder and source website, never the content."
+          }
+        }
+      }
+    },
+    "Organizar %lld por tema e data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize %lld by topic and date"
+          }
+        }
+      }
+    },
+    "Organizar %lld prints?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize %lld screenshots?"
+          }
+        }
+      }
+    },
+    "Organizar este print?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize this screenshot?"
+          }
+        }
+      }
+    },
+    "Organizar grupo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize group"
+          }
+        }
+      }
+    },
+    "Organizar prints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize screenshots"
+          }
+        }
+      }
+    },
+    "Organizar todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize all"
+          }
+        }
+      }
+    },
+    "Os apps continuam instalados. Dá para desfazer pelo Diário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps stay installed. You can undo from History."
+          }
+        }
+      }
+    },
+    "Os apps desses instaladores já estão no seu Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps from these installers are already on your Mac."
+          }
+        }
+      }
+    },
+    "Os detalhes e as ações aparecem aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details and actions show up here."
+          }
+        }
+      }
+    },
+    "Os itens marcados vão para o Lixo, são arquivados ou removidos (worktrees mantêm o branch). O que for reversível aparece no Histórico com desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked items go to the Trash, get archived or removed (worktrees keep their branch). Anything reversible shows up in History with undo."
+          }
+        }
+      }
+    },
+    "Os node_modules continuam funcionando, mas o próximo install baixa tudo de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your node_modules keep working, but the next install downloads everything again."
+          }
+        }
+      }
+    },
+    "Os testes do Playwright precisam reinstalar os navegadores.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playwright tests will need to reinstall the browsers."
+          }
+        }
+      }
+    },
+    "Outros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %@"
+          }
+        }
+      }
+    },
+    "Para o Lixo · de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the Trash · from %@"
+          }
+        }
+      }
+    },
+    "Para sugerir melhor, ele observa onde você salva e move arquivos, o que manda para o Lixo, o que aceita ou desfaz nas sugestões e quanto tempo cada app fica aberto. Guarda só tipo de arquivo, pasta e site de origem, nunca o conteúdo nem o nome. Tudo fica neste Mac, sem rede, e você pode ver, pausar, exportar ou apagar a qualquer hora na tela Memória.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To suggest better, it watches where you save and move files, what you send to the Trash, what you accept or undo in suggestions and how long each app stays open. It keeps only file type, folder and source site, never contents or names. Everything stays on this Mac, offline, and you can view, pause, export or delete it any time in the Memory screen."
+          }
+        }
+      }
+    },
+    "Parados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle"
+          }
+        }
+      }
+    },
+    "Parados há mais de %lld dias em Downloads ou Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle for more than %lld days in Downloads or Desktop."
+          }
+        }
+      }
+    },
+    "Parar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Parar de observar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop watching"
+          }
+        }
+      }
+    },
+    "Parar de observar esta pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop watching this folder"
+          }
+        }
+      }
+    },
+    "Parece ser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks like"
+          }
+        }
+      }
+    },
+    "Pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        }
+      }
+    },
+    "Pastas observadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watched folders"
+          }
+        }
+      }
+    },
+    "Pastas principais da home não podem ser movidas: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-level home folders can't be moved: %@"
+          }
+        }
+      }
+    },
+    "Pastas vão para o Lixo e worktrees são removidos mantendo o branch; dá para desfazer pelo Histórico.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders go to the Trash and worktrees are removed (the branch is kept); you can undo from History."
+          }
+        }
+      }
+    },
+    "Pausar tudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause all"
+          }
+        }
+      }
+    },
+    "Pensando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinking…"
+          }
+        }
+      }
+    },
+    "Perguntar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask"
+          }
+        }
+      }
+    },
+    "Perguntar ao Assistente · Tab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask the Assistant · Tab"
+          }
+        }
+      }
+    },
+    "Pergunte ao Borracha…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Borracha…"
+          }
+        }
+      }
+    },
+    "Pergunte ou peça um plano… ex.: “o que dá para apagar dos meus projetos?”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask or request a plan… e.g. “what can I delete from my projects?”"
+          }
+        }
+      }
+    },
+    "Pergunte sobre o seu Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about your Mac"
+          }
+        }
+      }
+    },
+    "Playwright (navegadores)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playwright (browsers)"
+          }
+        }
+      }
+    },
+    "Por conteúdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By content"
+          }
+        }
+      }
+    },
+    "Por quê": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why"
+          }
+        }
+      }
+    },
+    "Pressão crítica": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critical pressure"
+          }
+        }
+      }
+    },
+    "Pressão de atenção": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning pressure"
+          }
+        }
+      }
+    },
+    "Pressão normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal pressure"
+          }
+        }
+      }
+    },
+    "Print": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot"
+          }
+        }
+      }
+    },
+    "Prints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots"
+          }
+        }
+      }
+    },
+    "Processador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processor"
+          }
+        }
+      }
+    },
+    "Processo encerrado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Process terminated"
+          }
+        }
+      }
+    },
+    "Processos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processes"
+          }
+        }
+      }
+    },
+    "Processos rodando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running processes"
+          }
+        }
+      }
+    },
+    "Procura pelo nome, pelo texto dentro de PDFs e prints, e pelo sentido. Tudo é feito neste Mac.\nExemplos: “fatura do cartão de outubro”, “prints de ontem”, “contrato de aluguel”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches by name, by the text inside PDFs and screenshots, and by meaning. Everything happens on this Mac.\nExamples: “credit card bill from October”, “screenshots from yesterday”, “rental contract”."
+          }
+        }
+      }
+    },
+    "Procurando arquivos repetidos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for duplicate files"
+          }
+        }
+      }
+    },
+    "Procurando nos seus arquivos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching your files"
+          }
+        }
+      }
+    },
+    "Procurando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking…"
+          }
+        }
+      }
+    },
+    "Procurar IAs locais de novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look for local AIs again"
+          }
+        }
+      }
+    },
+    "Projeto ativo; o próximo build vai demorar mais.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active project; the next build will take longer."
+          }
+        }
+      }
+    },
+    "Projeto em uso; apagar obriga a reinstalar ou recompilar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project in use; deleting it means reinstalling or rebuilding."
+          }
+        }
+      }
+    },
+    "Projeto parado há %lld dias; é recriado ao instalar ou compilar de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project idle for %lld days; it is recreated when you install or build again."
+          }
+        }
+      }
+    },
+    "Pronto. Daqui para frente, %@. Dá para desligar na tela Memória e desfazer tudo pelo Diário.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. From now on, %@. You can turn it off in the Memory screen and undo everything from History."
+          }
+        }
+      }
+    },
+    "Purgável": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purgeable"
+          }
+        }
+      }
+    },
+    "Purgável é espaço que o macOS libera sozinho se precisar (caches e arquivos do iCloud já na nuvem).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purgeable is space macOS frees on its own when needed (caches and iCloud files already in the cloud)."
+          }
+        }
+      }
+    },
+    "Quais arquivos parados são maiores?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which idle files are the biggest?"
+          }
+        }
+      }
+    },
+    "Quais tipos de arquivo você manda para o Lixo e de que pasta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which file types you send to the Trash, and from which folder."
+          }
+        }
+      }
+    },
+    "Quais worktrees posso remover?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which worktrees can I remove?"
+          }
+        }
+      }
+    },
+    "Quanto tempo cada app fica em primeiro plano, somado por dia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long each app stays in the foreground, totaled per day."
+          }
+        }
+      }
+    },
+    "Quem mais usa memória": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top memory users"
+          }
+        }
+      }
+    },
+    "Recriado no próximo build.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recreated on the next build."
+          }
+        }
+      }
+    },
+    "Recriado no próximo docker build.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recreated on the next docker build."
+          }
+        }
+      }
+    },
+    "Regra automática: %@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic rule: %@: %@"
+          }
+        }
+      }
+    },
+    "Remover worktree": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove worktree"
+          }
+        }
+      }
+    },
+    "Remover worktrees já mergeados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove already-merged worktrees"
+          }
+        }
+      }
+    },
+    "Renomeado para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renamed to %@"
+          }
+        }
+      }
+    },
+    "Renomear e agrupar por tema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename and group by topic"
+          }
+        }
+      }
+    },
+    "Renomear e mover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename and move"
+          }
+        }
+      }
+    },
+    "Repetidos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates"
+          }
+        }
+      }
+    },
+    "Repetidos · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates · %@"
+          }
+        }
+      }
+    },
+    "Responder…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply…"
+          }
+        }
+      }
+    },
+    "Resumo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary"
+          }
+        }
+      }
+    },
+    "Retomar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        }
+      }
+    },
+    "Revisar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        }
+      }
+    },
+    "Revisar %lld arquivos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review %lld files"
+          }
+        }
+      }
+    },
+    "Revisar arquivos parados há %lld+ dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review files idle for %lld+ days"
+          }
+        }
+      }
+    },
+    "Revisar · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review · %@"
+          }
+        }
+      }
+    },
+    "Runtime %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ runtime"
+          }
+        }
+      }
+    },
+    "Rápido (Sonnet)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast (Sonnet)"
+          }
+        }
+      }
+    },
+    "Sair": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        }
+      }
+    },
+    "Saídas de build": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build outputs"
+          }
+        }
+      }
+    },
+    "Seguro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safe"
+          }
+        }
+      }
+    },
+    "Seguro · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safe · %@"
+          }
+        }
+      }
+    },
+    "Selecionar todas as cópias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all copies"
+          }
+        }
+      }
+    },
+    "Selecionar todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all"
+          }
+        }
+      }
+    },
+    "Selecione um item": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select an item"
+          }
+        }
+      }
+    },
+    "Sem IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AI"
+          }
+        }
+      }
+    },
+    "Sem acesso total ao disco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Full Disk Access"
+          }
+        }
+      }
+    },
+    "Sem build há %lld dias; é recriado no próximo build.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No build for %lld days; it is recreated on the next build."
+          }
+        }
+      }
+    },
+    "Sem commits há %lld dias e sem alterações pendentes. O branch é mantido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No commits for %lld days and no pending changes. The branch is kept."
+          }
+        }
+      }
+    },
+    "Sem desfazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No undo"
+          }
+        }
+      }
+    },
+    "Sem desfazer: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No undo: %@"
+          }
+        }
+      }
+    },
+    "Sem essa permissão o Borracha só vê parte dos arquivos. Ative em Ajustes do Sistema › Privacidade e Segurança › Acesso Total ao Disco e volte aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without this permission Borracha only sees part of your files. Turn it on in System Settings › Privacy & Security › Full Disk Access and come back."
+          }
+        }
+      }
+    },
+    "Sem permissão para ler o iCloud Drive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No permission to read iCloud Drive"
+          }
+        }
+      }
+    },
+    "Sem uso há %lld+ dias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unused for %lld+ days"
+          }
+        }
+      }
+    },
+    "Sempre fazer isso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always do this"
+          }
+        }
+      }
+    },
+    "Servidor %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ server"
+          }
+        }
+      }
+    },
+    "Servidor MCP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP server"
+          }
+        }
+      }
+    },
+    "Servidor Python": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python server"
+          }
+        }
+      }
+    },
+    "Servidor Ruby": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruby server"
+          }
+        }
+      }
+    },
+    "Servidor local": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local server"
+          }
+        }
+      }
+    },
+    "Servidores de dev, MCP e LLMs locais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev servers, MCP and local LLMs"
+          }
+        }
+      }
+    },
+    "Seu Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac"
+          }
+        }
+      }
+    },
+    "Sim, pelo Histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, from History"
+          }
+        }
+      }
+    },
+    "Simulador iOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS Simulator"
+          }
+        }
+      }
+    },
+    "Simuladores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulators"
+          }
+        }
+      }
+    },
+    "Simuladores: o Xcode (simctl) não respondeu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulators: Xcode (simctl) didn't respond."
+          }
+        }
+      }
+    },
+    "Suas escolhas no Borracha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choices in Borracha"
+          }
+        }
+      }
+    },
+    "Sugestões": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
+          }
+        }
+      }
+    },
+    "Swap %@ de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap %@ of %@"
+          }
+        }
+      }
+    },
+    "Swap (disco usado como memória)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap (disk used as memory)"
+          }
+        }
+      }
+    },
+    "Só limpa a referência; nenhum arquivo é apagado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only clears the reference; no files are deleted."
+          }
+        }
+      }
+    },
+    "Só na nuvem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud only"
+          }
+        }
+      }
+    },
+    "Tamanho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        }
+      }
+    },
+    "Tem arquivos fora do git grandes demais para guardar (%@). Copie o que importa antes de remover.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has files outside git that are too large to back up (%@). Copy what matters before removing."
+          }
+        }
+      }
+    },
+    "Tempo em primeiro plano nos últimos 14 dias.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time in the foreground over the last 14 days."
+          }
+        }
+      }
+    },
+    "Tente outras palavras, ou diga o tipo e a época.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try other words, or say the type and the time."
+          }
+        }
+      }
+    },
+    "Tipo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Todas as fontes estão desligadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All sources are off"
+          }
+        }
+      }
+    },
+    "Todos · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All · %lld"
+          }
+        }
+      }
+    },
+    "Tudo já está em %@. O branch é mantido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is already in %@. The branch is kept."
+          }
+        }
+      }
+    },
+    "Tudo que o Borracha mover, renomear ou mandar para o Lixo aparece aqui, com desfazer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything Borracha moves, renames or sends to the Trash shows up here, with undo."
+          }
+        }
+      }
+    },
+    "Tudo reversível pelo Histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is reversible from History"
+          }
+        }
+      }
+    },
+    "Usa o Claude Code instalado neste Mac, com o login e os limites da sua assinatura.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses the Claude Code installed on this Mac, with your subscription's login and limits."
+          }
+        }
+      }
+    },
+    "Usado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used"
+          }
+        }
+      }
+    },
+    "Usar esta regra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this rule"
+          }
+        }
+      }
+    },
+    "Uso da memória nos últimos 2 minutos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory use over the last 2 minutes"
+          }
+        }
+      }
+    },
+    "Uso de apps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App usage"
+          }
+        }
+      }
+    },
+    "VS Code · dados em cache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code · cached data"
+          }
+        }
+      }
+    },
+    "VS Code · downloads de extensões": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code · extension downloads"
+          }
+        }
+      }
+    },
+    "Vai virar “%@” em %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will become “%1$@” in %2$@."
+          }
+        }
+      }
+    },
+    "Varrendo o Mac (arquivos e projetos)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning your Mac (files and projects)"
+          }
+        }
+      }
+    },
+    "Varrer tudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan all"
+          }
+        }
+      }
+    },
+    "Ver as %lld sugestões": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all %lld suggestions"
+          }
+        }
+      }
+    },
+    "Ver detalhes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See details"
+          }
+        }
+      }
+    },
+    "Ver no Dev": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See in Dev"
+          }
+        }
+      }
+    },
+    "Ver o que guarda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what it stores"
+          }
+        }
+      }
+    },
+    "Ver o que liberar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what to free up"
+          }
+        }
+      }
+    },
+    "Ver os %lld arquivos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the %lld files"
+          }
+        }
+      }
+    },
+    "Verificar de novo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        }
+      }
+    },
+    "Versão antiga; o Xcode baixa de novo se você conectar um aparelho com ela.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Older version; Xcode downloads it again if you connect a device that uses it."
+          }
+        }
+      }
+    },
+    "Versão mais recente; o Xcode baixa de novo ao conectar um aparelho.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest version; Xcode downloads it again when you connect a device."
+          }
+        }
+      }
+    },
+    "Viagens": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        }
+      }
+    },
+    "Visão geral": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        }
+      }
+    },
+    "Você aceitou: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You accepted: %@"
+          }
+        }
+      }
+    },
+    "Você costuma ignorar sugestões sobre %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually ignore suggestions about %@"
+          }
+        }
+      }
+    },
+    "Você costuma limpar na quarta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Wednesdays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar na quinta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Thursdays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar na segunda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Mondays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar na sexta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Fridays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar na terça": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Tuesdays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar no domingo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Sundays"
+          }
+        }
+      }
+    },
+    "Você costuma limpar no sábado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually clean up on Saturdays"
+          }
+        }
+      }
+    },
+    "Você costuma mandar arquivos .%@ para o Lixo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually send .%@ files to the Trash"
+          }
+        }
+      }
+    },
+    "Você desfez: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You undid: %@"
+          }
+        }
+      }
+    },
+    "Você ignorou uma sugestão sobre %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You ignored a suggestion about %@"
+          }
+        }
+      }
+    },
+    "Você já mandou %lld arquivos .%@ para o Lixo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've already sent %1$lld .%2$@ files to the Trash."
+          }
+        }
+      }
+    },
+    "Você moveu arquivos .%@ para lá %lld vezes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've moved .%1$@ files there %2$lld times."
+          }
+        }
+      }
+    },
+    "Voltar a sugerir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest again"
+          }
+        }
+      }
+    },
+    "Volumes sem container": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumes without a container"
+          }
+        }
+      }
+    },
+    "Vídeos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
+          }
+        }
+      }
+    },
+    "Worktree removido · %@ continua em %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree removed · %1$@ still lives in %2$@"
+          }
+        }
+      }
+    },
+    "Worktree travado (git worktree lock).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked worktree (git worktree lock)."
+          }
+        }
+      }
+    },
+    "Worktrees, node_modules, Xcode, Docker": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktrees, node_modules, Xcode, Docker"
+          }
+        }
+      }
+    },
+    "Worktrees, node_modules, Xcode, Docker e processos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktrees, node_modules, Xcode, Docker and processes"
+          }
+        }
+      }
+    },
+    "ainda não varrido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not scanned yet"
+          }
+        }
+      }
+    },
+    "alta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "high"
+          }
+        }
+      }
+    },
+    "arquivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file"
+          }
+        }
+      }
+    },
+    "arquivo .%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file .%@"
+          }
+        }
+      }
+    },
+    "baixa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "low"
+          }
+        }
+      }
+    },
+    "banco fechado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "database closed"
+          }
+        }
+      }
+    },
+    "capacidade máxima hoje, e a de fábrica": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maximum capacity today, and the factory one"
+          }
+        }
+      }
+    },
+    "ciclos de carga": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "charge cycles"
+          }
+        }
+      }
+    },
+    "compactados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "archives"
+          }
+        }
+      }
+    },
+    "conteúdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "content"
+          }
+        }
+      }
+    },
+    "de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %@"
+          }
+        }
+      }
+    },
+    "de %@ em uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %@ in use"
+          }
+        }
+      }
+    },
+    "de %@ mAh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %@ mAh"
+          }
+        }
+      }
+    },
+    "de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %lld"
+          }
+        }
+      }
+    },
+    "de %lld núcleos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %lld cores"
+          }
+        }
+      }
+    },
+    "de dev e MCP rodando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dev and MCP running"
+          }
+        }
+      }
+    },
+    "documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "documents"
+          }
+        }
+      }
+    },
+    "e mais %lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and %lld more…"
+          }
+        }
+      }
+    },
+    "erro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "error"
+          }
+        }
+      }
+    },
+    "git não encontrado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git not found."
+          }
+        }
+      }
+    },
+    "iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Drive desligado neste Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive is off on this Mac"
+          }
+        }
+      }
+    },
+    "imagens": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "images"
+          }
+        }
+      }
+    },
+    "iniciado por %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "started by %@"
+          }
+        }
+      }
+    },
+    "instaladores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installers"
+          }
+        }
+      }
+    },
+    "lido no seu Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read on your Mac"
+          }
+        }
+      }
+    },
+    "livres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "free"
+          }
+        }
+      }
+    },
+    "média": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medium"
+          }
+        }
+      }
+    },
+    "na sua pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in your folder"
+          }
+        }
+      }
+    },
+    "no iCloud Drive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in iCloud Drive"
+          }
+        }
+      }
+    },
+    "nome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "name"
+          }
+        }
+      }
+    },
+    "não abriu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't open"
+          }
+        }
+      }
+    },
+    "núcleos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cores"
+          }
+        }
+      }
+    },
+    "para carregar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to charge"
+          }
+        }
+      }
+    },
+    "parecido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "similar"
+          }
+        }
+      }
+    },
+    "podem ser liberados, e nada sai do lugar sem você revisar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "can be freed, and nothing moves without your review"
+          }
+        }
+      }
+    },
+    "porta %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "port %@"
+          }
+        }
+      }
+    },
+    "portas %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ports %@"
+          }
+        }
+      }
+    },
+    "prints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "screenshots"
+          }
+        }
+      }
+    },
+    "prontos para organizar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ready to organize"
+          }
+        }
+      }
+    },
+    "restantes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remaining"
+          }
+        }
+      }
+    },
+    "rodando há %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "running for %@"
+          }
+        }
+      }
+    },
+    "seguros para liberar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "safe to free up"
+          }
+        }
+      }
+    },
+    "tem itens sem desfazer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "has items that can't be undone"
+          }
+        }
+      }
+    },
+    "tudo reversível": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "all reversible"
+          }
+        }
+      }
+    },
+    "varrido %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scanned %@"
+          }
+        }
+      }
+    },
+    "visto %lld vezes · confiança %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seen %lld times · confidence %@"
+          }
+        }
+      }
+    },
+    "vídeos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "videos"
+          }
+        }
+      }
+    },
+    "· atualizado %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· updated %@"
+          }
+        }
+      }
+    },
+    "Áudio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        }
+      }
+    },
+    "Índice indisponível": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Index unavailable"
+          }
+        }
+      }
+    },
+    "Última varredura %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last scan %@"
+          }
+        }
+      }
+    },
+    "Último uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last used"
+          }
+        }
+      }
+    },
+    "áudio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "audio"
+          }
+        }
+      }
+    },
+    "⌃⌥ Espaço": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌃⌥ Space"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -11,3 +11,4 @@ Primeira versão pública.
 - Memória local que aprende hábitos (visível, editável, exportável, apagável) e sugestões, com regras automáticas opcionais.
 - Localizador em linguagem natural (nome, conteúdo e sentido), na janela e na command bar (⌥⌘B).
 - Sem telemetria, sem conta e sem chamadas de rede além de `127.0.0.1`.
+- Interface em português do Brasil e inglês (segue o idioma do sistema). Ainda em português: regras já gravadas na memória, descrições de ações do histórico, e as ferramentas e prompts enviados à IA.

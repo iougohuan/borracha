@@ -80,7 +80,7 @@ struct SearchView: View {
             }
             Spacer(minLength: 8)
             HStack(spacing: 4) {
-                ForEach(hit.reasons, id: \.self) { Text(LocalizedStringKey($0.rawValue)).font(.caption2).padding(.horizontal, 6).padding(.vertical, 1)
+                ForEach(hit.reasons, id: \.self) { Text(verbatim: $0.label).font(.caption2).padding(.horizontal, 6).padding(.vertical, 1)
                     .background(.white.opacity(0.08), in: .capsule).foregroundStyle(.secondary) }
             }
             MonoLabel(hit.bytes.formattedBytes)

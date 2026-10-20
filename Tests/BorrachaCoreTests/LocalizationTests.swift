@@ -37,6 +37,47 @@ import Testing
         }
     }
 
+    /// Os literais de `String(localized: "…")`, com cada interpolação (e as aspas dentro dela) trocada por `%@`.
+    static func localizedLiterals(in text: String) -> [String] {
+        var result: [String] = []
+        let chars = Array(text)
+        let marker = Array("String(localized: \"")
+        var i = 0
+        while i + marker.count < chars.count {
+            guard Array(chars[i..<(i + marker.count)]) == marker else { i += 1; continue }
+            var j = i + marker.count
+            var out = ""
+            var closed = false
+            while j < chars.count {
+                let c = chars[j]
+                if c == "\\", j + 1 < chars.count {
+                    if chars[j + 1] == "(" {
+                        var depth = 1
+                        j += 2
+                        while j < chars.count, depth > 0 {
+                            if chars[j] == "\"" { // string dentro da interpolação
+                                j += 1
+                                while j < chars.count, chars[j] != "\"" { if chars[j] == "\\" { j += 1 }; j += 1 }
+                            } else if chars[j] == "(" { depth += 1 } else if chars[j] == ")" { depth -= 1 }
+                            j += 1
+                        }
+                        out += "%@"
+                        continue
+                    }
+                    out += chars[j + 1] == "n" ? "\n" : String(chars[j + 1])
+                    j += 2
+                    continue
+                }
+                if c == "\"" { closed = true; break }
+                out.append(c)
+                j += 1
+            }
+            if closed { result.append(out) }
+            i = j
+        }
+        return result
+    }
+
     @Test func localizedStringsUsedInCodeExistInTheCatalog() throws {
         let keys = Set(try catalog().keys)
         let regexes = keys.map { key -> (String, NSRegularExpression) in
@@ -46,25 +87,13 @@ import Testing
                 .replacingOccurrences(of: "%lf", with: "%(?:@|lld|lf)")
             return (key, try! NSRegularExpression(pattern: "^" + escaped + "$"))
         }
-        let literal = try! NSRegularExpression(pattern: #"String\(localized:\s*"((?:[^"\\]|\\.)*)""#)
         let enumerator = try #require(FileManager.default.enumerator(at: root.appending(path: "Sources"), includingPropertiesForKeys: nil))
         var missing: [String] = []
         for case let file as URL in enumerator where file.pathExtension == "swift" {
             let text = try String(contentsOf: file, encoding: .utf8)
-            for match in literal.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-                var raw = String(text[Range(match.range(at: 1), in: text)!])
-                // interpolação `\(...)` (com parênteses aninhados) vira um marcador
-                while let start = raw.range(of: "\\(") {
-                    var depth = 1, index = start.upperBound
-                    while index < raw.endIndex, depth > 0 {
-                        if raw[index] == "(" { depth += 1 } else if raw[index] == ")" { depth -= 1 }
-                        index = raw.index(after: index)
-                    }
-                    raw.replaceSubrange(start.lowerBound..<index, with: "%@")
-                }
-                raw = raw.replacingOccurrences(of: "\\\"", with: "\"").replacingOccurrences(of: "\\n", with: "\n")
+            for raw in Self.localizedLiterals(in: text) {
                 let hit = regexes.contains { _, regex in
-                    regex.firstMatch(in: raw.replacingOccurrences(of: "%@", with: "%@"), range: NSRange(raw.startIndex..., in: raw)) != nil
+                    regex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)) != nil
                 }
                 if !hit { missing.append("\(file.lastPathComponent): \(raw)") }
             }
