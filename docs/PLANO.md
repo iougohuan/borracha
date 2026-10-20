@@ -48,7 +48,7 @@ Com isso: 5 de 5. Um modelo de 3 bilhões é o mínimo; para respostas melhores,
 | `events` | Registro bruto: arquivo apareceu, foi movido, foi para o Lixo, foi aberto, ação aceita, desfeita ou ignorada. **Expira em 90 dias.** |
 | `rules` | O que foi **aprendido**, em frase legível, com confiança e quantas vezes foi visto. Não expira. |
 | `feedback` | Aceitar, desmarcar, desfazer e "nunca sugerir" do Borracha. |
-| `index` | Texto extraído e metadados para a busca (FTS5). Fase 5. |
+| `index` | Fica em arquivo à parte, `index.sqlite` (fase 5): nome, pasta, tema e começo do texto de PDFs, textos e prints, com FTS5 e vetores de sentido. Documentos pessoais e financeiros só pelo nome. Apagável e desligável. |
 
 **Como aprende:** sinais da seção "O que o Borracha aprenderia" do [VISION.md](VISION.md): onde salva, o que apaga, o que usa, quando limpa. Uma regra só nasce depois de se repetir (ex.: 3 vezes) e começa com confiança baixa.
 
@@ -79,7 +79,7 @@ Com isso: 5 de 5. Um modelo de 3 bilhões é o mínimo; para respostas melhores,
 
 ## 5. Roadmap atualizado
 
-Estado: **fases 0 a 3 e 4a a 4d feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
+Estado: **fases 0 a 3, 4a a 4d e 5 feitas** (base, prints, modo dev, Assistente com a assinatura, memória local) mais a seção Mac. A licença é Apache-2.0.
 
 | Fase | Entrega | Funciona offline? |
 |---|---|---|
@@ -87,7 +87,7 @@ Estado: **fases 0 a 3 e 4a a 4d feitas** (base, prints, modo dev, Assistente com
 | **4b · IA local** | Provedores Apple Intelligence, Ollama e LM Studio; detecção automática; política de privacidade por nível | sim · **feita**. Testada ao vivo com o Ollama (`qwen2.5:3b`): 5 de 5. Apple Intelligence testada ao vivo (20/10/2026): 5 de 5 depois de tornar o nível de risco obrigatório em `listar_dev`; antes errava o filtro e listava itens "cuidado" como seguros |
 | **4c · Conteúdo** | Duplicatas por conteúdo (hash; ignora cópias dentro de projetos), instaladores de apps já instalados, leitura de PDF, texto e imagem (OCR) e classificação por tema, organização `~/Arquivo/<tema>/<ano>/<mês>` | sim · **feita**. Classificação por palavras-chave; refinar com IA local fica para depois |
 | **4d · Proatividade** | Sugestões a partir da memória (mover como você costuma, Lixo só para tipos descartáveis, instaladores e cópias), tela Sugestões e cartão no popover, "Agora não" e "Nunca sugerir", regras automáticas ("Sempre fazer isso") em Downloads e Desktop com Histórico e Desfazer; desfazer uma ação automática desliga a regra | sim · **feita** |
-| **5 · Localizador** | Busca em linguagem natural com FTS5 e embeddings locais, atalho global e integração com o Finder | sim |
+| **5 · Localizador** | Busca em linguagem natural (nome, texto de PDFs e prints, sentido), entende tipo e época, FTS5 + embeddings locais do macOS, tela Buscar, busca na command bar (⌘↵ mostra no Finder) e ferramenta `buscar_arquivos` do Assistente | sim · **feita**. Índice em `index.sqlite` (separado da memória), que a pessoa apaga e desliga na tela Buscar; documentos pessoais e financeiros entram só pelo nome |
 | **6 · Abertura** | Licença, higiene, i18n, `CONTRIBUTING`, build reproduzível, release notarizado | n/a |
 
 Trabalho que **atravessa as fases**, sem esperar a 6: higiene do repositório (nada novo com dado pessoal) e testes de privacidade (nada vai para a rede sem o nível 2 ligado).

@@ -8,9 +8,11 @@ public struct MCPServer: Sendable {
     public static let proposePlanTool = "propor_plano"
 
     let snapshotURL: URL
+    let indexURL: URL
 
-    public init(snapshotURL: URL = AssistantSnapshot.defaultURL) {
+    public init(snapshotURL: URL = AssistantSnapshot.defaultURL, indexURL: URL = SearchIndex.defaultURL) {
         self.snapshotURL = snapshotURL
+        self.indexURL = indexURL
     }
 
     /// Lê do stdin e responde no stdout até o stdin fechar.
@@ -77,6 +79,7 @@ public struct MCPServer: Sendable {
 
     func call(_ name: String, _ args: [String: Any]) -> [String: Any] {
         if name == Self.proposePlanTool { return validatePlan(args) }
+        if name == "buscar_arquivos" { return searchFiles(args) }
         guard let snapshot = try? AssistantSnapshot.read(from: snapshotURL) else {
             return text("Ainda não há varredura. Peça para a pessoa clicar em \"Varrer tudo\" no Borracha.", isError: true)
         }
@@ -136,6 +139,26 @@ public struct MCPServer: Sendable {
         default:
             return text("Ferramenta desconhecida: \(name)", isError: true)
         }
+    }
+
+    /// Busca no índice local. Devolve só metadados (nome, pasta, data, tipo): o texto dos arquivos fica no Mac.
+    func searchFiles(_ args: [String: Any]) -> [String: Any] {
+        let question = (args["consulta"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty else { return text("Passe a pergunta em \"consulta\", por exemplo: fatura do cartão de outubro.", isError: true) }
+        guard FileManager.default.fileExists(atPath: indexURL.path), let index = try? SearchIndex(url: indexURL), index.count() > 0 else {
+            return text("O índice de busca está vazio ou desligado. Peça para a pessoa abrir a tela Buscar ou clicar em \"Varrer tudo\".", isError: true)
+        }
+        let limit = max(1, min(args["limite"] as? Int ?? 10, 25))
+        let hits = index.search(question, limit: limit)
+        guard !hits.isEmpty else { return text("Nenhum arquivo encontrado para \"\(question)\". Não invente arquivos.") }
+        let entries = hits.map { hit -> [String: Any] in
+            var entry: [String: Any] = ["nome": hit.name, "pasta": hit.folder, "tipo": hit.kind.label, "bytes": hit.bytes,
+                                        "achouPor": hit.reasons.map(\.rawValue)]
+            if let modified = hit.modified { entry["modificadoEm"] = AssistantSnapshot.localISO(modified) }
+            if let label = hit.label { entry["parecerSer"] = label }
+            return entry
+        }
+        return json(["arquivos": entries, "observacao": "Só os metadados. Para abrir, a pessoa usa a tela Buscar ou a command bar."] as [String: Any])
     }
 
     /// Os dados do Mac com um resumo já legível: bytes crus de 10 dígitos levam a erros de conversão.
@@ -300,6 +323,18 @@ public struct MCPServer: Sendable {
             "name": "listar_arquivos_parados",
             "description": "Arquivos de Desktop, Downloads e Documentos sem uso há muitos dias, do maior para o menor. O id é o caminho.",
             "inputSchema": ["type": "object", "properties": ["limite": ["type": "integer"]]],
+        ],
+        [
+            "name": "buscar_arquivos",
+            "description": "Acha arquivos em Desktop, Downloads e Documentos a partir de uma pergunta em português: pelo nome, pelo texto dentro de PDFs e prints, e pelo sentido. Entende tipo e época (\"planilha da semana passada\", \"prints de ontem\"). Devolve só nome, pasta, tipo e data.",
+            "inputSchema": [
+                "type": "object",
+                "required": ["consulta"],
+                "properties": [
+                    "consulta": ["type": "string", "description": "O que a pessoa procura, nas palavras dela"],
+                    "limite": ["type": "integer", "description": "Máximo de arquivos (padrão 10)"],
+                ],
+            ],
         ],
         [
             "name": "listar_duplicatas",

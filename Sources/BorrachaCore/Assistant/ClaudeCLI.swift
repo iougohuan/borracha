@@ -67,6 +67,8 @@ public enum ClaudeCLI {
     Datas e horas: as ferramentas devolvem datas já no fuso do Mac, com o deslocamento no fim (ex.: \
     2026-10-19T15:53:00-03:00 é 15:53 no horário local). Fale sempre no horário local, nunca em UTC, e use o \
     campo "agora" do resumo para dizer "hoje", "ontem" ou "há 2 horas".
+    Achar arquivos: buscar_arquivos recebe a pergunta da pessoa em linguagem natural (nome, conteúdo, tipo, época) e devolve \
+    só nome, pasta, tipo e data. Diga onde o arquivo está; você não abre arquivos. Se vier vazio, diga que não achou.
     Duplicatas: listar_duplicatas devolve cópias idênticas (conferidas por conteúdo); cada item é a cópia extra e "igualA" \
     é o arquivo que fica, então mandá-la para o Lixo não perde nada. listar_instaladores traz .dmg e .pkg de apps já instalados.
     Para saber exatamente o que um item faz e se desfaz, chame detalhes_item. Para saber o que já foi feito, \

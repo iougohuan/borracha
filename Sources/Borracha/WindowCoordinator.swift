@@ -56,8 +56,9 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         showMain(section: .overview)
         if CommandLine.arguments.contains("--seed-memory") { await model.memory.seedForSnapshot() }
         model.scanAll()
-        while model.isBusy || model.isAnalyzing { try? await Task.sleep(for: .seconds(1)) }
+        while model.isBusy || model.isAnalyzing || model.search.isIndexing { try? await Task.sleep(for: .seconds(1)) }
         try? await Task.sleep(for: .seconds(2))
+        await model.search.search("contrato de aluguel pdf")
         for section in SidebarItem.allCases {
             showMain(section: section)
             // A tela Mac precisa de duas leituras de CPU e da lista de apps antes de ficar completa.

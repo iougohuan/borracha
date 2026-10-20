@@ -7,6 +7,7 @@ import SwiftUI
 struct PaletteCommand: Identifiable {
     enum Group: String, CaseIterable {
         case ask = "Perguntar"
+        case files = "Arquivos"
         case suggestions = "Sugestões"
         case actions = "Ações"
         case navigation = "Ir para"
@@ -19,13 +20,19 @@ struct PaletteCommand: Identifiable {
     let icon: String
     var tint: Color = .secondary
     let run: @MainActor () -> Void
+    /// ⌘↵: mostrar no Finder (só os arquivos achados na busca).
+    var reveal: (@MainActor () -> Void)?
 }
 
 @MainActor
 @Observable
 final class CommandBarModel {
-    var query = ""
+    var query = "" {
+        didSet { if query != oldValue { searchFiles() } }
+    }
     var highlighted = 0
+    private(set) var fileHits: [PaletteCommand] = []
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
     /// Muda a cada abertura, para a view recolocar o foco no campo.
     var presentation = 0
 
@@ -45,10 +52,61 @@ final class CommandBarModel {
             icon: "sparkles", tint: Theme.accentText,
             run: { [app] in Self.ask(question, app: app) }
         )
-        return [ask] + all.filter { command in
+        return [ask] + fileHits + all.filter { command in
             let text = Self.fold(command.title + " " + command.subtitle + " " + command.group.rawValue)
             return words.allSatisfy(text.contains)
         }
+    }
+
+    /// Procura arquivos enquanto a pessoa digita (com um pequeno atraso para não buscar a cada tecla).
+    private func searchFiles() {
+        searchTask?.cancel()
+        let text = query.trimmingCharacters(in: .whitespaces)
+        guard text.count >= 2 else { fileHits = []; return }
+        searchTask = Task { [app] in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            let hits = await app.search.hits(for: text, limit: 6)
+            guard !Task.isCancelled else { return }
+            fileHits = hits.map { hit in
+                PaletteCommand(id: "file-\(hit.path)", group: .files, title: hit.name,
+                               subtitle: Self.subtitle(hit), icon: Self.icon(hit.kind), tint: Theme.accentText,
+                               run: { app.search.open(hit) }, reveal: { app.search.reveal(hit) })
+            }
+        }
+    }
+
+    static func subtitle(_ hit: SearchHit) -> String {
+        var parts = [hit.folder]
+        if let date = hit.modified { parts.append(date.formatted(date: .abbreviated, time: .omitted)) }
+        if hit.reasons == [.meaning] { parts.append("parecido") }
+        return parts.joined(separator: " · ")
+    }
+
+    static func icon(_ kind: FileKind) -> String {
+        switch kind {
+        case .screenshot: "camera.viewfinder"
+        case .image: "photo"
+        case .video: "film"
+        case .audio: "waveform"
+        case .document: "doc.text"
+        case .archive: "archivebox"
+        case .installer: "shippingbox"
+        case .code: "chevron.left.forwardslash.chevron.right"
+        case .other: "doc"
+        }
+    }
+
+    func revealHighlighted() {
+        let list = results
+        guard list.indices.contains(highlighted), let reveal = list[highlighted].reveal else { return }
+        WindowCoordinator.shared.closeCommandBar()
+        reveal()
+    }
+
+    var highlightedCanReveal: Bool {
+        let list = results
+        return list.indices.contains(highlighted) && list[highlighted].reveal != nil
     }
 
     func prewarm() {
@@ -219,7 +277,9 @@ final class CommandPanel: NSPanel {
             switch Int(event.keyCode) {
             case 125: self.state.move(1); return nil          // ↓
             case 126: self.state.move(-1); return nil         // ↑
-            case 36, 76: self.state.runHighlighted(); return nil // ↵
+            case 36, 76:                                      // ↵ (⌘↵ mostra no Finder)
+                if event.modifierFlags.contains(.command) { self.state.revealHighlighted() } else { self.state.runHighlighted() }
+                return nil
             case 53: self.orderOut(nil); return nil           // esc
             case 48: self.state.askAssistant(); return nil    // tab
             default: return event
@@ -238,7 +298,7 @@ struct CommandBarView: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Buscar comandos, ou perguntar ao Assistente", text: $state.query)
+                TextField("Buscar arquivos e comandos, ou perguntar ao Assistente", text: $state.query)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
@@ -291,6 +351,7 @@ struct CommandBarView: View {
                 Spacer()
                 HStack(spacing: 4) { Text("Perguntar"); KeyCap("Tab") }
                 HStack(spacing: 4) { Text("Abrir"); KeyCap("↵") }
+                if state.highlightedCanReveal { HStack(spacing: 4) { Text("Finder"); KeyCap("⌘↵") } }
                 HStack(spacing: 4) { Text("Navegar"); KeyCap("↑↓") }
                 HStack(spacing: 4) { Text("Fechar"); KeyCap("esc") }
             }

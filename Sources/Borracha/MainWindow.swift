@@ -2,12 +2,13 @@ import BorrachaCore
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, suggestions, mac, assistant, files, screenshots, dev, space, memory, journal
+    case overview, search, suggestions, mac, assistant, files, screenshots, dev, space, memory, journal
     var id: Self { self }
 
     var title: String {
         switch self {
         case .overview: "Visão geral"
+        case .search: "Buscar"
         case .suggestions: "Sugestões"
         case .mac: "Mac"
         case .assistant: "Assistente"
@@ -23,6 +24,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .overview: "square.grid.2x2"
+        case .search: "magnifyingglass"
         case .suggestions: "lightbulb"
         case .mac: "laptopcomputer"
         case .assistant: "sparkles"
@@ -55,6 +57,7 @@ struct MainWindow: View {
                 }
                 switch model.section {
                 case .overview: OverviewView()
+                case .search: SearchView()
                 case .suggestions: SuggestionsView()
                 case .mac: MacView()
                 case .assistant: AssistantView()

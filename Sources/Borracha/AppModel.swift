@@ -56,6 +56,7 @@ final class AppModel {
     let memory: MemoryModel
     let assistant = AssistantModel()
     let monitor = MacMonitor()
+    let search = SearchModel()
     private var scanTask: Task<Void, Never>?
     private var ocrTask: Task<Void, Never>?
 
@@ -102,6 +103,7 @@ final class AppModel {
                 }
                 readScreenshots()
                 analyzeFiles()
+                if let records = report?.records { search.reindex(records: records, roots: ScanOptions.defaultRoots()) }
             } catch is CancellationError {
                 // usuário cancelou
             } catch {
@@ -245,6 +247,7 @@ final class AppModel {
     private func startAutoRules() {
         autoTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
+            await self?.search.refreshIfStale()
             while !Task.isCancelled {
                 await self?.runAutoRules()
                 try? await Task.sleep(for: .seconds(600))

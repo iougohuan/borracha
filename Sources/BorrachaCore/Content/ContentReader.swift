@@ -20,6 +20,12 @@ public struct ContentReader: Sendable {
     private static let textExtensions: Set<String> = ["txt", "md", "markdown", "csv", "tsv", "json", "log", "rtf", "xml", "html"]
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "tiff", "gif", "webp"]
 
+    /// Dá para tirar texto deste arquivo (PDF, texto simples ou imagem)?
+    public static func canRead(_ url: URL) -> Bool {
+        let ext = url.pathExtension.lowercased()
+        return ext == "pdf" || textExtensions.contains(ext) || imageExtensions.contains(ext)
+    }
+
     public func read(_ record: FileRecord) -> ContentSnippet? {
         let ext = record.url.pathExtension.lowercased()
         let text: String?

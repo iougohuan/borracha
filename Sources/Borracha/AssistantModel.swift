@@ -430,6 +430,7 @@ final class AssistantModel {
         case "listar_dev": "Olhando os itens do Dev"
         case "listar_arquivos_parados": "Olhando os arquivos parados"
         case "listar_prints": "Olhando os prints"
+        case "buscar_arquivos": "Procurando nos seus arquivos"
         case "listar_duplicatas": "Procurando arquivos repetidos"
         case "listar_instaladores": "Olhando instaladores de apps que você já tem"
         case "detalhes_item": "Conferindo os detalhes do item"

@@ -14,6 +14,7 @@ public enum LocalPrompt {
     Nunca inclua itens de risco "cuidado".
     Nada é apagado de vez: vai para o Lixo e dá para desfazer pelo Histórico. Comandos de ferramentas (docker prune, \
     simctl) e encerrar processos não têm desfazer: avise.
+    Para achar um arquivo que a pessoa descreve, chame buscar_arquivos com as palavras dela e diga onde ele está.
     Datas vêm no horário do Mac; fale no horário local. A memória (memoria) são hábitos observados, não certezas.
     """
 }

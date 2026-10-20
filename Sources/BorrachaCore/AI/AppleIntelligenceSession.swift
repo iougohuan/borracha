@@ -110,7 +110,7 @@ enum AppleTools {
         [
             Summary(server: server, report: report), DevList(server: server, report: report),
             StaleFiles(server: server, report: report), Duplicates(server: server, report: report),
-            Installers(server: server, report: report), Screenshots(server: server, report: report),
+            Installers(server: server, report: report), FindFiles(server: server, report: report), Screenshots(server: server, report: report),
             ItemDetails(server: server, report: report), MacState(server: server, report: report),
             Memory(server: server, report: report), History(server: server, report: report),
             ProposePlan(server: server, report: report),
@@ -175,6 +175,19 @@ enum AppleTools {
         let description = "Cópias idênticas de arquivos; cada item é a cópia extra que pode ir para o Lixo."
         func call(arguments: Limit) async throws -> String {
             AppleTools.run(name, ["limite": arguments.limite ?? 15], server: server, report: report)
+        }
+    }
+
+    struct FindFiles: Tool {
+        @Generable struct Arguments {
+            @Guide(description: "O que a pessoa procura, nas palavras dela") var consulta: String
+        }
+        let server: MCPServer
+        let report: @Sendable (String, String) -> Void
+        let name = "buscar_arquivos"
+        let description = "Acha arquivos pelo nome, conteúdo e sentido; entende tipo e época."
+        func call(arguments: Arguments) async throws -> String {
+            AppleTools.run(name, ["consulta": arguments.consulta, "limite": 8], server: server, report: report)
         }
     }
 
