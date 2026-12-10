@@ -135,8 +135,8 @@ struct AssistantView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if case .needsLogin = model.assistant.status {
                         setupCard(title: String(localized: "Entre no Claude Code"),
-                                  text: String(localized: "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo."),
-                                  command: "claude")
+                                  text: String(localized: "Abra o Terminal, rode o comando abaixo e entre com a sua conta. Depois volte e mande a mensagem de novo."),
+                                  command: "claude auth login")
                     }
                     if model.assistant.messages.isEmpty {
                         emptyState

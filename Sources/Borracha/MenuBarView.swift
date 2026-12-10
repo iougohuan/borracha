@@ -194,7 +194,7 @@ struct MenuBarView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if case .needsLogin = assistant.status {
-                            Label("Entre no Claude Code: no Terminal, rode claude e faça /login.",
+                            Label("Entre no Claude Code: no Terminal, rode claude auth login.",
                                   systemImage: "person.badge.key")
                                 .font(.callout)
                                 .foregroundStyle(Theme.review)

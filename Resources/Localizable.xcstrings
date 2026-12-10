@@ -791,16 +791,6 @@
         }
       }
     },
-    "Abra o Terminal, rode o comando abaixo e faça /login com a sua conta. Depois volte e mande a mensagem de novo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Terminal, run the command below and do /login with your account. Then come back and send the message again."
-          }
-        }
-      }
-    },
     "Abrir": {
       "localizations": {
         "en": {
@@ -2127,16 +2117,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in to Claude Code"
-          }
-        }
-      }
-    },
-    "Entre no Claude Code: no Terminal, rode claude e faça /login.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign in to Claude Code: in Terminal, run claude and then /login."
           }
         }
       }
@@ -6337,6 +6317,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌃⌥ Space"
+          }
+        }
+      }
+    },
+    "Abra o Terminal, rode o comando abaixo e entre com a sua conta. Depois volte e mande a mensagem de novo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Terminal, run the command below and sign in with your account. Then come back and send the message again."
+          }
+        }
+      }
+    },
+    "Entre no Claude Code: no Terminal, rode claude auth login.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to Claude Code: in Terminal, run claude auth login."
           }
         }
       }
