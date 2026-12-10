@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct BorrachaApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model: AppModel
 
     init() {
@@ -20,5 +21,17 @@ struct BorrachaApp: App {
             Image(nsImage: MenuBarGlyph.image)
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    @MainActor func applicationDidFinishLaunching(_ notification: Notification) {
+        WindowCoordinator.shared.didFinishLaunching()
+    }
+
+    /// Clicar no ícone do Dock (ou abrir o app de novo) traz a janela de volta.
+    @MainActor func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        WindowCoordinator.shared.showMain()
+        return true
     }
 }

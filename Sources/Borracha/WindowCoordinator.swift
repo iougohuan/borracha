@@ -124,8 +124,24 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             window.setFrameAutosaveName("BorrachaMain")
             mainWindow = window
         }
+        // Com a janela aberta o Borracha vira um app comum: ícone no Dock e no ⌘Tab.
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         mainWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Fechou a janela: some do Dock e fica só na barra de menu.
+    func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === mainWindow else { return }
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    /// Abrir pelo Finder, Spotlight ou Launchpad mostra a janela. Os modos de
+    /// desenvolvimento (`--open`, `--snapshots`, `--fda-status`) cuidam de si mesmos.
+    func didFinishLaunching() {
+        let args = CommandLine.arguments
+        guard !["--open", "--snapshots", "--fda-status"].contains(where: args.contains) else { return }
+        showMain()
     }
 
     func toggleCommandBar() {

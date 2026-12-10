@@ -8,10 +8,19 @@ struct PlanLine: Identifiable {
         case file(FileRecord, archive: Bool)
     }
 
+    /// Andamento da linha quando o plano é aplicado.
+    enum Status: Equatable {
+        case pending
+        case running
+        case done
+        case failed(String)
+    }
+
     let id: String
     let target: Target
     let reason: String?
     var checked = true
+    var status: Status = .pending
 
     var title: String {
         switch target {
@@ -60,6 +69,7 @@ struct ChatMessage: Identifiable {
     var planTitle: String?
     var plan: [PlanLine] = []
     var planApplied = false
+    var planApplying = false
     /// Ids que a IA citou e que o Borracha não reconheceu (ou bloqueou, como "cuidado").
     var skipped = 0
 }
@@ -474,23 +484,53 @@ final class AssistantModel {
         messages[m].plan[l].checked.toggle()
     }
 
-    /// Aplica as linhas marcadas pelo mesmo executor da interface (diário e desfazer).
+    /// Aplica as linhas marcadas, uma de cada vez, pelo mesmo executor da interface (diário e desfazer).
+    /// Cada linha mostra o andamento e, no fim, o chat ganha um resumo do que deu certo.
     func apply(_ messageID: UUID) async {
-        guard let app, let m = messages.firstIndex(where: { $0.id == messageID }) else { return }
-        let lines = messages[m].plan.filter(\.checked)
-        var devItems: [DevItem] = []
-        var trash: [FileRecord] = []
-        var archive: [FileRecord] = []
-        for line in lines {
+        guard let app, let m = messages.firstIndex(where: { $0.id == messageID }),
+              !messages[m].planApplying, !messages[m].planApplied else { return }
+        messages[m].planApplying = true
+        var freed: Int64 = 0
+        var done = 0
+        var failures: [String] = []
+
+        for (l, line) in messages[m].plan.enumerated() where line.checked {
+            messages[m].plan[l].status = .running
+            let before = Set(app.journal.map(\.id))
+            app.lastError = nil
             switch line.target {
-            case .dev(let item): devItems.append(item)
-            case .file(let record, let toArchive): if toArchive { archive.append(record) } else { trash.append(record) }
+            case .dev(let item): await app.dev.apply([item])
+            case .file(let record, let toArchive):
+                if toArchive { await app.archiveByDate([record]) } else { await app.trash([record]) }
+            }
+            if let error = app.lastError {
+                // O erro aparece na própria linha; o alerta da janela fica para o resto do app.
+                app.lastError = nil
+                messages[m].plan[l].status = .failed(error)
+                failures.append(line.title)
+            } else {
+                let added = app.journal.filter { !before.contains($0.id) }
+                freed += added.isEmpty ? line.bytes : added.reduce(0) { $0 + $1.bytes }
+                done += 1
+                messages[m].plan[l].status = .done
             }
         }
-        if !devItems.isEmpty { await app.dev.apply(devItems) }
-        if !trash.isEmpty { await app.trash(trash) }
-        if !archive.isEmpty { await app.archiveByDate(archive) }
+
+        messages[m].planApplying = false
         messages[m].planApplied = true
+        messages.append(ChatMessage(role: .assistant, text: Self.summary(done: done, failures: failures, freed: freed)))
+    }
+
+    static func summary(done: Int, failures: [String], freed: Int64) -> String {
+        var parts: [String] = []
+        if done > 0 {
+            parts.append(String(localized: "Pronto: \(done) de \(done + failures.count) itens aplicados, \(freed.formattedBytes) liberados."))
+            parts.append(String(localized: "Tudo que é reversível pode ser desfeito no Histórico."))
+        }
+        if !failures.isEmpty {
+            parts.append(String(localized: "Não consegui aplicar: \(failures.joined(separator: ", ")). O motivo está em cada linha do plano."))
+        }
+        return parts.joined(separator: " ")
     }
 
     static func looksLikeLoginProblem(_ text: String) -> Bool {

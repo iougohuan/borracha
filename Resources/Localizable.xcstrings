@@ -6340,6 +6340,136 @@
           }
         }
       }
+    },
+    "Pronto: %lld de %lld itens aplicados, %@ liberados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: %1$lld of %2$lld items applied, %3$@ freed."
+          }
+        }
+      }
+    },
+    "Tudo que é reversível pode ser desfeito no Histórico.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything reversible can be undone in History."
+          }
+        }
+      }
+    },
+    "Não consegui aplicar: %@. O motivo está em cada linha do plano.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn't apply: %@. The reason is on each line of the plan."
+          }
+        }
+      }
+    },
+    "Aplicando %lld de %lld…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applying %1$lld of %2$lld…"
+          }
+        }
+      }
+    },
+    "Abrir Histórico": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open History"
+          }
+        }
+      }
+    },
+    "Aplicado com %lld falha(s). Veja o motivo em cada linha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied with %lld failure(s). See the reason on each line."
+          }
+        }
+      }
+    },
+    "Aplicado. Dá para desfazer no Histórico.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied. You can undo it in History."
+          }
+        }
+      }
+    },
+    "Não feche o Borracha até terminar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Borracha open until it finishes."
+          }
+        }
+      }
+    },
+    "Desmarcado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unchecked"
+          }
+        }
+      }
+    },
+    "Na fila": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued"
+          }
+        }
+      }
+    },
+    "Executando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    },
+    "Feito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Falhou": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

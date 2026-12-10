@@ -324,19 +324,25 @@ struct PlanCard: View {
             ForEach(message.plan) { line in
                 Divider()
                 HStack(spacing: 10) {
-                    Toggle("", isOn: .init(
-                        get: { line.checked },
-                        set: { _ in model.assistant.toggle(line.id, in: message.id) }
-                    ))
-                    .toggleStyle(.checkbox)
-                    .labelsHidden()
-                    .disabled(message.planApplied)
+                    if message.planApplying || message.planApplied {
+                        PlanLineStatus(status: line.status, checked: line.checked)
+                    } else {
+                        Toggle("", isOn: .init(
+                            get: { line.checked },
+                            set: { _ in model.assistant.toggle(line.id, in: message.id) }
+                        ))
+                        .toggleStyle(.checkbox)
+                        .labelsHidden()
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(line.title).lineLimit(1)
-                        if let reason = line.reason {
+                        if case .failed(let error) = line.status {
+                            Text(error).font(.caption).foregroundStyle(Theme.care).lineLimit(2)
+                        } else if let reason = line.reason {
                             Text(reason).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                     }
+                    .opacity(!line.checked && (message.planApplying || message.planApplied) ? 0.45 : 1)
                     Spacer()
                     RiskBadge(safety: line.safety)
                     Text(line.bytes.formattedBytes).monospacedDigit().frame(width: 72, alignment: .trailing)
@@ -353,10 +359,19 @@ struct PlanCard: View {
             // No popover não cabe tudo numa linha: o aviso vai para cima dos botões.
             let layout = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
             layout {
-                Text(message.planApplied ? LocalizedStringKey("Aplicado. Veja o Histórico para desfazer.") : LocalizedStringKey("Nada acontece até você aplicar."))
-                    .font(.caption).foregroundStyle(.secondary)
+                footerNote
                 if !compact { Spacer() }
-                if !message.planApplied {
+                if message.planApplying {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Aplicando \(progress.done + 1) de \(progress.total)…")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                } else if message.planApplied {
+                    Button("Abrir Histórico") { WindowCoordinator.shared.showMain(section: .journal) }
+                        .buttonStyle(.pill)
+                        .controlSize(.small)
+                } else {
                     HStack {
                         Button("Ver no Dev") {
                             model.dev.reviewSelection(message.plan.compactMap {
@@ -375,6 +390,63 @@ struct PlanCard: View {
             .padding(12)
         }
         .glass(cornerRadius: 12)
+        .aiBeam(cornerRadius: 12, active: message.planApplying)
+    }
+
+    private var progress: (done: Int, total: Int) {
+        let checked = message.plan.filter(\.checked)
+        let finished = checked.filter { $0.status == .done || { if case .failed = $0.status { true } else { false } }($0) }
+        return (min(finished.count, max(checked.count - 1, 0)), checked.count)
+    }
+
+    @ViewBuilder private var footerNote: some View {
+        let failed = message.plan.filter { if case .failed = $0.status { true } else { false } }.count
+        if message.planApplied {
+            if failed > 0 {
+                Label("Aplicado com \(failed) falha(s). Veja o motivo em cada linha.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(Theme.review)
+            } else {
+                Label("Aplicado. Dá para desfazer no Histórico.", systemImage: "checkmark.circle.fill")
+                    .font(.caption).foregroundStyle(Theme.safe)
+            }
+        } else if message.planApplying {
+            Text("Não feche o Borracha até terminar.").font(.caption).foregroundStyle(.secondary)
+        } else {
+            Text("Nada acontece até você aplicar.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Andamento de uma linha do plano: esperando, executando, feito ou falhou.
+private struct PlanLineStatus: View {
+    let status: PlanLine.Status
+    let checked: Bool
+
+    var body: some View {
+        Group {
+            if !checked {
+                Image(systemName: "minus.circle").foregroundStyle(.tertiary)
+            } else {
+                switch status {
+                case .pending: Image(systemName: "circle").foregroundStyle(.tertiary)
+                case .running: ProgressView().controlSize(.mini)
+                case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.safe)
+                case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.care)
+                }
+            }
+        }
+        .frame(width: 16, height: 16)
+        .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        if !checked { return Text("Desmarcado") }
+        switch status {
+        case .pending: return Text("Na fila")
+        case .running: return Text("Executando")
+        case .done: return Text("Feito")
+        case .failed: return Text("Falhou")
+        }
     }
 }
 
